@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>같은 것이 있는 순열 — 도로망 최단 거리로 알아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --paper:#FFFFFF;
+    --ink:#20232B;
+    --sub:#6B6558;
+    --line:#E5DFD1;
+    --teal:#0E7C7B;
+    --teal-tint:#E4F3F1;
+    --coral:#E2622F;
+    --coral-tint:#FBE9E0;
+    --amber:#F4B942;
+    --locked:#CFC9BA;
+    --blue:#3B5BA9;
+    --blueTint:#E7ECF6;
+    --red:#D64545;
+    --redTint:#FBE6E6;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{
+    position:sticky; top:0; z-index:50;
+    display:flex; justify-content:center; gap:8px;
+    padding:14px 10px;
+    background:linear-gradient(var(--bg) 70%, transparent);
+  }
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--teal);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{
+    display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em;
+    color:var(--blue); background:var(--blueTint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;
+  }
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{
+    font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer;
+    padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.blue{background:var(--blue);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(246,243,236,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  /* flag / color demo */
+  .flag-preview{display:flex; gap:0; width:96px; height:56px; margin:0 auto; border-radius:6px; overflow:hidden; border:1px solid var(--line); box-shadow:0 2px 6px rgba(0,0,0,.06);}
+  .flag-preview .stripe{flex:1;}
+  .flag-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:22px 0;}
+  .flag-item{text-align:center; position:relative; transition:all .5s ease;}
+  .flag-item .flag-preview{width:100%; height:44px;}
+  .flag-item .idx{font-family:'Space Mono'; font-size:.72rem; color:var(--sub); margin-top:6px; display:block;}
+  .flag-item.dup{opacity:.18;}
+  .flag-item.rep{position:relative;}
+  .flag-item.rep .badge{
+    position:absolute; top:-8px; right:6px; background:var(--coral); color:#fff;
+    font-family:'Space Mono'; font-size:.68rem; font-weight:700; padding:2px 6px; border-radius:20px;
+  }
+  .flag-counter{text-align:center; margin-top:6px;}
+  .flag-counter .big{font-family:'Space Mono'; font-weight:700; font-size:1.5rem; color:var(--coral);}
+
+  /* ball demo */
+  .ball-grid{display:flex; gap:22px; justify-content:center; flex-wrap:wrap; margin:18px 0; max-height:340px; overflow-y:auto; padding:4px;}
+  .ball-col{display:flex; flex-direction:column; gap:6px; min-width:150px;}
+  .col-label{font-size:.76rem; color:var(--sub); text-align:center; margin-bottom:4px; line-height:1.4;}
+  .ball-row{display:flex; gap:5px; padding:6px 4px; border-radius:8px; transition:all .5s ease; position:relative;}
+  .ball-row.dup{opacity:.12; transform:scale(.94);}
+  .ball-row.rep{background:var(--teal-tint);}
+  .ball-row .badge{position:absolute; right:6px; top:6px; background:var(--teal); color:#fff; font-family:'Space Mono'; font-size:.65rem; font-weight:700; padding:2px 7px; border-radius:20px;}
+  .chip{width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-size:.72rem; font-weight:700; color:#fff; flex-shrink:0;}
+  .chip.r{background:var(--red);}
+  .chip.b{background:var(--blue);}
+  .chip .num{display:inline;}
+  .ball-grid.hide-num .chip .num{visibility:hidden;}
+
+  .toggle-row{display:flex; justify-content:center; align-items:center; gap:10px; margin:14px 0;}
+  .switch{
+    width:52px; height:28px; border-radius:20px; background:var(--locked); position:relative; cursor:pointer; transition:background .25s ease; border:none; flex-shrink:0;
+  }
+  .switch::after{content:''; position:absolute; width:22px; height:22px; border-radius:50%; background:#fff; top:3px; left:3px; transition:left .25s ease; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .switch.on{background:var(--teal);}
+  .switch.on::after{left:27px;}
+  .switch-label{font-size:.85rem; color:var(--sub); font-weight:500;}
+
+  /* def box (shared) */
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1.25rem; font-weight:700; margin-top:8px;}
+
+  /* generalizer */
+  .gen-controls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .gen-item{text-align:center;}
+  .gen-item label{display:block; font-size:.78rem; color:var(--sub); margin-bottom:6px; font-family:'Space Mono';}
+  .stepper{display:flex; align-items:center; gap:6px;}
+  .stepper button{width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1.05rem; min-width:20px; text-align:center;}
+  .gen-output{text-align:center; margin-top:14px; padding:16px; border-radius:12px; background:#F4F1E9; font-family:'Space Mono'; font-size:.98rem; word-break:break-word;}
+  .gen-output .total{font-size:1.35rem; font-weight:700; color:var(--coral); display:block; margin-top:8px; font-family:'Noto Sans KR';}
+  .letter-preview{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:14px;}
+  .lchip{width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; color:#fff; font-size:.85rem;}
+
+  /* road svg */
+  .road-wrap{display:flex; flex-direction:column; align-items:center; gap:14px; margin:18px 0;}
+  svg.road{width:100%; max-width:320px; height:auto;}
+  .road-controls{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .road-status{text-align:center; font-family:'Space Mono'; font-size:.92rem; min-height:24px;}
+  .road-result{text-align:center; padding:14px; border-radius:12px; background:var(--teal-tint); color:#0A4F4E; font-family:'Space Mono'; font-weight:700; font-size:1.15rem; opacity:0; transform:translateY(6px); transition:all .4s ease; margin-top:6px;}
+  .road-result.show{opacity:1; transform:none;}
+  .via-point{fill:#fff; stroke:var(--locked); stroke-width:2; cursor:pointer; transition:all .15s ease;}
+  .via-point:hover{stroke:var(--ink); r:6;}
+
+  /* quiz */
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .flag-grid{gap:9px;}
+    .ball-grid{gap:14px;}
+    .ball-col{min-width:0; width:100%;}
+    .chip{width:22px; height:22px; font-size:.62rem;}
+    .gen-controls{gap:10px;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .quiz-opts{gap:8px;}
+    .qopt{padding:10px; font-size:.88rem;}
+    svg.road{max-width:260px;}
+    .road-controls .btn{padding:10px 14px; font-size:.82rem;}
+  }
+  @media (max-width:360px){
+    .flag-grid{grid-template-columns:repeat(3,1fr); gap:6px;}
+    .chip{width:20px; height:20px; font-size:.58rem;}
+    svg.road{max-width:230px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="piGlyph" viewBox="0 0 24 28">
+    <path d="M2 3.2 H22 M6.4 3.2 V25.5 M17.6 3.2 V25.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="square" fill="none"/>
+  </symbol>
+</svg>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">같은 것이 있는 순열 · Ⅰ-1 순열과 조합</span>
+    <h1>색이 겹치면<br>경우의 수는 어떻게 될까?</h1>
+    <p class="lead">파랑·흰·빨강 세 가지 색으로 삼색기를 만들어 봅시다. 그런데 흰색을 빨간색으로 바꾸면 무슨 일이 벌어질까요?</p>
+
+    <div class="flag-preview" id="flagPreview" style="margin-top:24px;">
+      <div class="stripe" style="background:var(--blue);"></div>
+      <div class="stripe" style="background:#F5F5F0; border-left:1px solid var(--line); border-right:1px solid var(--line);"></div>
+      <div class="stripe" style="background:var(--red);"></div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn blue" id="revealBtn" onclick="revealFlags()">파랑·흰·빨강으로 만들 수 있는 모든 경우 보기 →</button>
+    </div>
+
+    <div class="flag-grid" id="flagGrid" style="display:none;"></div>
+    <div class="flag-counter" id="flagCounter" style="display:none;"></div>
+
+    <div class="cta-row" id="mergeRow" style="display:none;">
+      <button class="btn coral" id="mergeBtn" onclick="mergeFlags()">흰색을 빨간색으로 바꾸면? →</button>
+      <button class="btn ghost" id="unmergeBtn" style="display:none;" onclick="unmergeFlags()">다시 흰색으로 보기 ↺</button>
+    </div>
+
+    <div class="note" id="flagNote" style="display:none;"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn" onclick="unlockTo(1)">공 배열로 더 자세히 알아보기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 공 배열 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 공 배열</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>빨간 공 3개, 파란 공 2개를 줄 세우면?</h2>
+      <p>공에 번호를 붙이면 서로 다른 <b>5개</b>를 줄 세우는 것과 같아서 5! = 120가지예요. 그런데 번호를 지우면 어떻게 될까요?</p>
+
+      <div class="toggle-row">
+        <span class="switch-label">번호 보기</span>
+        <button class="switch" id="numSwitch" onclick="toggleNumbers()"></button>
+        <span class="switch-label">번호 숨기기</span>
+      </div>
+
+      <p style="font-size:.85rem; text-align:center; color:var(--sub); margin-bottom:6px;">아래 12가지는 모두 <b>같은 색 배열</b>(빨강빨강빨강파랑파랑)을 만드는 번호 순열이에요.</p>
+
+      <div class="ball-grid" id="ballGrid"></div>
+
+      <div class="note">💡 번호가 있을 땐 12가지 모두 달라 보이지만, 번호를 지우면 색깔만 남아서 <b>전부 똑같은 하나의 배열</b>이 돼요. 이런 그룹이 전체에 <b>10개</b> 있어요.</div>
+
+      <div class="def-box">
+        <span class="k">계산</span>
+        <div class="formula mono">5! ÷ (3! × 2!) = 10</div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(2)">일반 공식으로 정리하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 개념 정리 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 개념 정리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>같은 것이 있는 순열</h2>
+      <p><i>n</i>개 중에 서로 같은 것이 각각 <i>p</i>개, <i>q</i>개, ..., <i>r</i>개씩 있을 때, <i>n</i>개를 일렬로 나열하는 순열의 수는 다음과 같아요.</p>
+
+      <div class="def-box">
+        <span class="k">공식</span>
+        <div class="formula mono">n! ÷ (p! × q! × ⋯ × r!)</div>
+        <p style="font-size:.8rem; margin:8px 0 0; color:var(--sub);">(단, p + q + ⋯ + r = n)</p>
+      </div>
+
+      <h3>직접 개수를 바꿔볼까요?</h3>
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label style="color:var(--red);">문자 A 개수</label>
+          <div class="stepper">
+            <button onclick="changeGen('a',-1)">−</button>
+            <span class="val" id="gen-a">4</span>
+            <button onclick="changeGen('a',1)">+</button>
+          </div>
+        </div>
+        <div class="gen-item">
+          <label style="color:var(--blue);">문자 B 개수</label>
+          <div class="stepper">
+            <button onclick="changeGen('b',-1)">−</button>
+            <span class="val" id="gen-b">2</span>
+            <button onclick="changeGen('b',1)">+</button>
+          </div>
+        </div>
+        <div class="gen-item">
+          <label style="color:var(--amber);">문자 C 개수</label>
+          <div class="stepper">
+            <button onclick="changeGen('c',-1)">−</button>
+            <span class="val" id="gen-c">1</span>
+            <button onclick="changeGen('c',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="gen-output" id="genOutput"></div>
+      <div class="letter-preview" id="letterPreview"></div>
+      <div class="cta-row" style="margin-top:14px;">
+        <button class="link-btn" onclick="shuffleLetters()">예시 배열 하나 섞어보기 ↺</button>
+      </div>
+
+      <div class="cta-row" style="margin-top:24px;">
+        <button class="btn" onclick="unlockTo(3)">도로망 최단 거리에 적용해보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 도로망 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 도로망 최단 거리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>A 지점에서 B 지점까지 최단 거리로</h2>
+      <p>오른쪽으로 4칸, 위쪽으로 3칸을 가야 A에서 B에 도착해요. 버튼을 눌러 직접 경로를 만들어 보세요. (교과서 16쪽 예제 3)</p>
+
+      <div class="road-wrap">
+        <svg class="road" viewBox="0 0 300 240" id="roadSvg">
+          <g transform="translate(30,30)">
+            <g id="gridLines" stroke="#E5DFD1" stroke-width="2"></g>
+            <polyline id="pathLine" points="" fill="none" stroke="var(--teal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle id="curPos" r="7" fill="var(--coral)"/>
+            <circle cx="0" cy="180" r="6" fill="var(--ink)"/>
+            <text x="-4" y="200" font-family="Space Mono" font-size="14" fill="var(--ink)">A</text>
+            <circle cx="240" cy="0" r="6" fill="var(--ink)"/>
+            <text x="248" y="-8" font-family="Space Mono" font-size="14" fill="var(--ink)">B</text>
+          </g>
+        </svg>
+
+        <div class="road-controls">
+          <button class="btn teal" id="btnRight" onclick="moveRoad('a')">오른쪽 →  (a)</button>
+          <button class="btn coral" id="btnUp" onclick="moveRoad('b')">위쪽 ↑  (b)</button>
+          <button class="btn ghost" onclick="resetRoad()">초기화 ↺</button>
+        </div>
+        <div class="road-status mono" id="roadStatus">경로: (없음)</div>
+        <div class="road-result" id="roadResult"></div>
+      </div>
+
+      <div class="note">💡 오른쪽 이동 <span class="mono">a</span> 4개와 위쪽 이동 <span class="mono">b</span> 3개를 일렬로 나열하는 것과 똑같은 문제예요. → 7! ÷ (4! × 3!) = 35</div>
+
+      <div class="cta-row">
+        <button class="btn" onclick="unlockTo(4)">경유지가 있다면? →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 응용 + 자가진단 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 경유지 문제 + 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>중간에 꼭 들러야 하는 곳이 있다면?</h2>
+      <p>A → P(경유지) → B로 가는 최단 경로의 수를 구해 봅시다. 아래 격자에서 <b>점을 클릭</b>해 경유지 P를 직접 골라보세요.</p>
+
+      <div class="road-wrap">
+        <svg class="road" viewBox="0 0 260 180" id="viaSvg">
+          <g transform="translate(30,30)">
+            <g id="viaGrid" stroke="#E5DFD1" stroke-width="2"></g>
+            <rect id="rectAP" fill="var(--teal)" opacity="0.15"/>
+            <rect id="rectPB" fill="var(--coral)" opacity="0.15"/>
+            <line id="lineAP" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <line id="linePB" stroke="var(--coral)" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <circle cx="0" cy="120" r="6" fill="var(--ink)"/>
+            <text x="-4" y="140" font-family="Space Mono" font-size="14" fill="var(--ink)">A</text>
+            <circle cx="200" cy="0" r="6" fill="var(--ink)"/>
+            <text x="208" y="-8" font-family="Space Mono" font-size="14" fill="var(--ink)">B</text>
+            <g id="viaPoints"></g>
+            <circle id="viaP" r="7" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+          </g>
+        </svg>
+        <div class="road-status mono" id="viaStatus"></div>
+      </div>
+
+      <div class="def-box">
+        <span class="k">곱의 법칙</span>
+        <div class="formula mono" id="viaFormula">10 × 3 = 30</div>
+      </div>
+
+      <h3>스스로 확인하기</h3>
+      <p>오른쪽으로 4칸, 위쪽으로 4칸을 가는 최단 경로의 수는?</p>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>오른쪽 이동 4개, 위쪽 이동 4개, 총 8개를 일렬로 나열하는 문제예요.</li>
+          <li>같은 것이 있는 순열 공식을 적용하면 8! ÷ (4! × 4!)</li>
+          <li>8! = 40320, 4! × 4! = 24 × 24 = 576</li>
+          <li>따라서 40320 ÷ 576 = <b>70</b>가지</li>
+        </ol>
+      </div>
+
+      <div class="cta-row" style="margin-top:24px;">
+        <button class="btn teal" onclick="unlockTo(5)">정리하고 마무리 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 마무리 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 마무리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li><i>n</i>개 중에 같은 것이 각각 <i>p</i>, <i>q</i>, …, <i>r</i>개씩 있을 때 일렬로 나열하는 순열의 수는 n!/(p!×q!×⋯×r!)</li>
+        <li>도로망 최단 거리 문제는 "오른쪽 이동"과 "위쪽 이동"을 일렬로 나열하는 문제와 같다.</li>
+        <li>경유지가 있으면 구간을 나누어 각각 계산한 뒤 곱의 법칙을 적용한다.</li>
+      </ul>
+      <div class="note">다음 자료에서는 <b>중복조합</b>을 텀블러 고르기 예시로 알아볼 거예요.</div>
+    </div>
+  </div>
+
+  <footer class="done">같은 것이 있는 순열 · 도로망으로 알아보기 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+/* ---------------- HERO: flag demo ---------------- */
+function permute(arr){
+  if(arr.length<=1) return [arr];
+  let res=[];
+  arr.forEach((v,i)=>{
+    const rest = arr.slice(0,i).concat(arr.slice(i+1));
+    permute(rest).forEach(p=>res.push([v,...p]));
+  });
+  return res;
+}
+const flagColors = {B:'var(--blue)', W:'#F5F5F0', R:'var(--red)'};
+const flagPermsRaw = permute(['B','W','R']);
+// 병합했을 때 같아지는 쌍이 위·아래로 나란히 오도록 순서 재배열: 대표 3개(1~3) + 대응 중복 3개(4~6)
+const flagOrder = [0,2,3,1,4,5];
+const flagPerms = flagOrder.map(i=>flagPermsRaw[i]);
+let flagsRevealed = false;
+
+function flagHTML(arr){
+  return '<div class="flag-preview">' + arr.map(c=>'<div class="stripe" style="background:'+flagColors[c]+';'+(c==='W'?'border-left:1px solid var(--line);border-right:1px solid var(--line);':'')+'"></div>').join('') + '</div>';
+}
+
+function revealFlags(){
+  flagsRevealed = true;
+  const grid = document.getElementById('flagGrid');
+  grid.style.display='grid';
+  grid.innerHTML = flagPerms.map((p,i)=>
+    '<div class="flag-item" id="flag-'+i+'" style="animation:none;">' + flagHTML(p) + '<span class="idx">'+(i+1)+'</span></div>'
+  ).join('');
+  document.getElementById('flagCounter').style.display='block';
+  document.getElementById('flagCounter').innerHTML = '<span class="big">3! = 6</span>가지';
+  document.getElementById('mergeRow').style.display='block';
+  document.getElementById('revealBtn').style.display='none';
+}
+
+function mergeFlags(){
+  const recolored = flagPerms.map(p=>p.map(c=> c==='W' ? 'R' : c));
+  const seen = {};
+  const groups = [];
+  recolored.forEach((arr,i)=>{
+    const key = arr.join('');
+    if(seen[key]===undefined){ seen[key]=groups.length; groups.push({rep:i, members:[i], key}); }
+    else{ groups[seen[key]].members.push(i); }
+  });
+  flagPerms.forEach((p,i)=>{
+    const el = document.getElementById('flag-'+i);
+    el.querySelector('.flag-preview').outerHTML = flagHTML(recolored[i]);
+  });
+  groups.forEach(g=>{
+    const repEl = document.getElementById('flag-'+g.rep);
+    repEl.classList.add('rep');
+    if(g.members.length>1){
+      const badge = document.createElement('span');
+      badge.className='badge';
+      badge.textContent = '×'+g.members.length;
+      repEl.appendChild(badge);
+    }
+    g.members.forEach(m=>{
+      if(m!==g.rep) document.getElementById('flag-'+m).classList.add('dup');
+    });
+  });
+  document.getElementById('flagCounter').innerHTML = '<span class="big">3</span>가지로 줄었어요';
+  const note = document.getElementById('flagNote');
+  note.style.display='block';
+  note.innerHTML = '💡 흰색이 빨간색으로 바뀌면서 <b>서로 구별할 수 없는 경우</b>가 생겼어요. 6가지 중 겹치는 것들을 하나로 묶으면 3가지만 남아요. 이렇게 <b>같은 것이 있을 때</b> 순열의 수를 세는 방법을 알아봅시다.';
+  document.getElementById('toStep1').style.display='block';
+  document.getElementById('mergeBtn').style.display='none';
+  document.getElementById('unmergeBtn').style.display='inline-block';
+}
+
+function unmergeFlags(){
+  const grid = document.getElementById('flagGrid');
+  grid.innerHTML = flagPerms.map((p,i)=>
+    '<div class="flag-item" id="flag-'+i+'">' + flagHTML(p) + '<span class="idx">'+(i+1)+'</span></div>'
+  ).join('');
+  document.getElementById('flagCounter').innerHTML = '<span class="big">3! = 6</span>가지';
+  document.getElementById('mergeBtn').style.display='inline-block';
+  document.getElementById('unmergeBtn').style.display='none';
+}
+
+/* ---------------- STEP 1: ball demo ---------------- */
+const ballPerms = ["12345","13245","21345","23145","31245","32145","12354","13254","21354","23154","31254","32154"];
+function renderBalls(){
+  const grid = document.getElementById('ballGrid');
+  const makeRow = (s,i) => {
+    const chips = s.split('').map(d=>{
+      const cls = (d==='4'||d==='5') ? 'b' : 'r';
+      return '<span class="chip '+cls+'"><span class="num">'+d+'</span></span>';
+    }).join('');
+    return '<div class="ball-row" id="ball-row-'+i+'">'+chips+(i===0?'<span class="badge" id="ballBadge" style="display:none;">×12 → 1가지</span>':'')+'</div>';
+  };
+  const leftRows = ballPerms.slice(0,6).map((s,i)=>makeRow(s,i)).join('');
+  const rightRows = ballPerms.slice(6,12).map((s,i)=>makeRow(s,i+6)).join('');
+  grid.innerHTML =
+    '<div class="ball-col">' +
+      '<div class="col-label">파랑 <b>4,5</b> 고정 → 빨강 1,2,3을 줄 세우는 3! = 6가지</div>' +
+      leftRows +
+    '</div>' +
+    '<div class="ball-col">' +
+      '<div class="col-label">파랑 <b>5,4</b> 고정 → 빨강 1,2,3을 줄 세우는 3! = 6가지</div>' +
+      rightRows +
+    '</div>';
+}
+renderBalls();
+let hideNumbers = false;
+function toggleNumbers(){
+  hideNumbers = !hideNumbers;
+  const sw = document.getElementById('numSwitch');
+  const grid = document.getElementById('ballGrid');
+  sw.classList.toggle('on', hideNumbers);
+  grid.classList.toggle('hide-num', hideNumbers);
+  document.getElementById('ballBadge').style.display = hideNumbers ? 'inline-block' : 'none';
+  document.getElementById('ball-row-0').classList.toggle('rep', hideNumbers);
+  for(let i=1;i<ballPerms.length;i++){
+    document.getElementById('ball-row-'+i).classList.toggle('dup', hideNumbers);
+  }
+}
+
+/* ---------------- STEP 2: generalizer ---------------- */
+let genCounts = {a:4, b:2, c:1};
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function changeGen(k, delta){
+  genCounts[k] = Math.min(6, Math.max(1, genCounts[k]+delta));
+  document.getElementById('gen-'+k).textContent = genCounts[k];
+  renderGen();
+}
+function renderGen(){
+  const {a,b,c} = genCounts;
+  const n = a+b+c;
+  const total = fact(n) / (fact(a)*fact(b)*fact(c));
+  const out = document.getElementById('genOutput');
+  out.innerHTML = n+'! ÷ ('+a+'! × '+b+'! × '+c+'!)<span class="total">= '+Math.round(total).toLocaleString()+'가지</span>';
+  shuffleLetters();
+}
+function shuffleLetters(){
+  const {a,b,c} = genCounts;
+  let arr = [];
+  for(let i=0;i<a;i++) arr.push({l:'A', col:'var(--red)'});
+  for(let i=0;i<b;i++) arr.push({l:'B', col:'var(--blue)'});
+  for(let i=0;i<c;i++) arr.push({l:'C', col:'var(--amber)'});
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  document.getElementById('letterPreview').innerHTML = arr.map(x=>'<span class="lchip" style="background:'+x.col+';">'+x.l+'</span>').join('');
+}
+renderGen();
+
+/* ---------------- STEP 3: road svg ---------------- */
+const CELL = 60, MAXA = 4, MAXB = 3;
+let roadPath = [{x:0,y:MAXB*CELL}];
+let countA = 0, countB = 0;
+function buildGrid(){
+  const g = document.getElementById('gridLines');
+  let html = '';
+  for(let i=0;i<=MAXA;i++) html += '<line x1="'+i*CELL+'" y1="0" x2="'+i*CELL+'" y2="'+MAXB*CELL+'"/>';
+  for(let j=0;j<=MAXB;j++) html += '<line x1="0" y1="'+j*CELL+'" x2="'+MAXA*CELL+'" y2="'+j*CELL+'"/>';
+  g.innerHTML = html;
+}
+buildGrid();
+function drawRoad(){
+  const pts = roadPath.map(p=>p.x+','+p.y).join(' ');
+  document.getElementById('pathLine').setAttribute('points', pts);
+  const cur = roadPath[roadPath.length-1];
+  document.getElementById('curPos').setAttribute('cx', cur.x);
+  document.getElementById('curPos').setAttribute('cy', cur.y);
+  document.getElementById('btnRight').disabled = countA>=MAXA;
+  document.getElementById('btnUp').disabled = countB>=MAXB;
+  document.getElementById('roadStatus').textContent = roadSeq.length ? '경로: ' + roadSeq.join(' ') : '경로: (없음)';
+}
+let roadSeq = [];
+function moveRoad(dir){
+  const cur = roadPath[roadPath.length-1];
+  if(dir==='a' && countA<MAXA){
+    roadPath.push({x:cur.x+CELL, y:cur.y});
+    countA++; roadSeq.push('a');
+  } else if(dir==='b' && countB<MAXB){
+    roadPath.push({x:cur.x, y:cur.y-CELL});
+    countB++; roadSeq.push('b');
+  }
+  drawRoad();
+  if(countA===MAXA && countB===MAXB){
+    const r = document.getElementById('roadResult');
+    r.textContent = '완주! 이 경로도 7!/(4!×3!) = 35가지 중 하나예요.';
+    r.classList.add('show');
+  }
+}
+function resetRoad(){
+  roadPath = [{x:0,y:MAXB*CELL}];
+  countA=0; countB=0; roadSeq=[];
+  document.getElementById('roadResult').classList.remove('show');
+  drawRoad();
+}
+drawRoad();
+
+/* ---------------- STEP 4: interactive via-point ---------------- */
+const VIA_C = 5, VIA_R = 3, VIA_CELL = 40;
+let viaGx = 3, viaGy = 1; // default matches original example (A→P: 오른쪽3,위2)
+
+function combo(n,k){ return Math.round(fact(n) / (fact(k)*fact(n-k))); }
+
+function buildViaGrid(){
+  const g = document.getElementById('viaGrid');
+  let html = '';
+  for(let i=0;i<=VIA_C;i++) html += '<line x1="'+i*VIA_CELL+'" y1="0" x2="'+i*VIA_CELL+'" y2="'+VIA_R*VIA_CELL+'"/>';
+  for(let j=0;j<=VIA_R;j++) html += '<line x1="0" y1="'+j*VIA_CELL+'" x2="'+VIA_C*VIA_CELL+'" y2="'+j*VIA_CELL+'"/>';
+  g.innerHTML = html;
+
+  const pointsG = document.getElementById('viaPoints');
+  let pts = '';
+  for(let gx=0; gx<=VIA_C; gx++){
+    for(let gy=0; gy<=VIA_R; gy++){
+      pts += '<circle class="via-point" r="5" cx="'+gx*VIA_CELL+'" cy="'+gy*VIA_CELL+'" onclick="selectVia('+gx+','+gy+')"></circle>';
+    }
+  }
+  pointsG.innerHTML = pts;
+}
+buildViaGrid();
+
+function selectVia(gx, gy){
+  viaGx = gx; viaGy = gy;
+  renderVia();
+}
+function renderVia(){
+  const px = viaGx*VIA_CELL, py = viaGy*VIA_CELL;
+  document.getElementById('viaP').setAttribute('cx', px);
+  document.getElementById('viaP').setAttribute('cy', py);
+
+  document.getElementById('rectAP').setAttribute('x', 0);
+  document.getElementById('rectAP').setAttribute('y', py);
+  document.getElementById('rectAP').setAttribute('width', px);
+  document.getElementById('rectAP').setAttribute('height', VIA_R*VIA_CELL - py);
+
+  document.getElementById('rectPB').setAttribute('x', px);
+  document.getElementById('rectPB').setAttribute('y', 0);
+  document.getElementById('rectPB').setAttribute('width', VIA_C*VIA_CELL - px);
+  document.getElementById('rectPB').setAttribute('height', py);
+
+  const lineAP = document.getElementById('lineAP');
+  lineAP.setAttribute('x1', 0); lineAP.setAttribute('y1', VIA_R*VIA_CELL);
+  lineAP.setAttribute('x2', px); lineAP.setAttribute('y2', py);
+
+  const linePB = document.getElementById('linePB');
+  linePB.setAttribute('x1', px); linePB.setAttribute('y1', py);
+  linePB.setAttribute('x2', VIA_C*VIA_CELL); linePB.setAttribute('y2', 0);
+
+  const rightAP = viaGx, upAP = VIA_R - viaGy;
+  const rightPB = VIA_C - viaGx, upPB = viaGy;
+  const nAP = rightAP+upAP, nPB = rightPB+upPB;
+  const cAP = combo(nAP, rightAP);
+  const cPB = combo(nPB, rightPB);
+  const total = cAP*cPB;
+
+  document.getElementById('viaStatus').innerHTML =
+    'A→P : 오른쪽 '+rightAP+'칸·위쪽 '+upAP+'칸&nbsp;|&nbsp; P→B : 오른쪽 '+rightPB+'칸·위쪽 '+upPB+'칸';
+  document.getElementById('viaFormula').innerHTML =
+    nAP+'!/('+rightAP+'!'+upAP+'!) × '+nPB+'!/('+rightPB+'!'+upPB+'!) = '+cAP+' × '+cPB+' = <span style="color:var(--coral);">'+total+'</span>';
+}
+renderVia();
+
+
+const quizVals = [56,70,64,84];
+const correctAnswer = 70;
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v+'가지';
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.textContent = '정답이에요! 🎉 8!/(4!×4!) = 70';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(parseInt(b.textContent)===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>

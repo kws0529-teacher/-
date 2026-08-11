@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이항정리 — 전개식과 조합의 수 연결하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:ital,wght@0,500;0,700;0,900;1,500;1,700;1,900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --paper:#FFFFFF;
+    --ink:#20232B;
+    --sub:#6B6558;
+    --line:#E5DFD1;
+    --teal:#0E7C7B;
+    --teal-tint:#E4F3F1;
+    --coral:#E2622F;
+    --coral-tint:#FBE9E0;
+    --indigo:#4C5FD5;
+    --indigo-tint:#EAEBFA;
+    --amber:#E8B93F;
+    --locked:#CFC9BA;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  /* Gothic A1, Noto Sans KR 모두 구글에서 이탤릭 서체를 제공하지 않아 폰트에 의존하지 않고 전체 i 태그를 직접 기울임 처리 */
+  .app i, .app em{font-style:italic; transform:skewX(-12deg); display:inline-block; line-height:1;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--indigo);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--indigo); background:var(--indigo-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.indigo{background:var(--indigo);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(246,243,236,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1.15rem; font-weight:700; margin-top:8px; word-break:break-word;}
+  .notation .nc, .notation .rc{font-size:.62em; vertical-align:sub; font-weight:700; margin:0 1px;}
+  .app sup{font-size:.64em; margin-left:2px; letter-spacing:.02em;}
+
+  /* hero expand check */
+  .expand-box{font-family:'Space Mono'; font-size:1.05rem; text-align:center; margin:22px 0; padding:16px; background:#fff; border:1px solid var(--line); border-radius:12px;}
+  .expand-box .hl{color:var(--coral); font-weight:700; padding:0 2px;}
+  .compare-check{display:flex; justify-content:center; gap:18px; align-items:center; margin-top:16px; flex-wrap:wrap;}
+  .compare-check .box{padding:12px 18px; border-radius:10px; border:1.5px solid var(--line); font-family:'Space Mono'; font-weight:700;}
+  .compare-check .eq{font-size:1.3rem; color:var(--sub);}
+
+  /* factor pills */
+  .factor-row{display:flex; gap:14px; justify-content:center; margin:20px 0;}
+  .factor-pill{
+    width:54px; height:54px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono'; font-weight:700; font-size:1.4rem; color:#fff; background:var(--teal);
+    transition:background .3s ease, transform .2s ease;
+  }
+  .factor-pill.isB{background:var(--coral);}
+  .term-display{text-align:center; font-family:'Space Mono'; font-size:1.25rem; margin:16px 0; min-height:32px;}
+  .term-display .arrow{color:var(--sub); margin:0 10px;}
+  .term-display .term{font-weight:700; color:var(--indigo);}
+
+  .hist-row{display:flex; gap:14px; justify-content:center; align-items:flex-end; margin:22px 0; min-height:110px;}
+  .hist-col{text-align:center; width:64px;}
+  .hist-bar{width:100%; background:var(--teal-tint); border:1.5px solid var(--teal); border-radius:6px 6px 0 0; transition:height .35s ease; height:6px; position:relative;}
+  .hist-count{font-family:'Space Mono'; font-weight:700; font-size:.95rem; margin-bottom:4px;}
+  .hist-label{font-family:'Space Mono'; font-size:.72rem; color:var(--sub); margin-top:6px;}
+  .progress-text{text-align:center; font-size:.85rem; color:var(--sub); margin-top:6px;}
+
+  /* expansion builder (step2) */
+  .expansion-line{font-family:'Space Mono'; font-size:1.05rem; text-align:center; min-height:60px; padding:14px; background:#F4F1E9; border-radius:12px; margin:16px 0; word-break:break-word; line-height:1.8;}
+  .expansion-line .term{opacity:0; animation:fadein .4s ease forwards;}
+  @keyframes fadein{ to{opacity:1;} }
+  .term-list{font-size:.85rem; color:var(--sub); text-align:center; min-height:20px; margin-top:6px;}
+
+  /* slider (step3) */
+  .slider-wrap{margin:22px 0; text-align:center;}
+  .slider-wrap input[type=range]{width:100%; max-width:360px;}
+  .slider-readout{font-family:'Space Mono'; font-weight:700; font-size:1.1rem; margin-top:10px;}
+  .slider-readout .match{color:var(--teal);}
+  .slider-readout .nomatch{color:var(--coral);}
+
+  /* quiz */
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .factor-pill{width:44px; height:44px; font-size:1.1rem; border-radius:11px;}
+    .factor-row{gap:10px;}
+    .hist-col{width:52px;}
+    .hist-row{gap:8px;}
+    .quiz-opts{gap:8px;}
+    .qopt{padding:10px; font-size:.88rem;}
+    .compare-check{gap:10px;}
+    .compare-check .box{padding:10px 14px; font-size:.9rem;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">이항정리 · Ⅰ-2 이항정리</span>
+    <h1>전개했더니 나온 계수,<br>어디서 본 숫자 같지 않나요?</h1>
+    <p class="lead">(𝑥+1)⁴을 전개하면 𝑥²의 계수가 6이 나와요. 그런데 이 6, 어디서 많이 보던 숫자 아닌가요?</p>
+
+    <div class="expand-box">
+      (𝑥+1)<sup>4</sup> = 𝑥<sup>4</sup> + 4𝑥<sup>3</sup> + <span class="hl">6</span>𝑥<sup>2</sup> + 4𝑥 + 1
+    </div>
+
+    <div class="cta-row">
+      <button class="btn indigo" id="checkBtn" onclick="revealCheck()">6이 어디서 나온 숫자인지 확인하기 →</button>
+    </div>
+
+    <div class="compare-check" id="compareCheck" style="display:none;"></div>
+    <div class="note" id="heroNote" style="display:none;"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn" onclick="unlockTo(1)">왜 그런지 직접 확인해보기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 인수 선택 게임 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 인수 선택 게임</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>(𝑎+𝑏)(𝑎+𝑏)(𝑎+𝑏) 을 직접 전개해보기</h2>
+      <p>세 인수 (𝑎+𝑏), (𝑎+𝑏), (𝑎+𝑏)에서 각각 <b>𝑎 또는 𝑏</b>를 하나씩 골라 곱하면 전개식의 한 항이 나와요. 버튼을 눌러 8가지 경우를 모두 확인해보세요.</p>
+
+      <div class="factor-row" id="factorRow"></div>
+      <div class="term-display" id="termDisplay"></div>
+
+      <div class="cta-row">
+        <button class="btn teal" id="nextComboBtn" onclick="nextCombo()">다음 조합 보기 →</button>
+      </div>
+      <div class="progress-text" id="comboProgress"></div>
+
+      <h3 style="text-align:center;">항별로 몇 번씩 나왔을까?</h3>
+      <div class="hist-row" id="histRow"></div>
+
+      <div class="note">💡 𝑎²𝑏가 나오려면, 3개의 인수 중에서 <b>𝑏를 택할 1개</b>를 뽑으면 돼요. 그 경우의 수가 바로 <span class="notation mono"><span class="nc">3</span>C<span class="rc">1</span></span> = 3이에요.</div>
+
+      <div class="def-box" id="step1Formula" style="display:none;">
+        <span class="k">결과</span>
+        <div class="formula mono">(𝑎+𝑏)³ = 𝑎³ + 3𝑎²𝑏 + 3𝑎𝑏² + 𝑏³</div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn indigo" onclick="unlockTo(2)">일반 공식으로 정리하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 개념 정리 + 예제 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 이항정리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>이항정리</h2>
+      <p>𝑛개의 인수 (𝑎+𝑏) 중 𝑟개에서 𝑏를 택하고 나머지에서 𝑎를 택해 곱하면 𝑎<sup>𝑛-𝑟</sup>𝑏<sup>𝑟</sup> 항이 되고, 그 계수는 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> 이에요.</p>
+
+      <div class="def-box">
+        <span class="k">공식</span>
+        <div class="formula mono">(𝑎+𝑏)<sup>𝑛</sup> = <span class="notation"><span class="nc">𝑛</span>C<span class="rc">0</span></span>𝑎<sup>𝑛</sup> + <span class="notation"><span class="nc">𝑛</span>C<span class="rc">1</span></span>𝑎<sup>𝑛−1</sup>𝑏 + ⋯ + <span class="notation"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span>𝑎<sup>𝑛−𝑟</sup>𝑏<sup>𝑟</sup> + ⋯ + <span class="notation"><span class="nc">𝑛</span>C<span class="rc">𝑛</span></span>𝑏<sup>𝑛</sup></div>
+        <p style="font-size:.8rem; color:var(--sub); margin:10px 0 0;">이때 계수 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">0</span></span>, …, <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛</span></span>을 <b>이항계수</b>, <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span>𝑎<sup>𝑛−𝑟</sup>𝑏<sup>𝑟</sup>를 <b>일반항</b>이라 해요.</p>
+      </div>
+
+      <h3>예제 1 · (𝑥−𝑦)⁵ 전개하기</h3>
+      <p>버튼을 눌러 r=0부터 r=5까지 한 항씩 만들어 보세요. b 자리에 −y가 들어가니 부호가 번갈아 나와요.</p>
+      <div class="expansion-line" id="expansionLine"></div>
+      <div class="cta-row">
+        <button class="btn teal" id="nextTermBtn" onclick="nextTerm()">다음 항 추가하기 →</button>
+      </div>
+
+      <div class="cta-row" style="margin-top:22px;">
+        <button class="btn" onclick="unlockTo(3)">특정 항의 계수 구하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 특정 항의 계수 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 특정 항의 계수</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>(𝑥² + 1/𝑥)⁶ 의 전개식에서 𝑥³의 계수는?</h2>
+      <p>일반항은 <span class="notation mono"><span class="nc">6</span>C<span class="rc">𝑟</span></span> (𝑥²)<sup>6−𝑟</sup> (1/𝑥)<sup>𝑟</sup> = <span class="notation mono"><span class="nc">6</span>C<span class="rc">𝑟</span></span> 𝑥<sup>12−3𝑟</sup> 이에요. 슬라이더로 𝑟을 바꾸면서 𝑥³이 되는 𝑟을 찾아보세요.</p>
+
+      <div class="slider-wrap">
+        <input type="range" min="0" max="6" value="0" id="rSlider" oninput="updateSlider(this.value)">
+        <div class="slider-readout" id="sliderReadout"></div>
+      </div>
+
+      <div class="def-box" id="step3Result" style="display:none;">
+        <span class="k">r = 3 일 때</span>
+        <div class="formula mono"><span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span> = 20</div>
+        <p style="font-size:.85rem; color:var(--sub); margin:8px 0 0;">따라서 𝑥³의 계수는 <b>20</b>이에요.</p>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn indigo" onclick="unlockTo(4)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 자가진단 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 항등식과 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>이항계수의 합</h2>
+      <p>(1+𝑥)<sup>𝑛</sup> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">0</span></span> + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">1</span></span>𝑥 + ⋯ + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛</span></span>𝑥<sup>𝑛</sup> 에 <b>𝑥 = 1</b>을 대입하면 어떻게 될까요?</p>
+
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleIdentity()" id="idBtn">x=1을 대입하면? 눌러서 확인 →</button>
+      </div>
+      <div class="solution" id="identityBox">
+        <ol>
+          <li>(1+1)<sup>𝑛</sup> = 2<sup>𝑛</sup></li>
+          <li>동시에 우변은 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">0</span></span> + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">1</span></span> + ⋯ + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛</span></span></li>
+          <li>따라서 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">0</span></span> + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">1</span></span> + ⋯ + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛</span></span> = 2<sup>𝑛</sup></li>
+        </ol>
+      </div>
+
+      <h3>스스로 확인하기</h3>
+      <p><span class="notation mono"><span class="nc">5</span>C<span class="rc">0</span></span> + <span class="notation mono"><span class="nc">5</span>C<span class="rc">1</span></span> + <span class="notation mono"><span class="nc">5</span>C<span class="rc">2</span></span> + <span class="notation mono"><span class="nc">5</span>C<span class="rc">3</span></span> + <span class="notation mono"><span class="nc">5</span>C<span class="rc">4</span></span> + <span class="notation mono"><span class="nc">5</span>C<span class="rc">5</span></span> 의 값은?</p>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>이항계수의 합 공식을 그대로 적용하면 되는 문제예요.</li>
+          <li><span class="notation mono"><span class="nc">5</span>C<span class="rc">0</span></span>+⋯+<span class="notation mono"><span class="nc">5</span>C<span class="rc">5</span></span> = 2⁵</li>
+          <li>2⁵ = <b>32</b></li>
+        </ol>
+      </div>
+
+      <div class="cta-row" style="margin-top:24px;">
+        <button class="btn indigo" onclick="unlockTo(5)">정리하고 마무리 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 마무리 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 마무리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>(𝑎+𝑏)<sup>𝑛</sup> 을 전개할 때 𝑎<sup>𝑛−𝑟</sup>𝑏<sup>𝑟</sup>의 계수는 𝑛개의 인수 중 𝑏를 택할 𝑟개를 뽑는 조합의 수, 즉 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> 이다.</li>
+        <li>(𝑎+𝑏)<sup>𝑛</sup> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">0</span></span>𝑎<sup>𝑛</sup> + ⋯ + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span>𝑎<sup>𝑛−𝑟</sup>𝑏<sup>𝑟</sup> + ⋯ + <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛</span></span>𝑏<sup>𝑛</sup> 을 이항정리라 한다.</li>
+        <li>특정 항의 계수를 구할 땐 일반항의 지수 조건을 풀어 r을 먼저 찾는다.</li>
+        <li>x=1을 대입하면 이항계수의 합이 2<sup>𝑛</sup>임을 알 수 있다.</li>
+      </ul>
+      <div class="note">다음 자료에서는 <b>파스칼의 삼각형</b>과 모라 게임으로 이항계수의 성질을 더 알아볼 거예요.</div>
+    </div>
+  </div>
+
+  <footer class="done">이항정리 · 전개식과 조합의 수 연결하기 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function combo(n,k){ if(k<0||k>n) return 0; return Math.round(fact(n)/(fact(k)*fact(n-k))); }
+const ITALIC_MAP = {a:'𝑎',b:'𝑏',c:'𝑐',d:'𝑑',e:'𝑒',f:'𝑓',g:'𝑔',h:'ℎ',i:'𝑖',j:'𝑗',k:'𝑘',l:'𝑙',m:'𝑚',n:'𝑛',o:'𝑜',p:'𝑝',q:'𝑞',r:'𝑟',s:'𝑠',t:'𝑡',u:'𝑢',v:'𝑣',w:'𝑤',x:'𝑥',y:'𝑦',z:'𝑧'};
+function toItalic(str){ return String(str).split('').map(ch => ITALIC_MAP[ch] || ch).join(''); }
+function notate(n, letter, r){
+  const ni = /[a-zA-Z]/.test(String(n)) ? toItalic(n) : n;
+  const ri = /[a-zA-Z]/.test(String(r)) ? toItalic(r) : r;
+  return '<span class="notation"><span class="nc">'+ni+'</span>'+letter+'<span class="rc">'+ri+'</span></span>';
+}
+function sup(n){
+  const map = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  return String(n).split('').map(c=>map[c]!==undefined?map[c]:c).join('');
+}
+
+/* ---------------- HERO ---------------- */
+function revealCheck(){
+  const cc = document.getElementById('compareCheck');
+  cc.style.display='flex';
+  cc.innerHTML =
+    '<div class="box" style="border-color:var(--coral); color:var(--coral);">전개식의 𝑥² 계수 = 6</div>' +
+    '<div class="eq">=</div>' +
+    '<div class="box" style="border-color:var(--indigo); color:var(--indigo);">'+notate(4,'C',2)+' = 6</div>';
+  const note = document.getElementById('heroNote');
+  note.style.display='block';
+  note.innerHTML = '💡 우연이 아니에요! 4개의 인수 (𝑥+1) 중에서 <b>1을 택할 2개</b>를 뽑는 방법의 수가 바로 𝑥²의 계수가 돼요. 왜 그런지 직접 만들어보며 확인해봐요.';
+  document.getElementById('checkBtn').style.display='none';
+  document.getElementById('toStep1').style.display='block';
+}
+
+/* ---------------- STEP 1: factor selection game ---------------- */
+const comboList = ['aaa','aab','aba','abb','baa','bab','bba','bbb'];
+let comboIdx = -1;
+const histCounts = [0,0,0,0]; // r=0..3 (count of b)
+
+function renderFactorRow(combo){
+  const row = document.getElementById('factorRow');
+  row.innerHTML = combo.split('').map(ch=>
+    '<div class="factor-pill'+(ch==='b'?' isB':'')+'">'+toItalic(ch)+'</div>'
+  ).join('');
+}
+function termLabel(r){
+  const labels = ['𝑎<sup>3</sup>', '𝑎<sup>2</sup>𝑏', '𝑎𝑏<sup>2</sup>', '𝑏<sup>3</sup>'];
+  return labels[r];
+}
+function renderHist(){
+  const row = document.getElementById('histRow');
+  const labels = ['𝑎<sup>3</sup>','𝑎<sup>2</sup>𝑏','𝑎𝑏<sup>2</sup>','𝑏<sup>3</sup>'];
+  row.innerHTML = histCounts.map((c,i)=>
+    '<div class="hist-col">' +
+      '<div class="hist-count">'+c+'</div>' +
+      '<div class="hist-bar" style="height:'+(6+c*26)+'px;"></div>' +
+      '<div class="hist-label">'+labels[i]+'</div>' +
+    '</div>'
+  ).join('');
+}
+renderFactorRow('aaa');
+renderHist();
+document.getElementById('termDisplay').innerHTML = '아래 버튼을 눌러 첫 조합을 확인해보세요.';
+
+function nextCombo(){
+  comboIdx++;
+  if(comboIdx >= comboList.length){ return; }
+  const c = comboList[comboIdx];
+  renderFactorRow(c);
+  const r = c.split('').filter(ch=>ch==='b').length;
+  histCounts[r]++;
+  renderHist();
+  document.getElementById('termDisplay').innerHTML =
+    c.split('').map(ch=>toItalic(ch)).join(' · ') + ' <span class="arrow">→</span> <span class="term">'+termLabel(r)+'</span>';
+  document.getElementById('comboProgress').textContent = (comboIdx+1)+' / '+comboList.length+'개 확인함';
+
+  if(comboIdx === comboList.length-1){
+    document.getElementById('nextComboBtn').textContent = '모두 확인했어요! ✓';
+    document.getElementById('nextComboBtn').disabled = true;
+    document.getElementById('step1Formula').style.display='block';
+  }
+}
+
+/* ---------------- STEP 2: general formula + example ---------------- */
+let termIdx = -1;
+const N2 = 5;
+function nextTerm(){
+  termIdx++;
+  if(termIdx > N2){ return; }
+  const line = document.getElementById('expansionLine');
+  const r = termIdx;
+  const c = combo(N2, r);
+  const sign = (r % 2 === 0) ? '+' : '−';
+  const xExp = N2 - r;
+  let termStr = '';
+  if(c !== 1) termStr += c;
+  if(xExp > 0) termStr += '𝑥'+(xExp>1?sup(xExp):'');
+  if(r > 0) termStr += '𝑦'+(r>1?sup(r):'');
+  const span = document.createElement('span');
+  span.className='term';
+  span.innerHTML = (r===0? '' : (sign==='+'?' + ':' − ')) + termStr;
+  line.appendChild(span);
+
+  if(termIdx === N2){
+    document.getElementById('nextTermBtn').textContent = '완성! ✓';
+    document.getElementById('nextTermBtn').disabled = true;
+  }
+}
+
+/* ---------------- STEP 3: coefficient slider ---------------- */
+function updateSlider(v){
+  const r = parseInt(v,10);
+  const exp = 12 - 3*r;
+  const c = combo(6,r);
+  const readout = document.getElementById('sliderReadout');
+  const isMatch = exp === 3;
+  readout.innerHTML = '𝑟 = '+r+' → 지수 = 12−3×'+r+' = '+exp+', 계수 = '+notate(6,'C',r)+' = '+c +
+    (isMatch ? ' <span class="match">← 𝑥³ 발견!</span>' : '');
+  document.getElementById('step3Result').style.display = isMatch ? 'block' : 'none';
+}
+updateSlider(0);
+
+/* ---------------- STEP 4 ---------------- */
+function toggleIdentity(){ document.getElementById('identityBox').classList.toggle('show'); }
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+
+const quizVals = [16,25,32,64];
+const correctAnswer = 32;
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v;
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.innerHTML = '정답이에요! 🎉 2⁵ = 32';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(parseInt(b.textContent)===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+</script>
+</body>
+</html>

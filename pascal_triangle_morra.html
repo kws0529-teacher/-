@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>파스칼의 삼각형 — 이항계수의 성질과 모라 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --paper:#FFFFFF;
+    --ink:#20232B;
+    --sub:#6B6558;
+    --line:#E5DFD1;
+    --teal:#0E7C7B;
+    --teal-tint:#E4F3F1;
+    --coral:#E2622F;
+    --coral-tint:#FBE9E0;
+    --gold:#B8862B;
+    --gold-tint:#F5EBD8;
+    --locked:#CFC9BA;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+  /* Gothic A1, Noto Sans KR 모두 이탤릭 서체가 없어 전체 i 태그를 CSS로 직접 기울임 처리 */
+  .app i, .app em{font-style:italic; transform:skewX(-12deg); display:inline-block; line-height:1;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--gold);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--gold); background:var(--gold-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.gold{background:var(--gold);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(246,243,236,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1.1rem; font-weight:700; margin-top:8px; word-break:break-word;}
+  .notation .nc, .notation .rc{font-size:.62em; vertical-align:sub; font-weight:700; margin:0 1px;}
+
+  /* pascal triangle */
+  .triangle{display:flex; flex-direction:column; align-items:center; gap:8px; margin:20px 0;}
+  .prow{display:flex; gap:8px; align-items:flex-start;}
+  .pcell{
+    min-width:38px; height:38px; padding:0 6px; border-radius:9px; background:#FBF9F4; border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; font-size:.85rem;
+    cursor:pointer; transition:all .25s ease; color:var(--ink);
+  }
+  .pcell.edge{cursor:default; background:transparent; border-color:transparent; color:var(--locked);}
+  .pcell.sel{background:var(--gold); border-color:var(--gold); color:#fff; transform:scale(1.08);}
+  .pcell.parent{background:var(--teal-tint); border-color:var(--teal);}
+  .pcell.diag{background:var(--coral-tint); border-color:var(--coral);}
+  .pcell.diagend{background:var(--coral); border-color:var(--coral); color:#fff;}
+  .ptri-wrap{width:100%; max-width:480px; margin:18px auto; display:block;}
+  .ptri-svg{width:100%; height:auto; display:block; overflow:visible;}
+  .ptri-node text{pointer-events:none; user-select:none;}
+  .coef-circle{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#fff; border:1.6px solid #D8D2C2; font-family:'Space Mono'; font-weight:700; font-size:.74rem; margin:0 2px; vertical-align:middle; color:var(--ink);}
+  .coef-circle.hl{background:#B8862B; border-color:#B8862B; color:#fff;}
+  .coef-circle.sym{width:auto; min-width:38px; height:24px; padding:0 5px; font-size:.76rem; border-radius:11px;}
+  .equation-box{text-align:center; font-family:'Space Mono'; font-size:1rem; min-height:30px; margin-top:14px; font-weight:700;}
+  .equation-box .eq{color:var(--sub); font-weight:400;}
+  .cell-cap{text-align:center; font-family:'Space Mono'; font-size:.62rem; font-weight:700; margin-top:3px; min-height:14px;}
+  .prow-list{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:7px 4px; border-radius:8px; transition:background .3s ease;}
+  .prow-list.hi{background:var(--gold-tint);}
+  .prow-list .rowlabel{font-family:'Space Mono'; font-size:.72rem; color:var(--sub); min-width:38px; flex-shrink:0;}
+  .prow-list .cellwrap{display:flex; flex-direction:column; align-items:center;}
+  .prow-list .cells{display:flex; gap:5px; flex-shrink:0;}
+  .prow-list .cells .pcell{min-width:30px; height:30px; font-size:.72rem;}
+  .prow-list .expansion{font-family:'Space Mono'; font-size:.8rem; color:var(--sub); word-break:break-word;}
+  .prow-list .expansion .hl{color:var(--gold); font-weight:700;}
+
+  /* morra game */
+  .morra-players{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin:20px 0;}
+  .morra-p{text-align:center;}
+  .morra-hand{
+    width:60px; height:60px; border-radius:50%; background:var(--gold-tint); border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; font-size:1.4rem; color:var(--gold);
+    margin:0 auto 8px;
+  }
+  .morra-label{font-size:.8rem; color:var(--sub);}
+  .morra-sum{text-align:center; font-family:'Space Mono'; font-weight:700; font-size:1.3rem; margin:16px 0;}
+  .morra-sum .val{color:var(--coral); font-size:1.6rem;}
+  .bar-chart{display:flex; gap:4px; align-items:flex-end; justify-content:center; margin:20px 0; min-height:120px; overflow-x:auto; padding:4px;}
+  .bar-col{text-align:center; width:34px; flex-shrink:0;}
+  .bar{width:100%; background:var(--teal-tint); border:1.5px solid var(--teal); border-radius:4px 4px 0 0; transition:height .3s ease;}
+  .bar.hi{background:var(--coral-tint); border-color:var(--coral);}
+  .bar-count{font-family:'Space Mono'; font-size:.68rem; font-weight:700; margin-bottom:3px;}
+  .bar-label{font-family:'Space Mono'; font-size:.68rem; color:var(--sub); margin-top:4px;}
+
+  /* quiz */
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  .stepper{display:flex; align-items:center; gap:6px; justify-content:center;}
+  .stepper button{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1rem; min-width:18px; text-align:center;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .pcell{min-width:28px; height:30px; font-size:.68rem; padding:0 3px;}
+    .prow{gap:5px;}
+    .triangle{gap:5px;}
+    .morra-hand{width:48px; height:48px; font-size:1.1rem;}
+    .morra-players{gap:10px;}
+    .bar-col{width:26px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">파스칼의 삼각형 · Ⅰ-2 이항정리</span>
+    <h1>이 삼각형 안에,<br>이항계수가 전부 숨어있다?</h1>
+    <p class="lead">(𝑎+𝑏)ⁿ의 이항계수를 𝑛 = 0부터 차례로 쌓으면 삼각형이 만들어져요. 버튼을 눌러 한 줄씩 쌓아보세요.</p>
+
+    <div class="ptri-wrap" id="heroTriangle"></div>
+    <div class="equation-box" id="heroExpansion" style="font-size:.92rem;"></div>
+
+    <div class="cta-row">
+      <button class="btn gold" id="heroBtn" onclick="heroNextRow()">다음 줄 쌓기 →</button>
+    </div>
+
+    <div class="note" id="heroNote" style="display:none;"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn" onclick="unlockTo(1)">숨은 규칙 찾아보기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 규칙 발견 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 규칙 찾기</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>숫자를 클릭해서 규칙을 찾아보세요</h2>
+      <p>삼각형 안쪽의 아무 숫자나 클릭해보세요. 바로 위 두 숫자가 어떻게 지금 클릭한 숫자를 만드는지 보여줄게요.</p>
+
+      <div class="ptri-wrap" id="ruleTriangle"></div>
+      <div class="equation-box" id="ruleEquation">숫자를 하나 클릭해보세요.</div>
+
+      <div class="note">💡 파스칼의 삼각형의 각 단계에서 이웃하는 두 수의 합은 그 두 수의 아래쪽 중앙에 있는 수와 같아요. 어떤 숫자를 클릭해도 항상 성립해요 — 직접 여러 개 눌러서 확인해보세요.</div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(2)">일반 공식으로 정리하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 개념 정리 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 파스칼의 삼각형</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>파스칼의 삼각형</h2>
+      <p>𝑛 = 0, 1, 2, … 일 때 (𝑎+𝑏)<sup>𝑛</sup>의 이항계수를 순서대로 삼각형 모양으로 배열한 것을 <b>파스칼의 삼각형</b>이라 해요.</p>
+
+      <div class="def-box">
+        <span class="k">일반 규칙</span>
+        <div class="formula mono"><span class="notation"><span class="nc">𝑛-1</span>C<span class="rc">𝑟-1</span></span> + <span class="notation"><span class="nc">𝑛-1</span>C<span class="rc">𝑟</span></span> = <span class="notation"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span></div>
+        <p style="font-size:.8rem; color:var(--sub); margin:8px 0 0;">(단, 1 ≤ 𝑟 &lt; 𝑛)</p>
+      </div>
+
+      <h3>또 다른 성질: 좌우 대칭</h3>
+      <p>각 단계의 수의 배열은 좌우 대칭이에요. 즉 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛-𝑟</span></span> 가 성립해요. 삼각형에서 숫자를 아무거나 클릭해서 확인해보세요.</p>
+      <div class="ptri-wrap" id="symTriangle" style="margin-top:10px;"></div>
+      <div class="equation-box" id="symExpansion" style="font-size:.92rem;"></div>
+      <div class="progress-text" id="symHint" style="text-align:center; font-family:'Space Mono'; font-weight:700; color:var(--gold); min-height:22px; margin-top:6px;"></div>
+
+      <div class="cta-row" style="margin-top:22px;">
+        <button class="btn" onclick="unlockTo(3)">하키스틱 패턴 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 하키스틱 패턴 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 하키스틱 패턴</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>대각선을 따라 더하면?</h2>
+      <p>왼쪽 맨 끝 1부터 대각선 방향으로 수를 하나씩 더해보세요. 마지막에 반대쪽 대각선으로 한 칸 꺾이면 그 합과 같아져요.</p>
+
+      <div class="cta-row" style="margin-top:0;">
+        <button class="btn ghost" id="dirBtn" onclick="toggleDirection()">↘ 오른쪽 대각선 모드</button>
+      </div>
+
+      <div class="ptri-wrap" id="hockeyTriangle"></div>
+      <div class="equation-box" id="hockeyEquation"></div>
+
+      <div class="cta-row">
+        <button class="btn coral" id="hockeyBtn" onclick="hockeyNext()">대각선에 수 추가하기 →</button>
+        <button class="btn ghost" onclick="resetHockey()">초기화 ↺</button>
+      </div>
+
+      <div class="note">💡 이렇게 대각선으로 더한 합이 그 다음 줄의 수와 같아지는 패턴을 모양 때문에 <b>하키스틱 패턴</b>이라고 불러요.</div>
+
+      <div class="cta-row" style="margin-top:20px;">
+        <button class="btn gold" onclick="unlockTo(4)">모라 게임 해보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 모라 게임 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 모라 게임</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>손가락 게임 '모라'</h2>
+      <p>세 사람이 동시에 손가락을 1개부터 5개까지 내요. 손가락 개수의 합을 맞히면 이기는 게임이에요. 세 사람의 손가락 수를 직접 정해보세요.</p>
+
+      <div class="morra-players" id="morraPlayers"></div>
+      <div class="morra-sum">합계 = <span class="val" id="morraSumVal">3</span></div>
+
+      <h3>어떤 합이 가장 많이 나올까?</h3>
+      <p style="font-size:.85rem;">5×5×5 = 125가지 경우를 모두 계산해서, 각 합이 몇 번씩 나오는지 그래프로 그려봤어요.</p>
+      <div class="bar-chart" id="barChart"></div>
+      <div class="note" id="morraNote"></div>
+
+      <div class="cta-row" style="margin-top:20px;">
+        <button class="btn teal" onclick="unlockTo(5)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 자가진단 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>스스로 풀어보기</h2>
+      <p><span class="notation mono"><span class="nc">4</span>C<span class="rc">0</span></span> + <span class="notation mono"><span class="nc">5</span>C<span class="rc">1</span></span> + <span class="notation mono"><span class="nc">6</span>C<span class="rc">2</span></span> + <span class="notation mono"><span class="nc">7</span>C<span class="rc">3</span></span> 의 값은? (하키스틱 패턴을 이용해보세요)</p>
+
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>하키스틱 패턴: 대각선으로 이어지는 항들의 합은 그 다음 줄, 한 칸 오른쪽 아래 수와 같아요.</li>
+          <li><span class="notation mono"><span class="nc">4</span>C<span class="rc">0</span></span>부터 <span class="notation mono"><span class="nc">7</span>C<span class="rc">3</span></span>까지 더하면 <span class="notation mono"><span class="nc">8</span>C<span class="rc">3</span></span>과 같아요.</li>
+          <li><span class="notation mono"><span class="nc">8</span>C<span class="rc">3</span></span> = 56</li>
+        </ol>
+      </div>
+
+      <h2 style="margin-top:30px;">오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>이항계수를 삼각형으로 배열한 것이 파스칼의 삼각형이다.</li>
+        <li><span class="notation mono"><span class="nc">𝑛-1</span>C<span class="rc">𝑟-1</span></span> + <span class="notation mono"><span class="nc">𝑛-1</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> (이웃한 두 수의 합 = 아래쪽 수)</li>
+        <li>각 줄은 좌우 대칭이며(<span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛-𝑟</span></span>), 대각선 합은 하키스틱 패턴을 만든다.</li>
+        <li>모라 게임처럼 실생활 문제도 중복순열·조합의 개념으로 분석할 수 있다.</li>
+      </ul>
+      <div class="note">이걸로 Ⅰ. 경우의 수 단원(순열과 조합, 이항정리)을 모두 살펴봤어요. 수고하셨어요!</div>
+    </div>
+  </div>
+
+  <footer class="done">파스칼의 삼각형 · 이항계수의 성질과 모라 게임 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function combo(n,k){ if(k<0||k>n||n<0) return 0; return Math.round(fact(n)/(fact(k)*fact(n-k))); }
+const ITALIC_MAP = {a:'𝑎',b:'𝑏',c:'𝑐',d:'𝑑',e:'𝑒',f:'𝑓',g:'𝑔',h:'ℎ',i:'𝑖',j:'𝑗',k:'𝑘',l:'𝑙',m:'𝑚',n:'𝑛',o:'𝑜',p:'𝑝',q:'𝑞',r:'𝑟',s:'𝑠',t:'𝑡',u:'𝑢',v:'𝑣',w:'𝑤',x:'𝑥',y:'𝑦',z:'𝑧'};
+function toItalic(str){ return String(str).split('').map(ch => ITALIC_MAP[ch] || ch).join(''); }
+function notate(n, letter, r){
+  const ni = /[a-zA-Z]/.test(String(n)) ? toItalic(n) : n;
+  const ri = /[a-zA-Z]/.test(String(r)) ? toItalic(r) : r;
+  return '<span class="notation"><span class="nc">'+ni+'</span>'+letter+'<span class="rc">'+ri+'</span></span>';
+}
+const SUB_MAP = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','-':'₋'};
+function subDigits(s){ return String(s).split('').map(c=>SUB_MAP[c]!==undefined?SUB_MAP[c]:c).join(''); }
+function notatePlain(n, letter, r){
+  // SVG <text>는 HTML 태그를 포함할 수 없으므로 유니코드 첨자만 사용하는 순수 텍스트 버전
+  return subDigits(n)+letter+subDigits(r);
+}
+function pascalRow(n){
+  const row = [];
+  for(let r=0;r<=n;r++) row.push(combo(n,r));
+  return row;
+}
+function supDigits(n){
+  const map = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return String(n).split('').map(c=>map[c]!==undefined?map[c]:c).join('');
+}
+function rowExpansion(n){
+  const row = pascalRow(n);
+  return row.map((c,r)=>{
+    let t = '';
+    if(c!==1) t += c;
+    const aExp = n-r, bExp = r;
+    if(aExp>0) t += '𝑎'+(aExp>1?supDigits(aExp):'');
+    if(bExp>0) t += '𝑏'+(bExp>1?supDigits(bExp):'');
+    if(t==='') t = '1';
+    return t;
+  }).join(' + ');
+}
+
+/* ---------------- shared SVG pascal-triangle renderer ---------------- */
+function buildTriangleSVG(N, opts){
+  opts = opts || {};
+  const CELL=44, ROWH=46, RAD=15;
+  const LABELW = opts.rowLabels ? 60 : 6;
+  const PADR = 22, PADT = 22, PADB = 8;
+  const width = LABELW + N*CELL + PADR*2;
+  const height = PADT + N*ROWH + RAD + PADB;
+  const cx0 = LABELW + PADR + (N*CELL)/2;
+  function pos(n,r){ return [cx0 + (r - n/2)*CELL, PADT + n*ROWH]; }
+
+  const [ax,ay]=pos(0,0), [blx,bly]=pos(N,0), [brx,bry]=pos(N,N);
+  const pad = RAD+8;
+  let svg = '<svg viewBox="0 0 '+width+' '+height+'" class="ptri-svg">';
+  svg += '<polygon points="'+ax+','+(ay-pad*0.5)+' '+(blx-pad)+','+(bly+pad*0.55)+' '+(brx+pad)+','+(bry+pad*0.55)+'" fill="'+(opts.bgColor||'#EDE6D3')+'" opacity="0.55"/>';
+
+  svg += '<g stroke="#C9C2AE" stroke-width="1.1" stroke-dasharray="3 3">';
+  for(let n=0;n<N;n++){
+    for(let r=0;r<=n;r++){
+      const [x1,y1]=pos(n,r), [x2,y2]=pos(n+1,r), [x3,y3]=pos(n+1,r+1);
+      svg += '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+      svg += '<line x1="'+x1+'" y1="'+y1+'" x2="'+x3+'" y2="'+y3+'"/>';
+    }
+  }
+  svg += '</g>';
+
+  (opts.edgeHighlights||[]).forEach(function(e){
+    const [x1,y1]=pos(e[0][0],e[0][1]), [x2,y2]=pos(e[1][0],e[1][1]);
+    svg += '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+e[2]+'" stroke-width="3" stroke-linecap="round"/>';
+  });
+
+  if(opts.rowLabels){
+    for(let n=0;n<=N;n++){
+      const [,y]=pos(n,0);
+      svg += '<text x="6" y="'+(y+4)+'" font-family="Space Mono" font-size="11" font-weight="700" fill="var(--sub)">'+(opts.rowLabels[n]||'')+'</text>';
+    }
+  }
+
+  for(let n=0;n<=N;n++){
+    const row = pascalRow(n);
+    row.forEach(function(val,r){
+      const [x,y]=pos(n,r);
+      const hl = (opts.highlights||[]).find(function(h){return h.n===n&&h.r===r;});
+      const fill = hl ? hl.color : '#FFFFFF';
+      const stroke = hl ? hl.color : '#D8D2C2';
+      const textColor = hl ? '#fff' : 'var(--ink)';
+      const fontSize = val>=100 ? 9 : (val>=10?10:11);
+      const isEdge = (r===0 || r===n);
+      const clickable = (opts.clickFn && !(opts.disableEdgeClick && isEdge)) ? ' class="ptri-node" style="cursor:pointer;" onclick="'+opts.clickFn+'('+n+','+r+')"' : '';
+      svg += '<g'+clickable+'>';
+      svg += '<circle cx="'+x+'" cy="'+y+'" r="'+RAD+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6"/>';
+      svg += '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="'+fontSize+'" fill="'+textColor+'">'+val+'</text>';
+      svg += '</g>';
+      const cap = (opts.captions||[]).find(function(c){return c.n===n&&c.r===r;});
+      if(cap){
+        svg += '<text x="'+x+'" y="'+(y+RAD+13)+'" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="9" fill="'+cap.color+'">'+cap.text+'</text>';
+      }
+    });
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+/* ---------------- HERO ---------------- */
+let heroRow = -1;
+const HERO_MAX = 5;
+function heroRowLabels(){
+  const labels = [];
+  for(let n=0;n<=heroRow;n++){ labels.push('(𝑎+𝑏)'+supDigits(n)); }
+  return labels;
+}
+function termTail(n,r){
+  let t = '';
+  const aExp = n-r, bExp = r;
+  if(aExp>0) t += '𝑎'+(aExp>1?supDigits(aExp):'');
+  if(bExp>0) t += '𝑏'+(bExp>1?supDigits(bExp):'');
+  return t;
+}
+function expansionSymbolic(n, hlSet){
+  const row = pascalRow(n);
+  return row.map((c,r)=>{
+    const hl = hlSet && hlSet.has(r);
+    return '<span class="coef-circle sym'+(hl?' hl':'')+'"><span class="notation"><span class="nc">'+n+'</span>C<span class="rc">'+r+'</span></span></span>'+termTail(n,r);
+  }).join(' + ');
+}
+function expansionWithCircles(n, hlSet){
+  const row = pascalRow(n);
+  return row.map((c,r)=>{
+    const hl = hlSet && hlSet.has(r);
+    return '<span class="coef-circle'+(hl?' hl':'')+'">'+c+'</span>'+termTail(n,r);
+  }).join(' + ');
+}
+function twoLineExpansion(n, hlSet){
+  return '<div style="margin-bottom:6px;">(𝑎+𝑏)'+supDigits(n)+' = '+expansionSymbolic(n,hlSet)+'</div>' +
+         '<div style="color:var(--sub);">&nbsp; &nbsp; &nbsp;= '+expansionWithCircles(n,hlSet)+'</div>';
+}
+function renderHeroTriangle(){
+  const el = document.getElementById('heroTriangle');
+  const expEl = document.getElementById('heroExpansion');
+  if(heroRow < 0){ el.innerHTML=''; expEl.innerHTML=''; return; }
+  el.innerHTML = buildTriangleSVG(heroRow, { rowLabels: heroRowLabels() });
+  expEl.innerHTML = twoLineExpansion(heroRow);
+}
+function heroNextRow(){
+  heroRow++;
+  if(heroRow > HERO_MAX){ return; }
+  renderHeroTriangle();
+  if(heroRow === HERO_MAX){
+    document.getElementById('heroBtn').textContent = '다 쌓았어요! ✓';
+    document.getElementById('heroBtn').disabled = true;
+    const note = document.getElementById('heroNote');
+    note.style.display='block';
+    note.innerHTML = '💡 원 안의 숫자가 삼각형의 그 줄과 정확히 같아요. 가장자리는 항상 1이고, 안쪽 수들은 바로 위 두 수를 더한 값이에요. 다음 단계에서 직접 확인해봐요.';
+    document.getElementById('toStep1').style.display='block';
+  }
+}
+heroNextRow();
+
+
+
+/* ---------------- STEP 1: rule discovery ---------------- */
+const RULE_N = 6;
+function renderRuleTriangle(selN, selR){
+  const el = document.getElementById('ruleTriangle');
+  const opts = { clickFn:'selectRule', disableEdgeClick:true };
+  if(selN!==undefined){
+    opts.highlights = [
+      {n:selN, r:selR, color:'#B8862B'},
+      {n:selN-1, r:selR-1, color:'#0E7C7B'},
+      {n:selN-1, r:selR, color:'#0E7C7B'}
+    ];
+    opts.captions = [
+      {n:selN, r:selR, text:notatePlain(selN,'C',selR), color:'#B8862B'},
+      {n:selN-1, r:selR-1, text:notatePlain(selN-1,'C',selR-1), color:'#0E7C7B'},
+      {n:selN-1, r:selR, text:notatePlain(selN-1,'C',selR), color:'#0E7C7B'}
+    ];
+    opts.edgeHighlights = [
+      [[selN-1,selR-1],[selN,selR],'#0E7C7B'],
+      [[selN-1,selR],[selN,selR],'#0E7C7B']
+    ];
+  }
+  el.innerHTML = buildTriangleSVG(RULE_N, opts);
+}
+function selectRule(n,r){
+  renderRuleTriangle(n,r);
+  const a = combo(n-1,r-1), b = combo(n-1,r), c = combo(n,r);
+  document.getElementById('ruleEquation').innerHTML =
+    notate(n-1,'C',r-1) + ' <span class="eq">+</span> ' + notate(n-1,'C',r) + ' <span class="eq">=</span> ' +
+    '<span class="mono">'+a+' + '+b+' = '+c+'</span> <span class="eq">=</span> ' + notate(n,'C',r);
+}
+renderRuleTriangle();
+
+
+/* ---------------- STEP 2: symmetry ---------------- */
+const SYM_N = 5;
+let symSelN, symSelR;
+function symRowLabels(){
+  const labels = [];
+  for(let n=0;n<=SYM_N;n++){ labels.push('(𝑎+𝑏)'+supDigits(n)); }
+  return labels;
+}
+function selectSymmetry(n,r){
+  symSelN = n; symSelR = r;
+  renderSymTriangle();
+}
+function renderSymTriangle(){
+  const el = document.getElementById('symTriangle');
+  const opts = { rowLabels: symRowLabels(), clickFn:'selectSymmetry' };
+  const rowToShow = symSelN!==undefined ? symSelN : SYM_N;
+  let hlSet;
+  if(symSelN!==undefined){
+    const mirR = symSelN - symSelR;
+    opts.highlights = [
+      {n:symSelN, r:symSelR, color:'#B8862B'},
+      {n:symSelN, r:mirR, color:'#B8862B'}
+    ];
+    opts.captions = [
+      {n:symSelN, r:symSelR, text:notatePlain(symSelN,'C',symSelR), color:'#B8862B'},
+      {n:symSelN, r:mirR, text:notatePlain(symSelN,'C',mirR), color:'#B8862B'}
+    ];
+    hlSet = new Set([symSelR, mirR]);
+  }
+  el.innerHTML = buildTriangleSVG(SYM_N, opts);
+  document.getElementById('symExpansion').innerHTML = twoLineExpansion(rowToShow, hlSet);
+  document.getElementById('symHint').textContent = symSelN!==undefined
+    ? notatePlain(symSelN,'C',symSelR)+' = '+notatePlain(symSelN,'C',symSelN-symSelR)+' = '+combo(symSelN,symSelR)
+    : '삼각형에서 숫자를 하나 클릭해보세요.';
+}
+renderSymTriangle();
+
+
+
+/* ---------------- STEP 3: hockey stick ---------------- */
+const HOCKEY_N = 6;
+const HOCKEY_MAX_TERMS = 4; // 1,3,6,10 → 합 20까지 (15는 안 보이게)
+let hockeyStep = 0; // 클릭해야 하나씩 나타남
+let hockeyMode = 'right'; // 'right' or 'left' (mirror)
+function hockeyRightCells(){
+  const cells = [];
+  for(let k=0;k<HOCKEY_MAX_TERMS;k++){ cells.push([2+k, k]); }
+  return cells;
+}
+function applyMode(cell, mode){
+  return mode==='left' ? [cell[0], cell[0]-cell[1]] : cell;
+}
+function toggleDirection(){
+  hockeyMode = hockeyMode==='right' ? 'left' : 'right';
+  document.getElementById('dirBtn').textContent = hockeyMode==='right' ? '↘ 오른쪽 대각선 모드' : '↙ 왼쪽 대각선 모드';
+  hockeyStep = 0;
+  renderHockey();
+}
+function renderHockey(){
+  const el = document.getElementById('hockeyTriangle');
+  const rightCells = hockeyRightCells();
+  const activeRight = rightCells.slice(0, hockeyStep);
+  const lastRight = activeRight[activeRight.length-1];
+  const rightTarget = lastRight ? [lastRight[0]+1, lastRight[1]] : null;
+
+  const activeDiag = activeRight.map(c=>applyMode(c, hockeyMode));
+  const targetCell = rightTarget ? applyMode(rightTarget, hockeyMode) : null;
+
+  const highlights = activeDiag.map(([n,r])=>({n,r,color:'#E2622F'}));
+  const edgeHighlights = [];
+  for(let i=0;i<activeDiag.length-1;i++){
+    edgeHighlights.push([activeDiag[i], activeDiag[i+1], '#E2622F']);
+  }
+  if(targetCell){
+    highlights.push({n:targetCell[0], r:targetCell[1], color:'#B8862B'});
+    if(lastRight){
+      const lastMode = applyMode(lastRight, hockeyMode);
+      edgeHighlights.push([lastMode, targetCell, '#B8862B']);
+    }
+  }
+  el.innerHTML = buildTriangleSVG(HOCKEY_N, { highlights, edgeHighlights });
+
+  const eqEl = document.getElementById('hockeyEquation');
+  if(activeDiag.length===0){
+    eqEl.innerHTML = '버튼을 눌러 대각선에 수를 하나씩 추가해보세요.';
+  } else {
+    const terms = activeDiag.map(([n,r])=>notate(n,'C',r));
+    const vals = activeDiag.map(([n,r])=>combo(n,r));
+    const sum = vals.reduce((a,b)=>a+b,0);
+    let s = terms.join(' + ') + ' <span class="eq">=</span> ' + vals.join(' + ') + ' <span class="eq">=</span> ' + sum;
+    if(targetCell){
+      s += ' <span class="eq">=</span> ' + notate(targetCell[0], 'C', targetCell[1]);
+    }
+    eqEl.innerHTML = s;
+  }
+
+  const btn = document.getElementById('hockeyBtn');
+  if(hockeyStep >= rightCells.length){
+    btn.textContent = '끝까지 확인했어요! ✓';
+    btn.disabled = true;
+  } else {
+    btn.disabled = false;
+    btn.textContent = '대각선에 수 추가하기 →';
+  }
+}
+function hockeyNext(){
+  const rightCells = hockeyRightCells();
+  if(hockeyStep===0){ hockeyStep = Math.min(2, rightCells.length); }
+  else if(hockeyStep < rightCells.length){ hockeyStep++; }
+  renderHockey();
+}
+function resetHockey(){
+  hockeyStep = 0;
+  document.getElementById('hockeyBtn').disabled = false;
+  renderHockey();
+}
+renderHockey();
+
+/* ---------------- STEP 4: morra game ---------------- */
+let morraVals = [2,3,4];
+function renderMorraPlayers(){
+  const el = document.getElementById('morraPlayers');
+  el.innerHTML = morraVals.map((v,i)=>
+    '<div class="morra-p">' +
+      '<div class="morra-hand">'+v+'</div>' +
+      '<div class="morra-label">플레이어 '+(i+1)+'</div>' +
+      '<div class="stepper">' +
+        '<button class="morraBtn" data-i="'+i+'" data-d="-1">−</button>' +
+        '<button class="morraBtn" data-i="'+i+'" data-d="1">+</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+  el.querySelectorAll('.morraBtn').forEach(b=>{
+    b.onclick = ()=> changeMorra(parseInt(b.dataset.i,10), parseInt(b.dataset.d,10));
+  });
+  updateMorraSum();
+}
+function changeMorra(i, d){
+  const nv = morraVals[i] + d;
+  if(nv < 1 || nv > 5) return;
+  morraVals[i] = nv;
+  renderMorraPlayers();
+}
+function updateMorraSum(){
+  const sum = morraVals.reduce((a,b)=>a+b,0);
+  document.getElementById('morraSumVal').textContent = sum;
+  highlightBar(sum);
+}
+function morraDistribution(){
+  const dist = {};
+  for(let a=1;a<=5;a++) for(let b=1;b<=5;b++) for(let c=1;c<=5;c++){
+    const s = a+b+c;
+    dist[s] = (dist[s]||0)+1;
+  }
+  return dist;
+}
+const morraDist = morraDistribution();
+function renderBarChart(){
+  const el = document.getElementById('barChart');
+  const maxCount = Math.max(...Object.values(morraDist));
+  let html = '';
+  for(let s=3;s<=15;s++){
+    const c = morraDist[s]||0;
+    const h = 8 + (c/maxCount)*90;
+    html += '<div class="bar-col" id="bar-'+s+'">' +
+      '<div class="bar-count">'+c+'</div>' +
+      '<div class="bar" style="height:'+h+'px;"></div>' +
+      '<div class="bar-label">'+s+'</div>' +
+    '</div>';
+  }
+  el.innerHTML = html;
+  const best = Object.keys(morraDist).reduce((a,b)=> morraDist[a]>morraDist[b]?a:b);
+  document.getElementById('morraNote').innerHTML =
+    '💡 9와 10이 나올 경우의 수가 각각 '+morraDist[9]+'가지로 가장 많아요 (총 125가지 중). 그래서 모라 게임에서는 <b>9나 10</b>을 부르는 게 가장 유리해요.';
+}
+function highlightBar(sum){
+  document.querySelectorAll('.bar').forEach(b=>b.classList.remove('hi'));
+  const col = document.getElementById('bar-'+sum);
+  if(col) col.querySelector('.bar').classList.add('hi');
+}
+renderMorraPlayers();
+renderBarChart();
+highlightBar(morraVals.reduce((a,b)=>a+b,0));
+
+/* ---------------- STEP 5: quiz ---------------- */
+const quizVals = [35,48,56,70];
+const correctAnswer = 56;
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v;
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.innerHTML = '정답이에요! 🎉 '+notate(8,'C',3)+' = 56';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(parseInt(b.textContent)===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>

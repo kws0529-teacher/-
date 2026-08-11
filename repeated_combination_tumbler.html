@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중복조합 — 텀블러 고르기로 알아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --paper:#FFFFFF;
+    --ink:#20232B;
+    --sub:#6B6558;
+    --line:#E5DFD1;
+    --teal:#0E7C7B;
+    --teal-tint:#E4F3F1;
+    --coral:#E2622F;
+    --coral-tint:#FBE9E0;
+    --amber:#E8B93F;
+    --amber-tint:#FBF3DC;
+    --purple:#7C5CBF;
+    --purple-tint:#F1ECFA;
+    --red:#D64545;
+    --locked:#CFC9BA;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--purple);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--purple); background:var(--purple-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.purple{background:var(--purple);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(246,243,236,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  /* tumbler */
+  .cup{width:26px; height:32px; border-radius:4px 4px 8px 8px; display:inline-block;}
+  .cup-pair{display:flex; gap:4px; justify-content:center; margin-bottom:6px;}
+  .combo-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0; max-width:420px; margin-left:auto; margin-right:auto;}
+  .combo-item{text-align:center; padding:12px 6px; border-radius:12px; background:#FBF9F4; border:1px solid var(--line); transition:all .5s ease;}
+  .combo-item.hidden{opacity:0; transform:scale(.7);}
+  .combo-item .lbl{font-family:'Space Mono'; font-size:.72rem; color:var(--sub); margin-top:4px; display:block;}
+  .combo-item.newitem{border-color:var(--coral); background:var(--coral-tint);}
+  .combo-counter{text-align:center; margin-top:6px;}
+  .combo-counter .big{font-family:'Space Mono'; font-weight:700; font-size:1.5rem; color:var(--coral);}
+
+  /* stepper generic */
+  .gen-controls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .gen-item{text-align:center;}
+  .gen-item label{display:block; font-size:.78rem; color:var(--sub); margin-bottom:6px; font-family:'Space Mono';}
+  .stepper{display:flex; align-items:center; gap:6px;}
+  .stepper button{width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1.05rem; min-width:20px; text-align:center;}
+  .gen-output{text-align:center; margin-top:14px; padding:16px; border-radius:12px; background:#F4F1E9; font-family:'Space Mono'; font-size:.98rem; word-break:break-word;}
+  .gen-output .total{font-size:1.35rem; font-weight:700; color:var(--coral); display:block; margin-top:8px; font-family:'Noto Sans KR';}
+
+  /* letter picker (○┃ demo) */
+  .letter-board{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:20px 0;}
+  .letter-col{text-align:center;}
+  .letter-tag{width:44px; height:44px; border-radius:50% 50% 46% 46%; box-shadow:inset -4px -4px 0 rgba(0,0,0,.08); margin:0 auto 6px; position:relative;}
+  .flavor-name{font-size:.74rem; color:var(--sub); margin-bottom:8px;}
+  .letter-count{display:flex; gap:4px; justify-content:center; min-height:16px; margin-bottom:8px; flex-wrap:wrap; max-width:60px;}
+  .dotc{width:10px; height:10px; border-radius:50%; background:var(--purple);}
+  .lcbtns{display:flex; gap:4px; justify-content:center;}
+  .lcbtns button{width:26px; height:26px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:700;}
+  .lcbtns button:disabled{opacity:.3; cursor:not-allowed;}
+
+  .obar-wrap{display:flex; gap:5px; justify-content:center; align-items:center; margin:18px 0; flex-wrap:wrap; min-height:30px;}
+  .obar-circle{width:16px; height:16px; border-radius:50%; background:var(--purple);}
+  .obar-bar{width:2px; height:20px; background:var(--ink); border-radius:2px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1.2rem; font-weight:700; margin-top:8px;}
+  .notation .nc, .notation .rc{font-size:.62em; vertical-align:sub; font-weight:700;}
+
+  /* equation demo */
+  .eq-vars{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .eq-var{text-align:center;}
+  .eq-var .tag{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; color:#fff; margin:0 auto 8px; font-size:1.05rem;}
+  .eq-status{text-align:center; font-family:'Space Mono'; font-size:1rem; margin:14px 0;}
+  .eq-status.ok{color:var(--teal); font-weight:700;}
+  .eq-status.bad{color:var(--coral);}
+
+  /* quiz */
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .combo-grid{gap:8px;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .quiz-opts{gap:8px;}
+    .qopt{padding:10px; font-size:.88rem;}
+    .letter-board{gap:10px;}
+    .letter-tag{width:32px; height:32px; font-size:.95rem;}
+    .eq-vars{gap:10px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">중복조합 · Ⅰ-1 순열과 조합</span>
+    <h1>같은 걸 두 개 사도<br>될까?</h1>
+    <p class="lead">노란색·보라색·빨간색 텀블러 중에서 민지는 다른 색으로, 소연이는 같은 색도 괜찮다며 각각 2개씩 사려고 해요.</p>
+
+    <div class="combo-grid" id="comboGrid"></div>
+    <div class="combo-counter" id="comboCounter"><span class="big">3</span>가지 (민지처럼, 서로 다른 색만)</div>
+
+    <div class="cta-row">
+      <button class="btn coral" id="growBtn" onclick="growCombos()">소연이처럼 같은 색도 허용하면? →</button>
+      <button class="btn ghost" id="shrinkBtn" style="display:none;" onclick="shrinkCombos()">다시 민지처럼 보기 ↺</button>
+    </div>
+
+    <div class="note" id="heroNote" style="display:none;"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn" onclick="unlockTo(1)">왜 이렇게 되는지 알아보기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: ○┃ 표현법 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 아이스크림을 기호로</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>아이스크림 가게에서 스쿱 고르기</h2>
+      <p>초코·바닐라·딸기·민트 4가지 맛 중에서 같은 맛을 중복해서 골라도 되는 상황이에요. 아래에서 직접 <b>r스쿱</b>을 채워보세요.</p>
+
+      <div class="gen-controls" style="margin-bottom:6px;">
+        <div class="gen-item">
+          <label>r (담을 스쿱 수)</label>
+          <div class="stepper">
+            <button onclick="changeR(-1)">−</button>
+            <span class="val" id="rVal">2</span>
+            <button onclick="changeR(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="letter-board" id="letterBoard"></div>
+      <div class="note" style="text-align:center;" id="letterHint"></div>
+
+      <h3 style="text-align:center;">이 상황을 기호로 바꾸면?</h3>
+      <p style="text-align:center; font-size:.85rem;">초코=<b>a</b>, 바닐라=<b>b</b>, 딸기=<b>c</b>, 민트=<b>d</b> 로 바꾸고, 고른 개수는 ○, 맛과 맛 사이의 경계는 ┃로 나타내요.</p>
+      <div class="obar-wrap" id="obarWrap"></div>
+
+      <div class="def-box">
+        <span class="k">계산</span>
+        <div class="formula mono" id="letterFormula"></div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn purple" onclick="unlockTo(2)">일반 공식으로 정리하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 개념 정리 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 개념 정리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>중복조합</h2>
+      <p>서로 다른 <i>n</i>개에서 중복을 허용하여 <i>r</i>개를 택하는 조합을 <b>중복조합</b>이라 하고, 기호로 <span class="notation mono"><span class="nc">n</span>H<span class="rc">r</span></span> 과 같이 나타내요.</p>
+
+      <div class="def-box">
+        <span class="k">공식</span>
+        <div class="formula mono"><span class="notation"><span class="nc">n</span>H<span class="rc">r</span></span> = <span class="notation"><span class="nc">n+r-1</span>C<span class="rc">r</span></span></div>
+      </div>
+      <p style="font-size:.85rem; color:var(--sub);">조합의 수 <span class="notation mono"><span class="nc">n</span>C<span class="rc">r</span></span>에서는 0 ≤ <i>r</i> ≤ <i>n</i>이어야 하지만, 중복조합의 수 <span class="notation mono"><span class="nc">n</span>H<span class="rc">r</span></span>에서는 중복하여 택할 수 있으므로 <i>r</i> &gt; <i>n</i>일 수도 있어요.</p>
+
+      <h3>직접 n과 r을 바꿔볼까요?</h3>
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>n (종류 수)</label>
+          <div class="stepper">
+            <button onclick="changeGen('n',-1)">−</button>
+            <span class="val" id="gen-n">3</span>
+            <button onclick="changeGen('n',1)">+</button>
+          </div>
+        </div>
+        <div class="gen-item">
+          <label>r (택하는 개수)</label>
+          <div class="stepper">
+            <button onclick="changeGen('r',-1)">−</button>
+            <span class="val" id="gen-r">2</span>
+            <button onclick="changeGen('r',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="gen-output" id="genOutput"></div>
+
+      <div class="cta-row" style="margin-top:22px;">
+        <button class="btn" onclick="unlockTo(3)">방정식 문제에 적용해보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 방정식 응용 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 방정식의 해</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>x + y + z = 6 의 해는 몇 개?</h2>
+      <p>x, y, z가 모두 <b>음이 아닌 정수</b>일 때를 슬라이더로 직접 만들어 보세요. 항상 합이 6이 되도록 자동으로 맞춰져요. (교과서 21쪽 예제 2)</p>
+
+      <div class="eq-vars" id="eqVars"></div>
+      <div class="eq-status" id="eqStatus"></div>
+
+      <h3 style="text-align:center;">칸막이로 나타내면</h3>
+      <p style="text-align:center; font-size:.85rem;">x개 만큼 ○를 놓고 칸막이 <span class="mono">┃</span>, 다시 y개 만큼 ○, 칸막이, z개 만큼 ○ — 칸막이 2개가 x, y, z를 구분해요.</p>
+      <div class="obar-wrap" id="eqObarWrap"></div>
+
+      <div class="note">💡 x, y, z에 배정하는 값은 곧 문자 x, y, z를 각각 몇 번씩 뽑는지와 같아요. 방금 만든 조합도 아래 28가지 중 하나예요.</div>
+
+      <div class="def-box">
+        <span class="k">계산</span>
+        <div class="formula mono"><span class="notation"><span class="nc">3</span>H<span class="rc">6</span></span> = <span class="notation"><span class="nc">8</span>C<span class="rc">6</span></span> = <span class="notation"><span class="nc">8</span>C<span class="rc">2</span></span> = 28</div>
+      </div>
+
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleNatural()" id="natBtn">x,y,z가 모두 자연수라면? 눌러서 확인 →</button>
+      </div>
+      <div class="solution" id="naturalBox">
+        <b>자연수인 경우</b>
+        <ol>
+          <li>x, y, z ≥ 1 이므로 x=1+a, y=1+b, z=1+c 로 치환 (a,b,c는 음이 아닌 정수)</li>
+          <li>대입하면 a+b+c = 3</li>
+          <li>이제 음이 아닌 정수해의 개수와 같은 문제가 됨</li>
+          <li><span class="notation"><span class="nc">3</span>H<span class="rc">3</span></span> = <span class="notation"><span class="nc">5</span>C<span class="rc">3</span></span> = <span class="notation"><span class="nc">5</span>C<span class="rc">2</span></span> = <b>10</b>가지</li>
+        </ol>
+      </div>
+
+      <div class="cta-row" style="margin-top:20px;">
+        <button class="btn teal" onclick="unlockTo(4)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 자가진단 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>스스로 풀어보기</h2>
+      <p>아이스크림 4가지 맛 중에서 중복을 허용하여 3개를 고르는 경우의 수는? (같은 맛끼리는 구별하지 않고, 각 맛은 3개 이상씩 있다.)</p>
+
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>서로 다른 4가지 맛에서 중복을 허용하여 3개를 택하는 중복조합이에요.</li>
+          <li><span class="notation"><span class="nc">4</span>H<span class="rc">3</span></span> = <span class="notation"><span class="nc">4+3-1</span>C<span class="rc">3</span></span> = <span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span></li>
+          <li><span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span> = 6!/(3!×3!) = 20</li>
+          <li>따라서 <b>20가지</b>예요.</li>
+        </ol>
+      </div>
+
+      <div class="cta-row" style="margin-top:24px;">
+        <button class="btn purple" onclick="unlockTo(5)">정리하고 마무리 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 마무리 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 마무리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>서로 다른 <i>n</i>개에서 <b>중복을 허용</b>하여 <i>r</i>개를 택하는 것을 <b>중복조합</b>이라 한다.</li>
+        <li>중복조합의 수는 <span class="notation mono"><span class="nc">n</span>H<span class="rc">r</span></span> = <span class="notation mono"><span class="nc">n+r-1</span>C<span class="rc">r</span></span></li>
+        <li>○(고른 것)와 ┃(문자 사이 경계)로 바꾸면 같은 것이 있는 순열 문제가 된다.</li>
+        <li>방정식의 음이 아닌 정수해 개수도 중복조합으로 구할 수 있다. 자연수해는 치환으로 바꿔서 푼다.</li>
+      </ul>
+      <div class="note">이렇게 순열과 조합 단원의 핵심 개념 세 가지(중복순열, 같은 것이 있는 순열, 중복조합)를 모두 살펴봤어요. 다음은 <b>이항정리</b>로 넘어가 볼까요?</div>
+    </div>
+  </div>
+
+  <footer class="done">중복조합 · 텀블러 고르기로 알아보기 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function combo(n,k){ if(k<0||k>n) return 0; return Math.round(fact(n)/(fact(k)*fact(n-k))); }
+function notate(n, letter, r){
+  return '<span class="notation"><span class="nc">'+n+'</span>'+letter+'<span class="rc">'+r+'</span></span>';
+}
+
+/* ---------------- HERO: tumbler combos ---------------- */
+const cupColors = {Y:'var(--amber)', P:'var(--purple)', R:'var(--red)'};
+const items = ['Y','P','R'];
+const allCombos = []; // {a,b,same}
+for(let i=0;i<items.length;i++){
+  for(let j=i+1;j<items.length;j++){ allCombos.push({a:items[i], b:items[j], same:false}); }
+}
+for(let i=0;i<items.length;i++){ allCombos.push({a:items[i], b:items[i], same:true}); }
+function cupHTML(c){
+  return '<div class="cup-pair"><span class="cup" style="background:'+cupColors[c.a]+';"></span><span class="cup" style="background:'+cupColors[c.b]+';"></span></div>';
+}
+function renderCombos(){
+  const grid = document.getElementById('comboGrid');
+  grid.innerHTML = allCombos.map((c,i)=>
+    '<div class="combo-item'+(c.same?' hidden':'')+'" id="combo-'+i+'">' + cupHTML(c) + '<span class="lbl">'+c.a+c.b+'</span></div>'
+  ).join('');
+}
+renderCombos();
+let grown = false;
+function growCombos(){
+  grown = true;
+  allCombos.forEach((c,i)=>{
+    if(c.same){
+      const el = document.getElementById('combo-'+i);
+      el.classList.remove('hidden');
+      el.classList.add('newitem');
+    }
+  });
+  document.getElementById('comboCounter').innerHTML = '<span class="big">6</span>가지 (소연이처럼, 같은 색도 허용)';
+  document.getElementById('growBtn').style.display='none';
+  document.getElementById('shrinkBtn').style.display='inline-block';
+  const note = document.getElementById('heroNote');
+  note.style.display='block';
+  note.innerHTML = '💡 같은 색을 두 번 골라도 되니까, 원래 3가지에 <b>YY, PP, RR</b> 3가지가 새로 늘어나서 총 6가지가 됐어요. 이렇게 중복을 허용한 조합을 <b>중복조합</b>이라고 해요.';
+  document.getElementById('toStep1').style.display='block';
+}
+function shrinkCombos(){
+  grown = false;
+  allCombos.forEach((c,i)=>{
+    if(c.same){
+      const el = document.getElementById('combo-'+i);
+      el.classList.add('hidden');
+      el.classList.remove('newitem');
+    }
+  });
+  document.getElementById('comboCounter').innerHTML = '<span class="big">3</span>가지 (민지처럼, 서로 다른 색만)';
+  document.getElementById('growBtn').style.display='inline-block';
+  document.getElementById('shrinkBtn').style.display='none';
+}
+
+/* ---------------- STEP 1: 아이스크림 → ○┃ demo ---------------- */
+const flavors = [
+  {key:'a', name:'초코', color:'#6B4226'},
+  {key:'b', name:'바닐라', color:'#F0DFC0'},
+  {key:'c', name:'딸기', color:'#E8829A'},
+  {key:'d', name:'민트', color:'#8FCBA1'}
+];
+let letterCounts = [1,1,0,0];
+let rTotal = 2;
+function renderLetterBoard(){
+  const board = document.getElementById('letterBoard');
+  board.innerHTML = flavors.map((f,i)=>
+    '<div class="letter-col">' +
+      '<div class="letter-tag" style="background:'+f.color+';"></div>' +
+      '<div class="flavor-name">'+f.name+' ('+f.key+')</div>' +
+      '<div class="letter-count" id="lc-'+i+'"></div>' +
+      '<div class="lcbtns">' +
+        '<button onclick="changeLetter('+i+',-1)">−</button>' +
+        '<button onclick="changeLetter('+i+',1)">+</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+  updateLetterView();
+}
+function currentSum(){ return letterCounts.reduce((a,b)=>a+b,0); }
+function changeLetter(i, delta){
+  if(delta>0 && currentSum()>=rTotal) return;
+  if(delta<0 && letterCounts[i]<=0) return;
+  letterCounts[i] += delta;
+  updateLetterView();
+}
+function changeR(delta){
+  rTotal = Math.min(6, Math.max(1, rTotal+delta));
+  const rvEl = document.getElementById('rVal');
+  if(rvEl) rvEl.textContent = rTotal;
+  letterCounts = [0,0,0,0];
+  updateLetterView();
+}
+function updateLetterView(){
+  flavors.forEach((f,i)=>{
+    const c = letterCounts[i];
+    document.getElementById('lc-'+i).innerHTML = ('<span class="dotc" style="background:'+f.color+';"></span>').repeat(c);
+  });
+  const sum = currentSum();
+  document.getElementById('letterHint').innerHTML = sum===rTotal
+    ? '✅ 총 '+rTotal+'스쿱을 모두 담았어요!'
+    : '현재 '+sum+' / '+rTotal+'스쿱을 담았어요. 맛 아래 + 버튼을 눌러 채워보세요.';
+
+  const obar = document.getElementById('obarWrap');
+  let html = '';
+  letterCounts.forEach((c,i)=>{
+    for(let k=0;k<c;k++) html += '<span class="obar-circle" style="background:'+flavors[i].color+';"></span>';
+    if(i < letterCounts.length-1) html += '<span class="obar-bar"></span>';
+  });
+  obar.innerHTML = html || '<span style="color:var(--sub); font-size:.85rem;">스쿱을 골라보세요</span>';
+
+  const n = flavors.length;
+  const total = combo(n+rTotal-1, rTotal);
+  document.getElementById('letterFormula').innerHTML =
+    notate(n,'H',rTotal) + ' = (' +rTotal+'+'+(n-1)+')!/('+rTotal+'!×'+(n-1)+'!) = ' + notate(n+rTotal-1,'C',rTotal) + ' = ' + total;
+}
+renderLetterBoard();
+
+/* ---------------- STEP 2: generalizer ---------------- */
+let gN=3, gR=2;
+function changeGen(which, delta){
+  if(which==='n'){ gN = Math.min(8, Math.max(2, gN+delta)); }
+  else { gR = Math.min(8, Math.max(1, gR+delta)); }
+  document.getElementById('gen-n').textContent = gN;
+  document.getElementById('gen-r').textContent = gR;
+  renderGen();
+}
+function renderGen(){
+  const total = combo(gN+gR-1, gR);
+  const out = document.getElementById('genOutput');
+  out.innerHTML = notate(gN,'H',gR) + ' = ' + notate(gN+gR-1,'C',gR) + '<span class="total">= '+total.toLocaleString()+'가지</span>';
+}
+renderGen();
+
+/* ---------------- STEP 3: equation demo ---------------- */
+const eqTarget = 6;
+let eqVals = {x:2, y:2, z:2};
+const eqColors = {x:'var(--teal)', y:'var(--coral)', z:'var(--purple)'};
+function renderEqVars(){
+  const el = document.getElementById('eqVars');
+  el.innerHTML = Object.keys(eqVals).map(k=>
+    '<div class="eq-var">' +
+      '<div class="tag" style="background:'+eqColors[k]+';">'+k+'</div>' +
+      '<div class="lcbtns">' +
+        '<button class="eqBtn" data-k="'+k+'" data-delta="-1">−</button>' +
+        '<span class="val mono" id="eqv-'+k+'" style="min-width:20px; display:inline-block; text-align:center; font-weight:700;">'+eqVals[k]+'</span>' +
+        '<button class="eqBtn" data-k="'+k+'" data-delta="1">+</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+  el.querySelectorAll('.eqBtn').forEach(b=>{
+    b.onclick = ()=> changeEq(b.dataset.k, parseInt(b.dataset.delta, 10));
+  });
+  updateEqStatus();
+}
+function eqSum(){ return eqVals.x+eqVals.y+eqVals.z; }
+function changeEq(k, delta){
+  if(delta>0 && eqSum()>=eqTarget) return;
+  if(delta<0 && eqVals[k]<=0) return;
+  eqVals[k]+=delta;
+  document.getElementById('eqv-'+k).textContent = eqVals[k];
+  updateEqStatus();
+}
+function updateEqStatus(){
+  const s = eqSum();
+  const status = document.getElementById('eqStatus');
+  if(s===eqTarget){
+    status.textContent = 'x + y + z = '+eqVals.x+' + '+eqVals.y+' + '+eqVals.z+' = 6 ✓';
+    status.className = 'eq-status ok';
+  } else {
+    status.textContent = '현재 합 = '+s+' (6이 되도록 조절해보세요)';
+    status.className = 'eq-status bad';
+  }
+  renderEqObar();
+}
+function renderEqObar(){
+  const wrap = document.getElementById('eqObarWrap');
+  if(!wrap) return;
+  const keys = ['x','y','z'];
+  let html = '';
+  keys.forEach((k,i)=>{
+    for(let c=0;c<eqVals[k];c++) html += '<span class="obar-circle" style="background:'+eqColors[k]+';"></span>';
+    if(i < keys.length-1) html += '<span class="obar-bar"></span>';
+  });
+  wrap.innerHTML = html;
+}
+renderEqVars();
+function toggleNatural(){ document.getElementById('naturalBox').classList.toggle('show'); }
+
+/* ---------------- STEP 4: quiz ---------------- */
+const quizVals = [15,20,24,35];
+const correctAnswer = 20;
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v+'가지';
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.innerHTML = '정답이에요! 🎉 ' + notate(4,'H',3) + ' = ' + notate(6,'C',3) + ' = 20';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(parseInt(b.textContent)===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>
