@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상용로그 | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2d2420;
+    --ink-soft:#75665d;
+    --paper:#fbf8f4;
+    --card:#ffffff;
+    --line:#ecdfd3;
+    --main:#b5541f;
+    --main-soft:#f7e6d8;
+    --accent:#2c7a7b;
+    --accent-soft:#dcefee;
+    --good:#2e8b57;
+    --bad:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR', sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;overflow-x:hidden;}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 90px;}
+  h1,h2,h3{font-family:'Gothic A1', sans-serif;}
+  .mono{font-family:'Space Mono', monospace;}
+  i{font-style:normal;}
+
+  header.top{text-align:center;padding:30px 10px 10px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);letter-spacing:.04em;font-size:.85rem;}
+  header.top h1{font-size:1.85rem;font-weight:900;margin:8px 0 10px;color:var(--ink);}
+  header.top p{color:var(--ink-soft);font-size:.98rem;max-width:48ch;margin:0 auto;}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin:20px 0 10px;flex-wrap:wrap;}
+  .progress .dot{width:30px;height:6px;border-radius:4px;background:var(--line);transition:background .2s;}
+  .progress .dot.done{background:var(--main);}
+  .progress .dot.now{background:var(--accent);}
+
+  section.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;margin:18px 0;box-shadow:0 10px 24px -18px rgba(45,36,32,.2);display:none;}
+  section.step.active{display:block;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--main-soft);color:var(--main);font-weight:700;font-size:.82rem;padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .step h2{font-size:1.3rem;font-weight:900;margin-bottom:10px;}
+  .step p.lead{color:var(--ink-soft);margin-bottom:16px;}
+
+  .box{background:var(--main-soft);border:1px solid #ecd2b8;border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .box.accent{background:var(--accent-soft);border-color:#bfe0df;}
+  .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
+
+  .lookup-row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:16px 0;}
+  .lookup-row select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;font-size:1rem;}
+  .lookup-result{text-align:center;margin:14px 0;font-size:1.2rem;}
+  .lookup-result .mono{color:var(--main);font-weight:700;}
+
+  .ext-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0;flex-wrap:wrap;}
+  .ext-row input[type=range]{width:200px;}
+
+  .digit-display{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0;min-height:40px;}
+  .digit-cell{width:28px;height:36px;border-radius:6px;background:var(--main-soft);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;color:var(--main);}
+
+  .calc-card{background:var(--accent-soft);border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .calc-row{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
+  .calc-row input[type=range]{flex:1;max-width:260px;}
+  .calc-readout{font-family:'Space Mono',monospace;font-weight:700;color:var(--accent);min-width:90px;text-align:right;}
+
+  .quiz-q{margin-bottom:22px;}
+  .quiz-q p.q-text{font-weight:700;margin-bottom:10px;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;background:#fff;transition:background .15s, border-color .15s;}
+  .quiz-opt:hover{border-color:var(--main);}
+  .quiz-opt.correct{background:#eefaf1;border-color:var(--good);color:var(--good);font-weight:700;}
+  .quiz-opt.wrong{background:#f8ecea;border-color:var(--bad);color:var(--bad);}
+  .quiz-score{text-align:center;font-size:1.1rem;font-weight:700;margin-top:10px;color:var(--main);}
+
+  .nav-row{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:0 20px;}
+  .nav-btn{background:var(--main);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-family:'Gothic A1',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;}
+  .nav-btn.secondary{background:#fff;color:var(--main);border:2px solid var(--main);}
+  .nav-btn:disabled{opacity:.35;cursor:default;}
+
+  footer.home{text-align:center;margin:30px 0 10px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+
+  @media (max-width:520px){
+    header.top h1{font-size:1.5rem;}
+    section.step{padding:20px 16px;border-radius:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">대수 · I. 지수와 로그</div>
+    <h1>상용로그</h1>
+    <p>밑이 10인 로그, 상용로그 — 자릿수를 다루고 지진·소리·산성도처럼 범위가 어마어마한 값을 다루는 데 쓰여요.</p>
+  </header>
+
+  <div class="progress" id="progressBar"></div>
+
+  <!-- STEP 1: 상용로그란 + 표 사용법 -->
+  <section class="step active" data-step="1">
+    <div class="step-badge">STEP 1 · 상용로그 표 읽기</div>
+    <h2>밑 10은 생략해서 쓴다</h2>
+    <div class="box">
+      <div class="formula">log₁₀𝑁 &nbsp;=&nbsp; log 𝑁 &nbsp;(밑 10 생략)</div>
+    </div>
+    <p class="lead">상용로그표는 1.00~9.99 범위의 수에 대한 로그값을 미리 계산해 둔 표예요. 아래에서 수를 골라 로그표를 "읽는" 연습을 해 보세요.</p>
+
+    <div class="lookup-row">
+      log
+      <select id="lookupNum"></select>
+      <span>=</span>
+      <span class="mono" id="lookupVal" style="font-weight:700;color:var(--main);"></span>
+    </div>
+
+    <div class="box accent">
+      <b>그런데 표에는 1.00~9.99까지의 값만 있어요.</b> log 316처럼 표를 벗어난 수는 어떻게 구할까요?
+      슬라이더로 10의 거듭제곱을 곱해 보세요.
+    </div>
+    <div class="ext-row">
+      log(3.16 × 10<span class="mono" id="extN">2</span>) = log 3.16 + <span class="mono" id="extNShow">2</span>
+      <input type="range" id="extSlider" min="-3" max="4" value="2" step="1">
+    </div>
+    <div class="lookup-result">log 3.16 = <span class="mono">0.4997</span> &nbsp;→&nbsp; log(3.16×10<span class="mono" id="extN2">2</span>) = <span class="mono" id="extResult">2.4997</span></div>
+  </section>
+
+  <!-- STEP 2: 자릿수 결정 -->
+  <section class="step" data-step="2">
+    <div class="step-badge">STEP 2 · 자릿수 알아내기</div>
+    <h2>2¹⁰⁰은 몇 자리 수일까?</h2>
+    <p class="lead">직접 곱해서 확인하기엔 너무 큰 수지만, 상용로그를 이용하면 자릿수를 바로 알 수 있어요. 지수 <i>n</i>을 움직여 2ⁿ의 자릿수가 어떻게 느는지 확인해 보세요.</p>
+
+    <div class="ext-row">
+      𝑛=<input type="range" id="digitSlider" min="1" max="100" value="10" step="1">
+      <span class="mono" id="digitN">10</span>
+    </div>
+    <div class="box">
+      log(2<span class="mono" id="digitNExp">10</span>) = <span class="mono" id="digitN2">10</span> × log 2 = <span class="mono" id="digitN2">10</span> × 0.3010 = <span class="mono" id="digitLog">3.010</span>
+    </div>
+    <p style="text-align:center;">따라서 지표가 <span class="mono" id="digitChar">3</span>이므로, 2ⁿ은 <b><span class="mono" id="digitCount">4</span>자리</b> 수예요.</p>
+    <div class="digit-display" id="digitDisplay"></div>
+    <p class="expr-sub" style="text-align:center;color:var(--ink-soft);font-size:.88rem;">(자릿수가 너무 많아지면 칸으로만 표시할게요 — 중요한 건 "몇 자리인지"예요!)</p>
+  </section>
+
+  <!-- STEP 3: 실생활 응용 -->
+  <section class="step" data-step="3">
+    <div class="step-badge">STEP 3 · 실생활 속 상용로그</div>
+    <h2>pH와 데시벨 — 범위가 너무 넓을 때 로그가 등장한다</h2>
+
+    <div class="calc-card">
+      <b>🧪 산성도 pH</b> &nbsp;<span class="mono" style="font-size:.85rem;">pH = log(1 / [H⁺])</span>
+      <div class="calc-row">
+        [H⁺] = 10<span class="mono" id="phExpShow">-7</span> mol/L
+        <input type="range" id="phSlider" min="-14" max="0" value="-7" step="1">
+      </div>
+      <div class="calc-row">pH = <span class="calc-readout" id="phResult">7.0</span> <span id="phLabel" style="font-size:.85rem;color:var(--ink-soft);">(중성)</span></div>
+    </div>
+
+    <div class="calc-card">
+      <b>🔊 소리의 크기 (dB)</b> &nbsp;<span class="mono" style="font-size:.85rem;">D = 10 log(I / 10⁻¹²)</span>
+      <div class="calc-row">
+        I = 10<span class="mono" id="dbExpShow">-6</span> W/m²
+        <input type="range" id="dbSlider" min="-12" max="2" value="-6" step="1">
+      </div>
+      <div class="calc-row">D = <span class="calc-readout" id="dbResult">60.0</span> dB <span id="dbLabel" style="font-size:.85rem;color:var(--ink-soft);">(일상 대화)</span></div>
+    </div>
+  </section>
+
+  <!-- STEP 4: 자가진단 -->
+  <section class="step" data-step="4">
+    <div class="step-badge">STEP 4 · 자가진단</div>
+    <h2>얼마나 이해했는지 확인해 볼까요?</h2>
+    <div id="quizArea"></div>
+    <div class="quiz-score" id="quizScore" hidden></div>
+  </section>
+
+  <div class="nav-row">
+    <button class="nav-btn secondary" id="prevBtn">← 이전</button>
+    <button class="nav-btn" id="nextBtn">다음 →</button>
+  </div>
+
+  <footer class="home"><a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+/* ---------- STEP NAV ---------- */
+const TOTAL_STEPS = 4;
+let curStep = 1;
+function renderProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for(let i=1;i<=TOTAL_STEPS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i<curStep?' done':'') + (i===curStep?' now':'');
+    bar.appendChild(d);
+  }
+}
+function goStep(n){
+  if(n<1||n>TOTAL_STEPS) return;
+  curStep = n;
+  document.querySelectorAll('.step').forEach(s=>{ s.classList.toggle('active', Number(s.dataset.step)===curStep); });
+  document.getElementById('prevBtn').disabled = curStep===1;
+  document.getElementById('nextBtn').textContent = curStep===TOTAL_STEPS? '처음으로 ↺' : '다음 →';
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('prevBtn').addEventListener('click', ()=>goStep(curStep-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>{ if(curStep===TOTAL_STEPS){ goStep(1); } else { goStep(curStep+1); } });
+renderProgress();
+
+/* ---------- STEP 1: 로그표 ---------- */
+const lookupNum = document.getElementById('lookupNum');
+for(let i=100;i<=999;i+=1){
+  const v = (i/100).toFixed(2);
+  const opt = document.createElement('option');
+  opt.value = v;
+  opt.textContent = v;
+  if(i===316) opt.selected = true;
+  lookupNum.appendChild(opt);
+}
+function renderLookup(){
+  const n = Number(lookupNum.value);
+  document.getElementById('lookupVal').textContent = Math.log10(n).toFixed(4);
+}
+lookupNum.addEventListener('change', renderLookup);
+renderLookup();
+
+const extSlider = document.getElementById('extSlider');
+function renderExt(){
+  const n = Number(extSlider.value);
+  document.getElementById('extN').textContent = n;
+  document.getElementById('extNShow').textContent = n;
+  document.getElementById('extN2').textContent = n;
+  const result = 0.4997 + n;
+  document.getElementById('extResult').textContent = result.toFixed(4);
+}
+extSlider.addEventListener('input', renderExt);
+renderExt();
+
+/* ---------- STEP 2: 자릿수 ---------- */
+const digitSlider = document.getElementById('digitSlider');
+function renderDigit(){
+  const n = Number(digitSlider.value);
+  document.getElementById('digitN').textContent = n;
+  document.querySelectorAll('#digitNExp, #digitN2').forEach(el=>el.textContent = n);
+  const log2 = 0.3010;
+  const logVal = n * log2;
+  document.getElementById('digitLog').textContent = logVal.toFixed(3);
+  const characteristic = Math.floor(logVal);
+  document.getElementById('digitChar').textContent = characteristic;
+  const digitCount = characteristic + 1;
+  document.getElementById('digitCount').textContent = digitCount;
+  const display = document.getElementById('digitDisplay');
+  display.innerHTML = '';
+  const showCount = Math.min(digitCount, 40);
+  for(let i=0;i<showCount;i++){
+    const c = document.createElement('div');
+    c.className = 'digit-cell';
+    c.textContent = '■';
+    display.appendChild(c);
+  }
+}
+digitSlider.addEventListener('input', renderDigit);
+renderDigit();
+
+/* ---------- STEP 3: pH / dB 계산기 ---------- */
+const phSlider = document.getElementById('phSlider');
+function renderPH(){
+  const e = Number(phSlider.value);
+  document.getElementById('phExpShow').textContent = e;
+  const H = Math.pow(10, e);
+  const pH = Math.log10(1/H);
+  document.getElementById('phResult').textContent = pH.toFixed(1);
+  const label = document.getElementById('phLabel');
+  if(pH < 7) label.textContent = '(산성)';
+  else if(pH > 7) label.textContent = '(염기성)';
+  else label.textContent = '(중성)';
+}
+phSlider.addEventListener('input', renderPH);
+renderPH();
+
+const dbSlider = document.getElementById('dbSlider');
+function renderDB(){
+  const e = Number(dbSlider.value);
+  document.getElementById('dbExpShow').textContent = e;
+  const I = Math.pow(10, e);
+  const D = 10 * Math.log10(I / Math.pow(10,-12));
+  document.getElementById('dbResult').textContent = D.toFixed(1);
+  const label = document.getElementById('dbLabel');
+  if(D < 20) label.textContent = '(나뭇잎 소리)';
+  else if(D < 50) label.textContent = '(조용한 방)';
+  else if(D < 70) label.textContent = '(일상 대화)';
+  else if(D < 90) label.textContent = '(도로 소음)';
+  else label.textContent = '(매우 시끄러움, 청력 위험)';
+}
+dbSlider.addEventListener('input', renderDB);
+renderDB();
+
+/* ---------- STEP 4: 퀴즈 ---------- */
+const QUIZ = [
+  { q: '상용로그란?', opts: ['밑이 2인 로그', '밑이 e인 로그', '밑이 10인 로그', '밑이 1인 로그'], answer: 2, explain: '상용로그는 밑이 10인 로그이며, 보통 밑 10을 생략해서 log N 으로 나타내요.' },
+  { q: 'log 316 을 구하는 올바른 과정은? (단, log 3.16 = 0.4997)', opts: ['log 3.16 × 100 = 49.97', 'log 3.16 + log 10² = 0.4997+2 = 2.4997', 'log 3.16 − 2', 'log 3.16 ÷ 2'], answer: 1, explain: '316 = 3.16×10² 이므로 log316 = log3.16 + log10² = 0.4997+2 = 2.4997 이에요.' },
+  { q: 'log 2 = 0.3010 일 때, 2¹⁰의 자릿수는?', opts: ['2자리', '3자리', '4자리', '10자리'], answer: 2, explain: 'log(2¹⁰) = 10×0.3010 = 3.010 이므로 지표가 3, 따라서 2¹⁰은 3+1=4자리 수예요. (실제로 1024, 4자리 맞아요!)' },
+  { q: 'pH = log(1/[H⁺]) 일 때 [H⁺]가 10⁻³ mol/L이면 pH는?', opts: ['3', '-3', '10', '0.001'], answer: 0, explain: 'pH = log(1/10⁻³) = log(10³) = 3 이에요.' },
+  { q: '소리의 세기 I가 10배로 커지면 데시벨 D (=10logI/10⁻¹²)는 몇 dB 증가할까?', opts: ['1 dB', '10 dB', '100 dB', '변화 없음'], answer: 1, explain: 'I가 10배가 되면 log(10I)=logI+1 이므로 D=10logI값이 10만큼 증가해요.' }
+];
+let score = 0, answered = 0;
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  area.innerHTML = '';
+  QUIZ.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'quiz-q';
+    const p = document.createElement('p');
+    p.className = 'q-text';
+    p.textContent = (qi+1) + '. ' + item.q;
+    block.appendChild(p);
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'quiz-opts';
+    item.opts.forEach((opt, oi)=>{
+      const od = document.createElement('div');
+      od.className = 'quiz-opt';
+      od.textContent = opt;
+      od.addEventListener('click', ()=>{
+        if(optsWrap.dataset.done) return;
+        optsWrap.dataset.done = '1';
+        answered++;
+        [...optsWrap.children].forEach((c,ci)=>{
+          if(ci===item.answer) c.classList.add('correct');
+          else if(ci===oi) c.classList.add('wrong');
+        });
+        if(oi===item.answer) score++;
+        const ex = document.createElement('p');
+        ex.style.marginTop='8px'; ex.style.color='#75665d'; ex.style.fontSize='.88rem';
+        ex.textContent = item.explain;
+        block.appendChild(ex);
+        if(answered===QUIZ.length){
+          const sc = document.getElementById('quizScore');
+          sc.hidden = false;
+          sc.textContent = '총 ' + QUIZ.length + '문제 중 ' + score + '개 정답!';
+        }
+      });
+      optsWrap.appendChild(od);
+    });
+    block.appendChild(optsWrap);
+    area.appendChild(block);
+  });
+}
+renderQuiz();
+</script>
+</body>
+</html>
