@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>정적분</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2128; --ink-soft:#6b7280; --paper:#f5f6f8; --card:#ffffff;
+    --line:#e2e5ea;
+    --main:#9d174d; --main-soft:#f6dce7;
+    --accent:#06b6d4; --accent-soft:#d8f5fa;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:19px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:5px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:24px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(20,20,30,.05);
+  }
+  .card h2{font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #2d0617 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #74dfee; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:14.5px; text-align:center;
+    color:#0a5a66; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:76px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:70px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff; word-break:break-word;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:100px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--main); background:var(--main-soft); color:#630e30; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅲ단원 3강</div>
+    <h1>정적분</h1>
+    <p>미적분의 기본정리로 정적분을 계산하고, 그 성질을 익혀요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 미적분의 기본정리 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>∫ₐᵇ f(x)dx = [F(x)]ₐᵇ = F(b)−F(a)</h2>
+      <p>함수 f(x)가 닫힌구간 [a,b]에서 연속이고 F(x)가 f(x)의 한 부정적분일 때, 정적분은 F(b)−F(a)로 계산돼요. 이를 미적분의 기본정리라 해요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> ∫ₐᵇ 3x²dx 값 확인하기</h2>
+      <p class="sub">a=−1로 고정하고 b를 움직여 정적분 값이 [x³]의 계산과 일치하는지 확인해요.</p>
+      <div class="ctrl-row">
+        <label>위끝 b</label>
+        <input type="range" id="s1B" min="-10" max="30" step="1" value="20">
+        <span class="val mono" id="s1BVal">2.0</span>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s1Cell1"><div class="lab">F(b)−F(a) = b³−(−1)³</div><div class="num" id="s1V1">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="s1Badge">-</div>
+      <div class="note">정적분 ∫₋₁² 3x²dx = [x³]₋₁² = 2³−(−1)³ = 8−(−1) = 9</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: a>b일 때의 정의 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> a&gt;b일 때의 정적분</h2>
+      <p class="sub">지금까지는 a&lt;b일 때를 다뤘지만, a&gt;b일 때는 적분 구간의 방향이 바뀌므로 부호가 반대가 돼요.</p>
+      <div class="formula-box">
+        a&gt;b일 때, ∫ₐᵇ f(x)dx = −∫ᵦᵃ f(x)dx
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s2ChipA">∫₁³ (2x−1)dx</div>
+        <div class="toggle-chip" id="s2ChipB">∫₃¹ (2x−1)dx</div>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s2Cell"><div class="lab">정적분 값</div><div class="num" id="s2Val">-</div></div>
+      </div>
+      <div class="verify-badge" id="s2Badge">-</div>
+      <div class="note">[x²−x]₁³ = (9−3)−(1−1) = 6. 적분 구간이 뒤집히면 부호만 반대가 돼요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 정적분의 성질(1) -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 정적분의 성질(1): 실수배·합·차</h2>
+      <div class="formula-box">
+        ∫ₐᵇkf(x)dx=k∫ₐᵇf(x)dx,&nbsp; ∫ₐᵇ{f(x)±g(x)}dx=∫ₐᵇf(x)dx±∫ₐᵇg(x)dx
+      </div>
+      <p class="sub">예제2: ∫₀¹(6x²−4x+1)dx 를 구해요.</p>
+      <div id="s3Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s3Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s3ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 정적분의 성질(2) 구간의 분할 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 정적분의 성질(2): 구간의 분할</h2>
+      <p class="sub">∫ₐᶜf(x)dx+∫ᶜᵇf(x)dx=∫ₐᵇf(x)dx 가 성립해요. 분할점 c를 움직여 봐도 항상 성립함을 확인해요.</p>
+      <div class="ctrl-row">
+        <label>분할점 c</label>
+        <input type="range" id="s4C" min="-20" max="10" step="1" value="-10">
+        <span class="val mono" id="s4CVal">-1.0</span>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s4Cell1"><div class="lab">∫₋₂ᶜ+∫ᶜ²</div><div class="num" id="s4V1">-</div></div>
+        <div class="verify-cell ok"><div class="lab">∫₋₂² (직접)</div><div class="num" id="s4V2">12</div></div>
+      </div>
+      <div class="verify-badge" id="s4Badge">-</div>
+      <div class="note">f(x)=3x²+4x−1에 대해 ∫₋₂¹f(x)dx+∫₁²f(x)dx = ∫₋₂²f(x)dx = 12 예요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: 절댓값 포함 함수의 정적분 -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 절댓값 기호를 포함한 함수의 정적분</h2>
+      <p class="sub">∫₀³|x−1|dx 를 구해요. 절댓값 기호 안의 식을 0으로 만드는 x=1을 경계로 구간을 나누어 계산해요.</p>
+      <div class="svg-wrap"><svg id="s5Svg" viewBox="0 0 280 140"></svg></div>
+      <div id="s5Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s5Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s5ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" data-go="6">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: QUIZ -->
+  <section class="step" data-step="6">
+    <div class="card">
+      <h2><span class="num">6</span> 확인 퀴즈</h2>
+      <p class="sub">정적분과 그 성질을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="5">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 6;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : 미적분의 기본정리 ---------- */
+  function F1(x){ return x*x*x; } // F(x)=x^3 is an antiderivative of 3x^2
+  function updateStep1(){
+    var b = parseInt($("s1B").value,10)/10;
+    $("s1BVal").textContent = b.toFixed(1);
+    var val = F1(b) - F1(-1);
+    $("s1V1").textContent = val.toFixed(2);
+    var badge = $("s1Badge");
+    badge.className = "verify-badge ok";
+    badge.textContent = "∫₋₁^" + b.toFixed(1) + " 3x²dx = " + b.toFixed(1) + "³−(−1)³ = " + val.toFixed(2);
+  }
+  $("s1B").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 2 : a>b일 때 ---------- */
+  function F2(x){ return x*x-x; } // antiderivative of 2x-1
+  var s2Mode = "A";
+  function updateStep2(){
+    var val = s2Mode==="A" ? (F2(3)-F2(1)) : (F2(1)-F2(3));
+    $("s2Val").textContent = val.toFixed(2);
+    var badge = $("s2Badge");
+    badge.className = "verify-badge" + (s2Mode==="A" ? " ok" : " bad");
+    if(s2Mode==="A"){
+      badge.textContent = "∫₁³(2x−1)dx = 6 (일반적인 경우, a<b)";
+    } else {
+      badge.textContent = "∫₃¹(2x−1)dx = −6 (구간이 뒤집혀 부호가 반대)";
+    }
+  }
+  $("s2ChipA").addEventListener("click", function(){
+    s2Mode="A"; $("s2ChipA").classList.add("on"); $("s2ChipB").classList.remove("on"); updateStep2();
+  });
+  $("s2ChipB").addEventListener("click", function(){
+    s2Mode="B"; $("s2ChipB").classList.add("on"); $("s2ChipA").classList.remove("on"); updateStep2();
+  });
+  updateStep2();
+
+  /* ---------- STEP 3 : 정적분의 성질(1) ---------- */
+  var s3Lines = [
+    "∫₀¹(6x²−4x+1)dx = 6∫₀¹x²dx − 4∫₀¹xdx + ∫₀¹dx",
+    "= 6[(1/3)x³]₀¹ − 4[(1/2)x²]₀¹ + [x]₀¹",
+    "= 6×(1/3) − 4×(1/2) + 1",
+    "= 2 − 2 + 1 = 1"
+  ];
+  var s3Step = 0;
+  function renderS3(){
+    var box = $("s3Lines");
+    if(s3Step >= s3Lines.length) return;
+    var isLast = (s3Step===s3Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s3Lines[s3Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s3Step++;
+    if(s3Step>=s3Lines.length){
+      $("s3Btn").disabled = true;
+      $("s3Btn").classList.add("filled");
+      $("s3Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s3Btn").addEventListener("click", renderS3);
+  $("s3ResetBtn").addEventListener("click", function(){
+    s3Step = 0;
+    $("s3Lines").innerHTML = "";
+    $("s3Btn").disabled = false;
+    $("s3Btn").classList.remove("filled");
+    $("s3Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 4 : 구간의 분할 ---------- */
+  function F4(x){ return x*x*x+2*x*x-x; } // antiderivative of 3x^2+4x-1
+  function updateStep4(){
+    var c = parseInt($("s4C").value,10)/10;
+    $("s4CVal").textContent = c.toFixed(1);
+    var part1 = F4(c)-F4(-2);
+    var part2 = F4(2)-F4(c);
+    var sum = part1+part2;
+    $("s4V1").textContent = sum.toFixed(2);
+    var badge = $("s4Badge");
+    if(Math.abs(sum-12)<0.01){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ c=" + c.toFixed(1) + "이어도 두 정적분의 합은 항상 12로 같아요";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "값이 달라요 (계산 오차를 확인해 보세요)";
+    }
+  }
+  $("s4C").addEventListener("input", updateStep4);
+  updateStep4();
+
+  /* ---------- STEP 5 : 절댓값 포함 함수 ---------- */
+  function drawStep5(){
+    var svg = $("s5Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // f(x)=|x-1|, domain x in [0,3], range [0,2]; map into viewBox cleanly
+    var cx=20, cy=120, sx=80, sy=40;
+    svg.appendChild(el("line",{x1:cx,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    function fy(x){ return Math.abs(x-1); }
+    var pts = [];
+    for(var i=0;i<=30;i++){
+      var x = i/10;
+      pts.push([cx+x*sx, cy-fy(x)*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    // shade region 0 to 1 and 1 to 3
+    var shade1 = [[cx,cy]].concat(pts.filter(function(p,idx){return idx<=10;})).concat([[cx+1*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shade1.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#9d174d", opacity:0.15}));
+    var shade2 = [[cx+1*sx,cy]].concat(pts.filter(function(p,idx){return idx>=10;})).concat([[cx+3*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shade2.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#06b6d4", opacity:0.15}));
+    svg.appendChild(el("text",{x:cx+1*sx,y:cy+16,"font-size":10,fill:"#6b7280","text-anchor":"middle"})).textContent="x=1";
+    svg.appendChild(el("text",{x:cx+3*sx,y:cy+16,"font-size":10,fill:"#6b7280","text-anchor":"middle"})).textContent="x=3";
+  }
+  drawStep5();
+  var s5Lines = [
+    "f(x)=|x−1|이라 하면 f(x)={ −x+1 (x<1), x−1 (x≥1) }",
+    "∫₀³|x−1|dx = ∫₀¹|x−1|dx + ∫₁³|x−1|dx",
+    "= ∫₀¹(−x+1)dx + ∫₁³(x−1)dx",
+    "= [−(1/2)x²+x]₀¹ + [(1/2)x²−x]₁³",
+    "= 1/2 + 2 = 5/2"
+  ];
+  var s5Step = 0;
+  function renderS5(){
+    var box = $("s5Lines");
+    if(s5Step >= s5Lines.length) return;
+    var isLast = (s5Step===s5Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s5Lines[s5Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s5Step++;
+    if(s5Step>=s5Lines.length){
+      $("s5Btn").disabled = true;
+      $("s5Btn").classList.add("filled");
+      $("s5Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s5Btn").addEventListener("click", renderS5);
+  $("s5ResetBtn").addEventListener("click", function(){
+    s5Step = 0;
+    $("s5Lines").innerHTML = "";
+    $("s5Btn").disabled = false;
+    $("s5Btn").classList.remove("filled");
+    $("s5Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 6 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "함수 f(x)가 닫힌구간 [a,b]에서 연속이고 F(x)가 f(x)의 한 부정적분일 때, ∫ₐᵇf(x)dx의 값은?",
+      opts: ["F(a)−F(b)", "F(b)−F(a)", "F(a)+F(b)", "F'(b)−F'(a)"],
+      correct: 1,
+      exp: "미적분의 기본정리에 따라 ∫ₐᵇf(x)dx=[F(x)]ₐᵇ=F(b)−F(a)예요."
+    },
+    {
+      q: "∫₁³(2x−1)dx = 6일 때, ∫₃¹(2x−1)dx 의 값은?",
+      opts: ["6", "−6", "0", "12"],
+      correct: 1,
+      exp: "a>b일 때 ∫ₐᵇf(x)dx=−∫ᵦᵃf(x)dx이므로 ∫₃¹(2x−1)dx=−∫₁³(2x−1)dx=−6이에요."
+    },
+    {
+      q: "∫₀¹(6x²−4x+1)dx 의 값은?",
+      opts: ["0", "1", "2", "3"],
+      correct: 1,
+      exp: "6∫₀¹x²dx−4∫₀¹xdx+∫₀¹dx=6×(1/3)−4×(1/2)+1=2−2+1=1이에요."
+    },
+    {
+      q: "함수 f(x)가 세 실수 a,b,c를 포함하는 구간에서 연속일 때 성립하는 식은?",
+      opts: [
+        "∫ₐᶜf(x)dx−∫ᶜᵇf(x)dx=∫ₐᵇf(x)dx",
+        "∫ₐᶜf(x)dx+∫ᶜᵇf(x)dx=∫ₐᵇf(x)dx",
+        "∫ₐᶜf(x)dx×∫ᶜᵇf(x)dx=∫ₐᵇf(x)dx",
+        "∫ₐᶜf(x)dx=∫ᶜᵇf(x)dx"
+      ],
+      correct: 1,
+      exp: "구간의 분할에 의해 ∫ₐᶜf(x)dx+∫ᶜᵇf(x)dx=∫ₐᵇf(x)dx가 항상 성립해요(a,b,c의 대소에 관계없이)."
+    },
+    {
+      q: "∫₀³|x−1|dx 의 값은?",
+      opts: ["2", "5/2", "3", "7/2"],
+      correct: 1,
+      exp: "x=1을 경계로 나누면 ∫₀¹(−x+1)dx+∫₁³(x−1)dx=1/2+2=5/2예요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
