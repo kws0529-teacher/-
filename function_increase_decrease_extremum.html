@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>함수의 증가·감소와 극대·극소</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241b33; --ink-soft:#786e8c; --paper:#f7f4fb; --card:#ffffff;
+    --line:#e5ddf2;
+    --main:#6d28d9; --main-soft:#e8ddfa;
+    --accent:#f59e0b; --accent-soft:#fdecd0;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:19px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:5px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:24px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(80,20,140,.05);
+  }
+  .card h2{font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #2c0e5e 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f0cb87; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:14.5px; text-align:center;
+    color:#8a5a04; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:100px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:78px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:90px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff; word-break:break-word;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .cond-row{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+  .cond-cell{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 12px; transition:all .3s;
+  }
+  .cond-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .cond-cell.bad{border-color:var(--bad); background:#fcebeb;}
+  .cond-cell .lab{font-size:13px; font-weight:600;}
+  .cond-cell .val{font-size:13px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:110px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--accent); background:var(--accent-soft); color:#8a5a04; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅱ단원 5~6강</div>
+    <h1>함수의 증가·감소와 극대·극소</h1>
+    <p>도함수의 부호로 그래프의 모양을 완전히 읽어내요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 증가와 감소 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>f'(x)의 부호 = 그래프가 오르는지 내려가는지</h2>
+      <p>함수 f(x)가 어떤 열린구간에서 미분가능하고 이 구간의 모든 x에서 f'(x)&gt;0이면 f(x)는 증가하고, f'(x)&lt;0이면 감소해요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> x를 움직이며 접선의 방향 관찰하기</h2>
+      <p class="sub">f(x)=x³−3x² 위에서 x를 움직여 접선이 어느 방향을 향하는지 살펴보세요.</p>
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s1X" min="-10" max="30" step="1" value="-5">
+        <span class="val mono" id="s1XVal">-1.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s1Svg" viewBox="0 0 280 180"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell"><div class="lab">f'(x)=3x²−6x</div><div class="num" id="s1Deriv">-</div></div>
+      </div>
+      <div class="verify-badge" id="s1Badge">-</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span> 예제: f(x)=x³−3x²의 증가와 감소 조사하기</h2>
+      <div id="s2Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s2Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s2ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 극값과 미분계수 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">3</span> f'(a)=0이면 항상 극값일까?</h2>
+      <p class="sub">두 가지 경우를 비교해 보세요. f'(a)=0은 극값을 갖기 위한 필요조건일 뿐, 충분조건은 아니에요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s3ChipA">f(x)=x²−2x (a=1)</div>
+        <div class="toggle-chip" id="s3ChipB">f(x)=x³ (a=0)</div>
+      </div>
+      <div class="cond-row">
+        <div class="cond-cell" id="s3Cond1"><span class="lab">① f'(a)=0 인가?</span><span class="val" id="s3Val1">-</span></div>
+        <div class="cond-cell" id="s3Cond2"><span class="lab">② a의 좌우에서 f'(x)의 부호가 바뀌는가?</span><span class="val" id="s3Val2">-</span></div>
+      </div>
+      <div class="verify-badge" id="s3Badge">-</div>
+      <div class="note">f(x)=x³은 f'(0)=0이지만 x=0의 좌우에서 f'(x)의 부호가 바뀌지 않고 항상 양수이므로(x=0 제외), x=0에서 극값을 갖지 않아요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 예제2 극값 구하기 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">4</span> 예제: f(x)=x³+3x²−2의 극값 구하기</h2>
+      <div id="s4Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s4Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s4ResetBtn">처음부터</button>
+      </div>
+      <div class="formula-box">
+        극대·극소 판정<span class="small">f'(a)=0이고 a의 좌우에서 부호가 +→−이면 극대, −→+이면 극소</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 함수의 그래프 개형 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">5</span> 증감표로 그래프 개형 그리기</h2>
+      <p class="sub">f(x)=x³−6x²+9x−2 의 그래프를 증가·감소와 극값, y절편을 이용해 그려 보세요.</p>
+      <div class="svg-wrap"><svg id="s5Svg" viewBox="0 0 280 180"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell ok"><div class="lab">극대점</div><div class="num">(1, 2)</div></div>
+        <div class="verify-cell ok"><div class="lab">극소점</div><div class="num">(3, −2)</div></div>
+        <div class="verify-cell ok"><div class="lab">y절편</div><div class="num">(0, −2)</div></div>
+      </div>
+      <div class="note">f'(x)=3x²−12x+9=3(x−1)(x−3)=0에서 x=1 또는 x=3. 구간(−∞,1],[3,∞)에서 증가, [1,3]에서 감소해요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: 최댓값과 최솟값 -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">6</span> 닫힌구간에서의 최댓값과 최솟값</h2>
+      <p class="sub">닫힌구간 [−1,1]에서 함수 f(x)=2x³−6x²+5의 최댓값과 최솟값을 찾아보세요. 후보는 극값과 양 끝점의 함숫값이에요.</p>
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s6X" min="-10" max="10" step="1" value="-10">
+        <span class="val mono" id="s6XVal">-1.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s6Svg" viewBox="0 0 280 170"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s6CellL"><div class="lab">f(−1)</div><div class="num">-3</div></div>
+        <div class="verify-cell" id="s6Cell0"><div class="lab">f(0) (극대)</div><div class="num">5</div></div>
+        <div class="verify-cell" id="s6CellR"><div class="lab">f(1)</div><div class="num">1</div></div>
+      </div>
+      <div class="verify-badge ok">최댓값: 5 (x=0), 최솟값: −3 (x=−1)</div>
+      <div class="note">f'(x)=6x²−12x=6x(x−2)=0에서 x=0 또는 x=2. 닫힌구간 [−1,1] 안에 있는 x=0만 후보가 되고, 나머지는 양 끝점 x=−1, x=1의 함숫값과 비교해요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" data-go="6">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: QUIZ -->
+  <section class="step" data-step="6">
+    <div class="card">
+      <h2><span class="num">7</span> 확인 퀴즈</h2>
+      <p class="sub">증가·감소, 극대·극소, 최댓값·최솟값 개념을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="5">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 6;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmt(v){ return (Math.round(v*1000)/1000).toString(); }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 card1 : 증가와 감소 ---------- */
+  function f1(x){ return x*x*x-3*x*x; }
+  function df1(x){ return 3*x*x-6*x; }
+  function drawStep1(x0){
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=100, cy=130, sx=46, sy=12;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#e0d6f2","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#e0d6f2","stroke-width":1}));
+    var pts = [];
+    for(var i=-15;i<=35;i++){
+      var x = i/10;
+      var y = f1(x);
+      y = Math.max(-8,Math.min(12,y));
+      pts.push([cx+x*sx, cy - y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#6d28d9","stroke-width":2}));
+    var fx0=f1(x0), slope=df1(x0);
+    var ax=cx+x0*sx, ay=cy-Math.max(-8,Math.min(12,fx0))*sy;
+    var color = slope>0.05 ? "#1f8a5c" : (slope<-0.05 ? "#c23b3b" : "#f59e0b");
+    var t1=x0-0.7, t2=x0+0.7;
+    var y1=fx0+slope*(t1-x0), y2=fx0+slope*(t2-x0);
+    svg.appendChild(el("line",{
+      x1:cx+t1*sx, y1:cy-Math.max(-9,Math.min(13,y1))*sy,
+      x2:cx+t2*sx, y2:cy-Math.max(-9,Math.min(13,y2))*sy,
+      stroke:color,"stroke-width":2.4
+    }));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:5,fill:color}));
+  }
+  function updateStep1(){
+    var x0 = parseInt($("s1X").value,10)/10;
+    $("s1XVal").textContent = x0.toFixed(1);
+    var slope = df1(x0);
+    $("s1Deriv").textContent = fmt(slope);
+    drawStep1(x0);
+    var badge = $("s1Badge");
+    if(slope > 0.05){
+      badge.className = "verify-badge ok";
+      badge.textContent = "f'(x) > 0 → 이 지점에서 함수는 증가해요 (초록 접선)";
+    } else if(slope < -0.05){
+      badge.className = "verify-badge bad";
+      badge.textContent = "f'(x) < 0 → 이 지점에서 함수는 감소해요 (빨강 접선)";
+    } else {
+      badge.textContent = "f'(x) ≈ 0 → 증가와 감소가 바뀌는 지점이에요 (주황 접선)";
+      badge.className = "verify-badge";
+    }
+  }
+  $("s1X").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 1 card2 : 예제1 증감표 ---------- */
+  var s2Lines = [
+    "f'(x)를 구하면 f'(x)=3x²−6x=3x(x−2)",
+    "f'(x)=0에서 x=0 또는 x=2",
+    "함수 f(x)의 증가와 감소를 표로 나타내면: 구간 (−∞,0], [2,∞)에서 f'(x)≥0, [0,2]에서 f'(x)≤0",
+    "따라서 함수 f(x)는 구간 (−∞,0], [2,∞)에서 증가하고, 구간 [0,2]에서 감소한다"
+  ];
+  var s2Step = 0;
+  function renderS2(){
+    var box = $("s2Lines");
+    if(s2Step >= s2Lines.length) return;
+    var isLast = (s2Step===s2Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s2Lines[s2Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s2Step++;
+    if(s2Step>=s2Lines.length){
+      $("s2Btn").disabled = true;
+      $("s2Btn").classList.add("filled");
+      $("s2Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s2Btn").addEventListener("click", renderS2);
+  $("s2ResetBtn").addEventListener("click", function(){
+    s2Step = 0;
+    $("s2Lines").innerHTML = "";
+    $("s2Btn").disabled = false;
+    $("s2Btn").classList.remove("filled");
+    $("s2Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 2 : 극값과 미분계수 ---------- */
+  var s3Defs = {
+    A: { hasExtremum:true },
+    B: { hasExtremum:false }
+  };
+  var s3Mode = "A";
+  function updateStep3(){
+    var def = s3Defs[s3Mode];
+    $("s3Val1").textContent = "f'(a)=0";
+    $("s3Cond1").className = "cond-cell ok";
+    if(def.hasExtremum){
+      $("s3Val2").textContent = "+ → − 로 바뀜";
+      $("s3Cond2").className = "cond-cell ok";
+      $("s3Badge").className = "verify-badge ok";
+      $("s3Badge").textContent = "✓ 부호가 바뀌므로 x=a에서 극값을 가져요 (극대)";
+    } else {
+      $("s3Val2").textContent = "바뀌지 않음 (항상 +)";
+      $("s3Cond2").className = "cond-cell bad";
+      $("s3Badge").className = "verify-badge bad";
+      $("s3Badge").textContent = "✗ 부호가 바뀌지 않으므로 극값이 아니에요";
+    }
+  }
+  [["s3ChipA","A"],["s3ChipB","B"]].forEach(function(pair){
+    $(pair[0]).addEventListener("click", function(){
+      s3Mode = pair[1];
+      ["s3ChipA","s3ChipB"].forEach(function(id){ $(id).classList.toggle("on", id===pair[0]); });
+      updateStep3();
+    });
+  });
+  updateStep3();
+
+  /* ---------- STEP 3 : 예제2 극값 구하기 ---------- */
+  var s4Lines = [
+    "f'(x)를 구하면 f'(x)=3x²+6x=3x(x+2)",
+    "f'(x)=0에서 x=−2 또는 x=0",
+    "함수 f(x)의 증가와 감소를 표로 나타내면: x=−2에서 극대, x=0에서 극소",
+    "따라서 함수 f(x)는 x=−2에서 극대이고 극댓값은 f(−2)=2, x=0에서 극소이고 극솟값은 f(0)=−2"
+  ];
+  var s4Step = 0;
+  function renderS4(){
+    var box = $("s4Lines");
+    if(s4Step >= s4Lines.length) return;
+    var isLast = (s4Step===s4Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s4Lines[s4Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s4Step++;
+    if(s4Step>=s4Lines.length){
+      $("s4Btn").disabled = true;
+      $("s4Btn").classList.add("filled");
+      $("s4Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s4Btn").addEventListener("click", renderS4);
+  $("s4ResetBtn").addEventListener("click", function(){
+    s4Step = 0;
+    $("s4Lines").innerHTML = "";
+    $("s4Btn").disabled = false;
+    $("s4Btn").classList.remove("filled");
+    $("s4Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 4 : 함수의 그래프 개형 ---------- */
+  function f5(x){ return x*x*x-6*x*x+9*x-2; }
+  function drawStep5(){
+    var svg = $("s5Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=40, cy=140, sx=48, sy=16;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#e0d6f2","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#e0d6f2","stroke-width":1}));
+    var pts = [];
+    for(var i=0;i<=43;i++){
+      var x = i/10;
+      var y = f5(x);
+      pts.push([cx+x*sx, cy - y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#6d28d9","stroke-width":2}));
+    [[1,2,"#1f8a5c","극대(1,2)"],[3,-2,"#c23b3b","극소(3,−2)"],[0,-2,"#f59e0b","y절편(0,−2)"]].forEach(function(p){
+      var px=cx+p[0]*sx, py=cy-p[1]*sy;
+      svg.appendChild(el("circle",{cx:px,cy:py,r:4.5,fill:p[2]}));
+    });
+  }
+  drawStep5();
+
+  /* ---------- STEP 5 : 최댓값과 최솟값 ---------- */
+  function f6(x){ return 2*x*x*x-6*x*x+5; }
+  function drawStep6(x0){
+    var svg = $("s6Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=140, cy=140, sx=90, sy=15;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#e0d6f2","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#e0d6f2","stroke-width":1}));
+    var pts = [];
+    for(var i=-10;i<=10;i++){
+      var x = i/10;
+      var y = f6(x);
+      pts.push([cx+x*sx, cy - y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#6d28d9","stroke-width":2}));
+    var fx0 = f6(x0);
+    svg.appendChild(el("circle",{cx:cx+x0*sx, cy:cy-fx0*sy, r:5, fill:"#f59e0b"}));
+    // mark endpoints and extremum
+    [[-1,f6(-1),"#9ca3af"],[0,f6(0),"#1f8a5c"],[1,f6(1),"#9ca3af"]].forEach(function(p){
+      svg.appendChild(el("circle",{cx:cx+p[0]*sx,cy:cy-p[1]*sy,r:3.5,fill:p[2]}));
+    });
+  }
+  function updateStep6(){
+    var x0 = parseInt($("s6X").value,10)/10;
+    $("s6XVal").textContent = x0.toFixed(1);
+    drawStep6(x0);
+  }
+  $("s6X").addEventListener("input", updateStep6);
+  updateStep6();
+
+  /* ---------- STEP 6 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "함수 f(x)가 어떤 열린구간에서 미분가능하고 이 구간의 모든 x에서 f'(x)>0이면 f(x)는 이 구간에서 어떻게 되는가?",
+      opts: ["감소한다", "증가한다", "상수함수이다", "극값을 갖는다"],
+      correct: 1,
+      exp: "f'(x)>0이면 함수 f(x)는 그 구간에서 증가해요."
+    },
+    {
+      q: "함수 f(x)=x³−3x²에 대하여 f'(x)=0이 되는 x의 값은?",
+      opts: ["x=0 또는 x=2", "x=0 또는 x=−2", "x=1만", "x=0만"],
+      correct: 0,
+      exp: "f'(x)=3x²−6x=3x(x−2)=0이므로 x=0 또는 x=2예요."
+    },
+    {
+      q: "f'(a)=0이면 함수 f(x)는 x=a에서 항상 극값을 갖는가?",
+      opts: ["항상 극값을 갖는다", "f(x)=x³의 경우처럼 극값을 갖지 않을 수도 있다", "항상 극댓값을 갖는다", "항상 극솟값을 갖는다"],
+      correct: 1,
+      exp: "f'(a)=0은 극값을 갖기 위한 필요조건일 뿐, a의 좌우에서 f'(x)의 부호가 바뀌어야 실제로 극값을 가져요. f(x)=x³은 f'(0)=0이지만 극값이 아니에요."
+    },
+    {
+      q: "함수 f(x)=x³+3x²−2의 극댓값은?",
+      opts: ["2", "−2", "0", "4"],
+      correct: 0,
+      exp: "f'(x)=3x²+6x=3x(x+2)=0에서 x=−2 또는 x=0이고, x=−2에서 극대이므로 극댓값은 f(−2)=−8+12−2=2예요."
+    },
+    {
+      q: "닫힌구간에서 함수의 최댓값과 최솟값을 구할 때 비교해야 하는 후보는?",
+      opts: ["극값만 비교하면 된다", "양 끝점의 함숫값만 비교하면 된다", "구간 안의 극값과 양 끝점의 함숫값을 모두 비교한다", "x=0에서의 함숫값만 보면 된다"],
+      correct: 2,
+      exp: "닫힌구간에서 연속인 함수의 최댓값과 최솟값은 구간 안에 있는 극값과 양 끝점의 함숫값 중 가장 큰 값과 가장 작은 값이에요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
