@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지수의 확장 | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f2d28;
+    --ink-soft:#5b6b65;
+    --paper:#f8faf8;
+    --card:#ffffff;
+    --line:#dde8e2;
+    --main:#1f7a6c;
+    --main-soft:#e3f3ef;
+    --accent:#d66a3e;
+    --accent-soft:#fae5da;
+    --good:#2e8b57;
+    --bad:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR', sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;overflow-x:hidden;}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 90px;}
+  h1,h2,h3{font-family:'Gothic A1', sans-serif;}
+  .mono{font-family:'Space Mono', monospace;}
+  i{font-style:normal;}
+
+  header.top{text-align:center;padding:30px 10px 10px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);letter-spacing:.04em;font-size:.85rem;}
+  header.top h1{font-size:1.85rem;font-weight:900;margin:8px 0 10px;color:var(--ink);}
+  header.top p{color:var(--ink-soft);font-size:.98rem;max-width:48ch;margin:0 auto;}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin:20px 0 10px;flex-wrap:wrap;}
+  .progress .dot{width:30px;height:6px;border-radius:4px;background:var(--line);transition:background .2s;}
+  .progress .dot.done{background:var(--main);}
+  .progress .dot.now{background:var(--accent);}
+
+  section.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;margin:18px 0;box-shadow:0 10px 24px -18px rgba(31,45,61,.2);display:none;}
+  section.step.active{display:block;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--main-soft);color:var(--main);font-weight:700;font-size:.82rem;padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .step h2{font-size:1.3rem;font-weight:900;margin-bottom:10px;}
+  .step p.lead{color:var(--ink-soft);margin-bottom:16px;}
+
+  .box{background:var(--main-soft);border:1px solid #cfe7df;border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .box.accent{background:var(--accent-soft);border-color:#edcab3;}
+  .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
+
+  .control-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px 0;}
+  .slider-row{display:flex;align-items:center;gap:10px;width:100%;max-width:420px;margin:0 auto;}
+  .slider-row input[type=range]{flex:1;}
+  .readout{font-family:'Space Mono',monospace;min-width:50px;text-align:center;font-weight:700;color:var(--main);}
+
+  .expr-display{text-align:center;font-family:'Space Mono',monospace;font-size:1.5rem;margin:18px 0;color:var(--main);}
+  .expr-sub{text-align:center;color:var(--ink-soft);font-size:.9rem;}
+
+  table.law-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  table.law-table td,table.law-table th{border:1px solid var(--line);padding:8px 6px;text-align:center;}
+  table.law-table th{background:var(--main-soft);}
+
+  .toggle-row{display:flex;justify-content:center;gap:10px;margin:16px 0;}
+  .toggle-btn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;}
+  .toggle-btn.active{background:var(--main);border-color:var(--main);color:#fff;}
+
+  .conv-card{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:18px 0;}
+  .conv-box{background:var(--main-soft);border-radius:14px;padding:16px 22px;font-family:'Space Mono',monospace;font-size:1.2rem;text-align:center;min-width:140px;}
+  .conv-arrow{font-size:1.4rem;color:var(--accent);}
+
+  .seq-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.88rem;}
+  .seq-table th,.seq-table td{border:1px solid var(--line);padding:7px 5px;text-align:center;font-family:'Space Mono',monospace;}
+  .seq-table th{background:var(--main-soft);font-family:'Noto Sans KR';}
+  .seq-table tr.highlight td{background:var(--accent-soft);font-weight:700;}
+
+  .zoom-btn{display:block;margin:14px auto 0;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-weight:700;font-family:'Gothic A1',sans-serif;cursor:pointer;}
+  .zoom-btn:disabled{opacity:.4;cursor:default;}
+
+  .piano{display:flex;justify-content:center;margin:20px 0;position:relative;height:150px;}
+  .pkey{width:40px;height:140px;background:#fff;border:1px solid #cbb;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-family:'Space Mono',monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;transition:background .15s;}
+  .pkey:hover, .pkey.active{background:var(--main-soft);}
+  .pkey.base{background:var(--accent-soft);font-weight:700;}
+  .piano-readout{text-align:center;margin-top:10px;font-size:1rem;}
+
+  .quiz-q{margin-bottom:22px;}
+  .quiz-q p.q-text{font-weight:700;margin-bottom:10px;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;background:#fff;transition:background .15s, border-color .15s;}
+  .quiz-opt:hover{border-color:var(--main);}
+  .quiz-opt.correct{background:#eefaf1;border-color:var(--good);color:var(--good);font-weight:700;}
+  .quiz-opt.wrong{background:#f8ecea;border-color:var(--bad);color:var(--bad);}
+  .quiz-score{text-align:center;font-size:1.1rem;font-weight:700;margin-top:10px;color:var(--main);}
+
+  .nav-row{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:0 20px;}
+  .nav-btn{background:var(--main);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-family:'Gothic A1',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;}
+  .nav-btn.secondary{background:#fff;color:var(--main);border:2px solid var(--main);}
+  .nav-btn:disabled{opacity:.35;cursor:default;}
+
+  footer.home{text-align:center;margin:30px 0 10px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+
+  @media (max-width:520px){
+    header.top h1{font-size:1.5rem;}
+    section.step{padding:20px 16px;border-radius:16px;}
+    .pkey{width:28px;font-size:.6rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">대수 · I. 지수와 로그</div>
+    <h1>지수의 확장</h1>
+    <p>자연수였던 지수를 0, 음수, 분수, 그리고 무리수까지 — 범위를 넓혀가도 지수법칙은 그대로 유지돼요.</p>
+  </header>
+
+  <div class="progress" id="progressBar"></div>
+
+  <!-- STEP 1: 정수 지수 -->
+  <section class="step active" data-step="1">
+    <div class="step-badge">STEP 1 · 정수까지 확장</div>
+    <h2>지수가 0이거나 음수라면?</h2>
+    <p class="lead">슬라이더를 움직여 지수 <i>n</i>을 자연수에서 0, 음수까지 내려 보세요. 𝑎=2로 고정하고 2ⁿ의 값이 어떻게 변하는지 관찰해요.</p>
+
+    <div class="expr-display" id="intExprBig">2⁴ = 16</div>
+    <div class="slider-row">
+      <span class="mono">n=-5</span>
+      <input type="range" id="intSlider" min="-5" max="5" value="4" step="1">
+      <span class="mono">n=5</span>
+    </div>
+    <p class="expr-sub">현재 지수: <span class="readout" id="intReadout">4</span></p>
+
+    <div class="box" id="intBox">
+      <b>규칙 발견!</b> <span id="intInsight">n이 1씩 줄어들 때마다 값은 절반이 돼요.</span>
+    </div>
+
+    <div class="box accent">
+      <b>정의</b>
+      <div class="formula">𝑎 ≠ 0, 𝑛이 양의 정수일 때&nbsp;&nbsp; 𝑎⁰ = 1,&nbsp;&nbsp; 𝑎⁻ⁿ = 1/𝑎ⁿ</div>
+      이렇게 정의하면 자연수 지수에서 성립하던 지수법칙(𝑎ᵐ𝑎ⁿ=𝑎ᵐ⁺ⁿ 등)이 정수 범위 전체에서 그대로 성립해요.
+    </div>
+  </section>
+
+  <!-- STEP 2: 유리수 지수 -->
+  <section class="step" data-step="2">
+    <div class="step-badge">STEP 2 · 유리수까지 확장</div>
+    <h2>분수 지수는 근호와 같다?</h2>
+    <p class="lead">(𝑎^(1/n))ⁿ = 𝑎¹ = 𝑎 가 성립하려면, 𝑎^(1/n)은 바로 <b>ⁿ√𝑎</b>여야 해요. 아래에서 지수 표현과 근호 표현을 서로 바꿔 보세요.</p>
+
+    <div class="control-row">
+      𝑎=<input type="number" id="ratA" value="8" min="1" max="100" style="width:60px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;text-align:center;">
+      𝑚=<input type="number" id="ratM" value="2" min="1" max="6" style="width:50px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;text-align:center;">
+      𝑛=<input type="number" id="ratN" value="3" min="2" max="6" style="width:50px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;text-align:center;">
+    </div>
+
+    <div class="conv-card">
+      <div class="conv-box" id="expForm">8^(2/3)</div>
+      <div class="conv-arrow">=</div>
+      <div class="conv-box" id="radForm">³√(8²)</div>
+      <div class="conv-arrow">=</div>
+      <div class="conv-box" id="valForm">4</div>
+    </div>
+
+    <div class="box">
+      <div class="formula">𝑎^(1/𝑛) = ⁿ√𝑎 ,&nbsp;&nbsp; 𝑎^(𝑚/𝑛) = ⁿ√(𝑎ᵐ) = (ⁿ√𝑎)ᵐ &nbsp; (𝑎 &gt; 0)</div>
+    </div>
+
+    <table class="law-table">
+      <thead><tr><th colspan="4">지수가 유리수일 때의 지수법칙 (𝑎&gt;0, 𝑏&gt;0)</th></tr></thead>
+      <tbody>
+        <tr><td>𝑎ʳ𝑎ˢ = 𝑎ʳ⁺ˢ</td><td>𝑎ʳ÷𝑎ˢ = 𝑎ʳ⁻ˢ</td><td>(𝑎ʳ)ˢ = 𝑎ʳˢ</td><td>(𝑎𝑏)ʳ = 𝑎ʳ𝑏ʳ</td></tr>
+      </tbody>
+    </table>
+    <p class="expr-sub">↑ 자연수·정수 지수에서 성립했던 법칙이 유리수 지수에서도 그대로 유지돼요.</p>
+  </section>
+
+  <!-- STEP 3: 실수 지수 -->
+  <section class="step" data-step="3">
+    <div class="step-badge">STEP 3 · 실수까지 확장</div>
+    <h2>3^√2 은 대체 무슨 값일까?</h2>
+    <p class="lead">√2 = 1.4142135… 는 유리수가 아니에요. 그런데 √2에 점점 가까워지는 <b>유리수</b>들을 지수로 넣으면 어떻게 될까요? 버튼을 눌러 한 자리씩 더 정확하게 다가가 보세요.</p>
+
+    <table class="seq-table">
+      <thead><tr><th>지수 (유리수)</th><th>3^(지수)</th></tr></thead>
+      <tbody id="seqBody"></tbody>
+    </table>
+    <button class="zoom-btn" id="zoomBtn">한 자리 더 가까이 다가가기 🔎</button>
+    <div class="box accent" id="convergeBox" style="margin-top:16px;display:none;">
+      이렇게 지수를 √2에 한없이 가깝게 보내면, 3^(지수)의 값도 어떤 한 수에 한없이 가까워져요. 이 극한값을 <b>3^√2</b>로 정의해요 — 지수가 무리수(실수)인 경우까지 확장되는 순간이에요!
+    </div>
+
+    <div class="box" style="margin-top:18px;">
+      <div class="formula">𝑎 &gt; 0, 𝑥가 실수일 때 𝑎ˣ이 정의되고, 지수법칙 𝑎ˣ𝑎ʸ=𝑎ˣ⁺ʸ 등이 실수 범위에서도 그대로 성립</div>
+    </div>
+
+    <h3 style="margin-top:24px;">🎹 응용 — 피아노 건반의 진동수</h3>
+    <p class="lead">한 옥타브는 반음 12개로 나뉘고, 옥타브마다 진동수는 2배가 돼요. 건반 ①의 진동수를 <i>H</i>라 하면, 건반 <i>n</i>의 진동수는 2^((n−1)/12) × 𝐻 예요. 건반을 눌러 기준(①) 대비 몇 배인지 확인해 보세요.</p>
+    <div class="piano" id="piano"></div>
+    <div class="piano-readout" id="pianoReadout">건반을 눌러 보세요</div>
+  </section>
+
+  <!-- STEP 4: 자가진단 -->
+  <section class="step" data-step="4">
+    <div class="step-badge">STEP 4 · 자가진단</div>
+    <h2>얼마나 이해했는지 확인해 볼까요?</h2>
+    <div id="quizArea"></div>
+    <div class="quiz-score" id="quizScore" hidden></div>
+  </section>
+
+  <div class="nav-row">
+    <button class="nav-btn secondary" id="prevBtn">← 이전</button>
+    <button class="nav-btn" id="nextBtn">다음 →</button>
+  </div>
+
+  <footer class="home"><a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+const SUP = {'-5':'⁻⁵','-4':'⁻⁴','-3':'⁻³','-2':'⁻²','-1':'⁻¹',0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'};
+function supOf(n){ return SUP[n] !== undefined ? SUP[n] : ('^'+n); }
+
+/* ---------- STEP NAV ---------- */
+const TOTAL_STEPS = 4;
+let curStep = 1;
+function renderProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for(let i=1;i<=TOTAL_STEPS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i<curStep?' done':'') + (i===curStep?' now':'');
+    bar.appendChild(d);
+  }
+}
+function goStep(n){
+  if(n<1||n>TOTAL_STEPS) return;
+  curStep = n;
+  document.querySelectorAll('.step').forEach(s=>{ s.classList.toggle('active', Number(s.dataset.step)===curStep); });
+  document.getElementById('prevBtn').disabled = curStep===1;
+  document.getElementById('nextBtn').textContent = curStep===TOTAL_STEPS? '처음으로 ↺' : '다음 →';
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('prevBtn').addEventListener('click', ()=>goStep(curStep-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>{ if(curStep===TOTAL_STEPS){ goStep(1); } else { goStep(curStep+1); } });
+renderProgress();
+
+/* ---------- STEP 1: 정수 지수 슬라이더 ---------- */
+const intSlider = document.getElementById('intSlider');
+function renderInt(){
+  const n = Number(intSlider.value);
+  document.getElementById('intReadout').textContent = n;
+  let valStr;
+  if(n >= 0){ valStr = String(Math.pow(2,n)); }
+  else { valStr = '1/' + Math.pow(2,-n); }
+  document.getElementById('intExprBig').textContent = '2' + supOf(n) + ' = ' + valStr;
+  const insight = document.getElementById('intInsight');
+  if(n === 0) insight.textContent = '지수가 0이 되면 밑이 무엇이든(0 제외) 값은 항상 1이에요.';
+  else if(n > 0) insight.textContent = 'n이 1씩 줄어들 때마다 값은 절반이 돼요. 이 패턴을 n=0, 음수까지 그대로 이어가 볼까요?';
+  else insight.textContent = '음의 지수로 가면 분수(역수)가 돼요: 2⁻ⁿ = 1/2ⁿ.';
+}
+intSlider.addEventListener('input', renderInt);
+renderInt();
+
+/* ---------- STEP 2: 지수 <-> 근호 변환기 ---------- */
+const ratA = document.getElementById('ratA'), ratM = document.getElementById('ratM'), ratN = document.getElementById('ratN');
+function renderRat(){
+  const a = Number(ratA.value), m = Number(ratM.value), n = Number(ratN.value);
+  document.getElementById('expForm').textContent = a + '^(' + m + '/' + n + ')';
+  document.getElementById('radForm').textContent = (n===2?'':supOf(n)) + '√(' + a + supOf(m) + ')';
+  const val = Math.pow(a, m/n);
+  document.getElementById('valForm').textContent = (Math.abs(val - Math.round(val)) < 1e-6) ? String(Math.round(val)) : val.toFixed(3);
+}
+[ratA, ratM, ratN].forEach(el => el.addEventListener('input', renderRat));
+renderRat();
+
+/* ---------- STEP 3: 수렴 테이블 ---------- */
+const sqrt2Approx = ['1', '1.4', '1.41', '1.414', '1.4142', '1.41421'];
+let zoomIdx = 0;
+function renderSeq(){
+  const body = document.getElementById('seqBody');
+  body.innerHTML = '';
+  for(let i=0;i<=zoomIdx;i++){
+    const tr = document.createElement('tr');
+    if(i===zoomIdx) tr.className = 'highlight';
+    const exp = Number(sqrt2Approx[i]);
+    const val = Math.pow(3, exp);
+    tr.innerHTML = '<td>' + sqrt2Approx[i] + '</td><td>' + val.toFixed(6) + '</td>';
+    body.appendChild(tr);
+  }
+  if(zoomIdx >= sqrt2Approx.length-1){
+    document.getElementById('zoomBtn').disabled = true;
+    document.getElementById('zoomBtn').textContent = '충분히 가까워졌어요 ✓';
+    document.getElementById('convergeBox').style.display = 'block';
+  }
+}
+document.getElementById('zoomBtn').addEventListener('click', ()=>{
+  if(zoomIdx < sqrt2Approx.length-1){ zoomIdx++; renderSeq(); }
+});
+renderSeq();
+
+/* ---------- STEP 3: 피아노 ---------- */
+const NOTE_NAMES = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬'];
+const piano = document.getElementById('piano');
+NOTE_NAMES.forEach((label, i)=>{
+  const key = document.createElement('div');
+  key.className = 'pkey' + (i===0 ? ' base' : '');
+  key.textContent = label;
+  key.addEventListener('click', ()=>{
+    document.querySelectorAll('.pkey').forEach(k=>k.classList.remove('active'));
+    key.classList.add('active');
+    const ratio = Math.pow(2, i/12);
+    document.getElementById('pianoReadout').innerHTML =
+      '건반 ' + label + '의 진동수 = 2^(' + i + '/12) × 𝐻 = <b class="mono">' + ratio.toFixed(4) + '</b> × 𝐻 (기준 ①의 ' + ratio.toFixed(2) + '배)';
+  });
+  piano.appendChild(key);
+});
+
+/* ---------- STEP 4: 퀴즈 ---------- */
+const QUIZ = [
+  { q: '5⁰ 의 값은?', opts: ['0', '1', '5', '정의되지 않는다'], answer: 1, explain: 'a≠0일 때 a⁰=1로 정의해요.' },
+  { q: '2⁻³ 의 값은?', opts: ['-8', '-6', '1/8', '8'], answer: 2, explain: 'a⁻ⁿ = 1/aⁿ 이므로 2⁻³ = 1/2³ = 1/8 이에요.' },
+  { q: '8^(2/3) 을 근호로 바르게 나타낸 것은?', opts: ['³√(8²)', '²√(8³)', '8³', '³√8 × 2'], answer: 0, explain: 'a^(m/n) = ⁿ√(aᵐ) 이므로 8^(2/3) = ³√(8²) = ³√64 = 4 예요.' },
+  { q: '3^√2 의 값은 어떻게 구할 수 있나?', opts: ['정의할 수 없다', '√2를 3으로 나눈다', '√2에 가까운 유리수 지수들의 극한값으로 정의한다', '3×√2를 계산한다'], answer: 2, explain: '√2에 한없이 가까워지는 유리수를 지수로 가지는 수열이 수렴하는 값으로 3^√2를 정의해요.' },
+  { q: '지수법칙 aˣaʸ = aˣ⁺ʸ 가 성립하는 x, y의 범위는?', opts: ['자연수만', '정수까지만', '유리수까지만', '실수 전체'], answer: 3, explain: '지수를 정수 → 유리수 → 실수로 확장해도 지수법칙은 그대로 성립해요.' }
+];
+let score = 0, answered = 0;
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  area.innerHTML = '';
+  QUIZ.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'quiz-q';
+    const p = document.createElement('p');
+    p.className = 'q-text';
+    p.textContent = (qi+1) + '. ' + item.q;
+    block.appendChild(p);
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'quiz-opts';
+    item.opts.forEach((opt, oi)=>{
+      const od = document.createElement('div');
+      od.className = 'quiz-opt';
+      od.textContent = opt;
+      od.addEventListener('click', ()=>{
+        if(optsWrap.dataset.done) return;
+        optsWrap.dataset.done = '1';
+        answered++;
+        [...optsWrap.children].forEach((c,ci)=>{
+          if(ci===item.answer) c.classList.add('correct');
+          else if(ci===oi) c.classList.add('wrong');
+        });
+        if(oi===item.answer) score++;
+        const ex = document.createElement('p');
+        ex.style.marginTop='8px'; ex.style.color='#5b6b65'; ex.style.fontSize='.88rem';
+        ex.textContent = item.explain;
+        block.appendChild(ex);
+        if(answered===QUIZ.length){
+          const sc = document.getElementById('quizScore');
+          sc.hidden = false;
+          sc.textContent = '총 ' + QUIZ.length + '문제 중 ' + score + '개 정답!';
+        }
+      });
+      optsWrap.appendChild(od);
+    });
+    block.appendChild(optsWrap);
+    area.appendChild(block);
+  });
+}
+renderQuiz();
+</script>
+</body>
+</html>
