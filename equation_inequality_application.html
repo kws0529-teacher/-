@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>방정식과 부등식에의 활용</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2128; --ink-soft:#6b7280; --paper:#f5f6f8; --card:#ffffff;
+    --line:#e2e5ea;
+    --main:#1f2937; --main-soft:#dde1e8;
+    --accent:#ef4444; --accent-soft:#fcdede;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:19px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:5px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:24px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(20,20,30,.05);
+  }
+  .card h2{font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #05070a 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f0a3a3; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:14.5px; text-align:center;
+    color:#8a1c1c; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:100px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:78px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff; word-break:break-word;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:110px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--accent); background:var(--accent-soft); color:#8a1c1c; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅱ단원 7강</div>
+    <h1>방정식과 부등식에의 활용</h1>
+    <p>그래프의 개형으로 실근의 개수를 세고, 최솟값으로 부등식을 증명해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 방정식의 실근의 개수 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>방정식 f(x)=0의 실근 = 그래프와 x축의 교점</h2>
+      <p>방정식 f(x)=0의 실근은 함수 y=f(x)의 그래프와 x축의 교점의 x좌표와 같아요. 그래프의 개형을 그린 후 x축과 만나는 횟수를 세면 돼요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> 예제: x³+3x²−2=0의 실근의 개수</h2>
+      <div id="s1Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s1Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s1ResetBtn">처음부터</button>
+      </div>
+      <div class="svg-wrap"><svg id="s1Svg" viewBox="0 0 280 170"></svg></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 실근 조건 구하기 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 직선 y=a를 움직이며 실근의 개수 변화 관찰하기</h2>
+      <p class="sub">방정식 x³−3x²=a 가 서로 다른 세 실근을 갖도록 하는 a의 범위를 찾아보세요. f(x)=x³−3x²의 그래프와 직선 y=a의 교점 개수를 확인해요.</p>
+      <div class="ctrl-row">
+        <label>a</label>
+        <input type="range" id="s2A" min="-60" max="20" step="1" value="-20">
+        <span class="val mono" id="s2AVal">-2</span>
+      </div>
+      <div class="svg-wrap"><svg id="s2Svg" viewBox="0 0 280 170"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s2Cell"><div class="lab">교점의 개수</div><div class="num" id="s2Count">-</div></div>
+      </div>
+      <div class="verify-badge" id="s2Badge">-</div>
+      <div class="note">극댓값 f(0)=0, 극솟값 f(2)=−4 이므로 −4&lt;a&lt;0 일 때 직선 y=a가 그래프와 세 번 만나요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 부등식의 증명 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 부등식은 최솟값으로 증명한다</h2>
+      <p class="sub">x≥0일 때, 부등식 x³−x≥x²−1이 성립함을 보여요. f(x)=x³−x²−x+1로 옮기고 (f(x)의 최솟값)≥0임을 보이면 돼요.</p>
+      <div id="s3Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s3Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s3ResetBtn">처음부터</button>
+      </div>
+      <div class="formula-box">
+        부등식의 증명<span class="small">f(x)≥0 을 보이려면 (f(x)의 최솟값)≥0 임을 보이면 된다</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 삼차방정식 근의 개수 판별 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 삼차방정식의 근의 개수 판별하기</h2>
+      <p class="sub">f'(x)=0이 서로 다른 두 실근 α, β (α&lt;β)를 가질 때, 극값의 부호 f(α)f(β)로 실근의 개수가 정해져요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s4ChipA">f(α)f(β) &lt; 0</div>
+        <div class="toggle-chip" id="s4ChipB">f(α)f(β) = 0</div>
+        <div class="toggle-chip" id="s4ChipC">f(α)f(β) &gt; 0</div>
+      </div>
+      <div class="svg-wrap"><svg id="s4Svg" viewBox="0 0 280 160"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell ok" id="s4Cell"><div class="lab">서로 다른 실근의 개수</div><div class="num" id="s4Count">3</div></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">방정식과 부등식에의 활용을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmt(v){ return (Math.round(v*1000)/1000).toString(); }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : 예제1 ---------- */
+  var s1Lines = [
+    "f(x)=x³+3x²−2 라 하면 f'(x)=3x²+6x=3x(x+2)",
+    "f'(x)=0에서 x=−2 또는 x=0",
+    "함수 f(x)의 증가와 감소를 표로 나타내고 y=f(x)의 그래프를 그리면: x=−2에서 극대 f(−2)=2, x=0에서 극소 f(0)=−2",
+    "위 그림에서 함수 y=f(x)의 그래프는 x축과 서로 다른 세 점에서 만나므로 방정식 x³+3x²−2=0의 서로 다른 실근의 개수는 3이다"
+  ];
+  var s1Step = 0;
+  function f1(x){ return x*x*x+3*x*x-2; }
+  function drawStep1(){
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=140, cy=100, sx=42, sy=14;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    var pts = [];
+    for(var i=-31;i<=11;i++){
+      var x = i/10;
+      var y = f1(x);
+      y = Math.max(-7,Math.min(7,y));
+      pts.push([cx+x*sx, cy - y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    // mark x-axis crossings approx: find roots numerically by sampling
+    // (also catch exact/near-zero samples, e.g. x=-1 is an exact root here,
+    // which a pure sign-change check can miss)
+    var roots = [];
+    for(var i=-310;i<110;i++){
+      var x1=i/100, x2=(i+1)/100;
+      var y1=f1(x1), y2=f1(x2);
+      if(y1*y2<0){ roots.push((x1+x2)/2); }
+      else if(Math.abs(y1)<0.01){ roots.push(x1); }
+    }
+    var uniqRoots = [];
+    roots.sort(function(a,b){return a-b;});
+    roots.forEach(function(r){
+      if(!uniqRoots.some(function(u){return Math.abs(u-r)<0.2;})) uniqRoots.push(r);
+    });
+    roots = uniqRoots;
+    roots.forEach(function(r){
+      svg.appendChild(el("circle",{cx:cx+r*sx, cy:cy, r:4.5, fill:"#ef4444"}));
+    });
+  }
+  function renderS1(){
+    var box = $("s1Lines");
+    if(s1Step >= s1Lines.length) return;
+    var isLast = (s1Step===s1Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s1Lines[s1Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s1Step++;
+    if(isLast){
+      $("s1Btn").disabled = true;
+      $("s1Btn").classList.add("filled");
+      $("s1Btn").textContent = "✓ 풀이 완료";
+      drawStep1();
+    }
+  }
+  $("s1Btn").addEventListener("click", renderS1);
+  $("s1ResetBtn").addEventListener("click", function(){
+    s1Step = 0;
+    $("s1Lines").innerHTML = "";
+    $("s1Btn").disabled = false;
+    $("s1Btn").classList.remove("filled");
+    $("s1Btn").textContent = "다음 줄 보기";
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+  });
+
+  /* ---------- STEP 2 : 실근 조건 ---------- */
+  function f2(x){ return x*x*x-3*x*x; }
+  /* domain x in [-1.2, 3.3] covers both extrema (max f(0)=0, min f(2)=-4)
+     with margin; natural y-range over this domain is about [-6.05, 3.27],
+     which the mapping below fits fully inside the viewBox - no clamping
+     needed, so the a-slider range (-6..2) never produces an off-canvas
+     or plateau-clamped line/curve. */
+  var S2_CX=82, S2_CY=64, S2_SX=55, S2_SY=15;
+  function s2px(x){ return S2_CX + x*S2_SX; }
+  function s2py(y){ return S2_CY - y*S2_SY; }
+  function drawStep2(a){
+    var svg = $("s2Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el("line",{x1:10,y1:S2_CY,x2:270,y2:S2_CY,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:S2_CX,y1:10,x2:S2_CX,y2:160,stroke:"#d6dae0","stroke-width":1}));
+    var pts = [];
+    for(var i=-12;i<=33;i++){
+      var x = i/10;
+      var y = f2(x);
+      pts.push([s2px(x), s2py(y)]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    var ay = s2py(a);
+    svg.appendChild(el("line",{x1:10,y1:ay,x2:270,y2:ay,stroke:"#ef4444","stroke-width":2}));
+  }
+  function countRoots(a){
+    var cnt = 0;
+    for(var i=-150;i<450;i++){
+      var x1=i/100, x2=(i+1)/100;
+      var g1=f2(x1)-a, g2=f2(x2)-a;
+      if(g1===0) cnt++;
+      else if(g1*g2<0) cnt++;
+    }
+    return cnt;
+  }
+  function updateStep2(){
+    var a = parseInt($("s2A").value,10)/10;
+    $("s2AVal").textContent = a.toFixed(1);
+    drawStep2(a);
+    var cnt = countRoots(a);
+    $("s2Count").textContent = cnt;
+    $("s2Cell").classList.toggle("ok", cnt===3);
+    var badge = $("s2Badge");
+    if(cnt===3){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 서로 다른 세 실근 — a=" + a.toFixed(1) + "는 −4<a<0 범위 안에 있어요";
+    } else if(cnt===1){
+      badge.className = "verify-badge bad";
+      badge.textContent = "실근이 1개뿐이에요 — a가 −4<a<0 범위 밖에 있어요";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "교점의 개수가 2개예요 — 경계값(a=0 또는 a=−4)과 가까워요";
+    }
+  }
+  $("s2A").addEventListener("input", updateStep2);
+  updateStep2();
+
+  /* ---------- STEP 3 : 부등식 증명 ---------- */
+  var s3Lines = [
+    "x³−x≥x²−1 을 x³−x²−x+1≥0 으로 정리한다",
+    "f(x)=x³−x²−x+1 이라 하면 f'(x)=3x²−2x−1=(3x+1)(x−1)",
+    "f'(x)=0에서 x=−1/3 또는 x=1",
+    "x≥0일 때 함수 f(x)의 증가와 감소를 표로 나타내면: [0,1]에서 감소, [1,∞)에서 증가하여 x=1에서 극소이면서 최소",
+    "x≥0일 때 함수 f(x)의 최솟값은 f(1)=1−1−1+1=0 이므로 f(x)≥0",
+    "따라서 x≥0일 때, 부등식 x³−x≥x²−1이 성립한다"
+  ];
+  var s3Step = 0;
+  function renderS3(){
+    var box = $("s3Lines");
+    if(s3Step >= s3Lines.length) return;
+    var isLast = (s3Step===s3Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s3Lines[s3Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s3Step++;
+    if(s3Step>=s3Lines.length){
+      $("s3Btn").disabled = true;
+      $("s3Btn").classList.add("filled");
+      $("s3Btn").textContent = "✓ 증명 완료";
+    }
+  }
+  $("s3Btn").addEventListener("click", renderS3);
+  $("s3ResetBtn").addEventListener("click", function(){
+    s3Step = 0;
+    $("s3Lines").innerHTML = "";
+    $("s3Btn").disabled = false;
+    $("s3Btn").classList.remove("filled");
+    $("s3Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 4 : 삼차방정식 근의 개수 판별 ---------- */
+  var s4Mode = "A";
+  function drawStep4(){
+    var svg = $("s4Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    /* curveY() below ranges over y in [-6,7] for every mode (A/B/C only
+       change fBeta, which never leaves that band) - size cy/sy to fit
+       that whole range inside the 160-tall viewBox with no clamp needed,
+       so neither the curve nor the alpha/beta markers fall off-canvas. */
+    var cx=40, cy=88, sx=36, sy=10.5;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    var alpha=1, beta=3;
+    var fAlpha, fBeta, shape;
+    if(s4Mode==="A"){ fAlpha=5; fBeta=-5; }
+    else if(s4Mode==="B"){ fAlpha=5; fBeta=0; }
+    else { fAlpha=5; fBeta=3; }
+    // build a cubic-like curve through control points using simple cubic spline approximation via piecewise
+    function curveY(x){
+      // approximate shape: rises to fAlpha at x=alpha, falls to fBeta at x=beta, then rises again
+      if(x<=alpha){
+        var t=(x-(-0.5))/(alpha-(-0.5));
+        return -6 + t*(fAlpha-(-6));
+      } else if(x<=beta){
+        var t2=(x-alpha)/(beta-alpha);
+        return fAlpha + t2*t2*(3-2*t2)*(fBeta-fAlpha);
+      } else {
+        var t3=(x-beta)/(5.5-beta);
+        return fBeta + t3*t3*(7-fBeta);
+      }
+    }
+    var pts=[];
+    for(var i=-5;i<=55;i++){
+      var x=i/10;
+      var y=curveY(x);
+      pts.push([cx+x*sx, cy-y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    svg.appendChild(el("circle",{cx:cx+alpha*sx, cy:cy-fAlpha*sy, r:4.5, fill:"#ef4444"}));
+    svg.appendChild(el("circle",{cx:cx+beta*sx, cy:cy-fBeta*sy, r:4.5, fill:"#1d4ed8"}));
+    svg.appendChild(el("text",{x:cx+alpha*sx,y:cy+16,"font-size":10,fill:"#6b7280","text-anchor":"middle"})).textContent="α";
+    svg.appendChild(el("text",{x:cx+beta*sx,y:cy+16,"font-size":10,fill:"#6b7280","text-anchor":"middle"})).textContent="β";
+    // mark x-axis crossings
+    // find sign-change crossings and near-zero sample runs, then merge each
+    // contiguous run of flagged samples into a single representative root
+    // (a tangency to the x-axis produces many consecutive near-zero samples,
+    // which must count as ONE root, not one per sample)
+    var flagged = [];
+    for(var i=-50;i<550;i++){
+      var x1=i/100,x2=(i+1)/100;
+      var y1=curveY(x1), y2=curveY(x2);
+      if(y1*y2<0) flagged.push((x1+x2)/2);
+      else if(Math.abs(y1)<0.05) flagged.push(x1);
+    }
+    flagged.sort(function(a,b){return a-b;});
+    var uniq=[];
+    var runStart=null, runEnd=null;
+    flagged.forEach(function(r){
+      if(runStart===null){ runStart=r; runEnd=r; }
+      else if(r - runEnd < 0.3){ runEnd=r; }
+      else { uniq.push((runStart+runEnd)/2); runStart=r; runEnd=r; }
+    });
+    if(runStart!==null) uniq.push((runStart+runEnd)/2);
+    uniq.forEach(function(r){
+      svg.appendChild(el("circle",{cx:cx+r*sx, cy:cy, r:4, fill:"#f59e0b"}));
+    });
+    $("s4Count").textContent = uniq.length;
+  }
+  [["s4ChipA","A"],["s4ChipB","B"],["s4ChipC","C"]].forEach(function(pair){
+    $(pair[0]).addEventListener("click", function(){
+      s4Mode = pair[1];
+      ["s4ChipA","s4ChipB","s4ChipC"].forEach(function(id){ $(id).classList.toggle("on", id===pair[0]); });
+      drawStep4();
+    });
+  });
+  drawStep4();
+
+  /* ---------- STEP 5 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "방정식 f(x)=0의 실근은 함수 y=f(x)의 그래프와 무엇의 교점의 x좌표와 같은가?",
+      opts: ["y축", "x축", "직선 y=x", "원점"],
+      correct: 1,
+      exp: "방정식 f(x)=0의 실근은 함수 y=f(x)의 그래프와 x축의 교점의 x좌표와 같아요."
+    },
+    {
+      q: "방정식 x³+3x²−2=0의 서로 다른 실근의 개수는?",
+      opts: ["1", "2", "3", "0"],
+      correct: 2,
+      exp: "f(x)=x³+3x²−2는 x=−2에서 극대(2), x=0에서 극소(−2)이고 극값의 부호가 서로 다르므로 x축과 세 번 만나 실근이 3개예요."
+    },
+    {
+      q: "부등식 f(x)≥0 이 어떤 구간에서 성립함을 증명하려면 무엇을 보이면 되는가?",
+      opts: ["f(x)의 최댓값이 0보다 크다", "그 구간에서 (f(x)의 최솟값)≥0", "f'(x)=0인 x가 존재한다", "f(x)가 증가함수이다"],
+      correct: 1,
+      exp: "어떤 구간에서 부등식 f(x)≥0이 성립함을 증명하려면 그 구간에서 (f(x)의 최솟값)≥0임을 보이면 돼요."
+    },
+    {
+      q: "이차방정식 f'(x)=0이 서로 다른 두 실근 α, β(α<β)를 가질 때, f(α)f(β)>0이면 삼차방정식 f(x)=0의 서로 다른 실근의 개수는?",
+      opts: ["3", "2", "1", "0"],
+      correct: 2,
+      exp: "f(α)f(β)>0이면 극댓값과 극솟값이 같은 부호이므로 그래프가 x축과 한 번만 만나 실근이 1개예요."
+    },
+    {
+      q: "방정식 x³−3x²=a가 서로 다른 세 실근을 갖도록 하는 a의 값의 범위는?",
+      opts: ["a<−4 또는 a>0", "−4<a<0", "a=−4 또는 a=0", "모든 실수 a"],
+      correct: 1,
+      exp: "f(x)=x³−3x²의 극댓값은 f(0)=0, 극솟값은 f(2)=−4이므로 직선 y=a가 그래프와 세 번 만나려면 −4<a<0이어야 해요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
