@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지수함수와 그래프 | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2a36;
+    --ink-soft:#5c6e7a;
+    --paper:#f6f9fb;
+    --card:#ffffff;
+    --line:#dbe6ec;
+    --main:#1d5c8a;
+    --main-soft:#e2eef5;
+    --accent:#e0772e;
+    --accent-soft:#fbe6d4;
+    --good:#2e8b57;
+    --bad:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR', sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;overflow-x:hidden;}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 90px;}
+  h1,h2,h3{font-family:'Gothic A1', sans-serif;}
+  .mono{font-family:'Space Mono', monospace;}
+  i{font-style:normal;}
+
+  header.top{text-align:center;padding:30px 10px 10px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);letter-spacing:.04em;font-size:.85rem;}
+  header.top h1{font-size:1.85rem;font-weight:900;margin:8px 0 10px;color:var(--ink);}
+  header.top p{color:var(--ink-soft);font-size:.98rem;max-width:48ch;margin:0 auto;}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin:20px 0 10px;flex-wrap:wrap;}
+  .progress .dot{width:30px;height:6px;border-radius:4px;background:var(--line);transition:background .2s;}
+  .progress .dot.done{background:var(--main);}
+  .progress .dot.now{background:var(--accent);}
+
+  section.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;margin:18px 0;box-shadow:0 10px 24px -18px rgba(27,42,54,.22);display:none;}
+  section.step.active{display:block;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--main-soft);color:var(--main);font-weight:700;font-size:.82rem;padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .step h2{font-size:1.3rem;font-weight:900;margin-bottom:10px;}
+  .step p.lead{color:var(--ink-soft);margin-bottom:16px;}
+
+  .box{background:var(--main-soft);border:1px solid #cfe0ea;border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .box.accent{background:var(--accent-soft);border-color:#f0d3ae;}
+  .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
+
+  table.fill-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem;}
+  table.fill-table th,table.fill-table td{border:1px solid var(--line);padding:8px 4px;text-align:center;font-family:'Space Mono',monospace;}
+  table.fill-table th{background:var(--main-soft);font-family:'Noto Sans KR';}
+  table.fill-table input{width:40px;text-align:center;border:1px solid var(--line);border-radius:6px;font-family:'Space Mono',monospace;padding:4px;}
+  table.fill-table td.ok{background:#eefaf1;}
+
+  .control-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px 0;}
+  .slider-row{display:flex;align-items:center;gap:10px;width:100%;max-width:420px;margin:0 auto;}
+  .slider-row input[type=range]{flex:1;}
+  .readout{font-family:'Space Mono',monospace;min-width:50px;text-align:center;font-weight:700;color:var(--main);}
+
+  .graph-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 0;}
+  svg.graph{width:100%;max-width:380px;height:auto;}
+
+  .prop-tag{display:inline-block;background:var(--main-soft);color:var(--main);font-weight:700;padding:4px 10px;border-radius:8px;margin:3px;font-size:.88rem;}
+
+  .quiz-q{margin-bottom:22px;}
+  .quiz-q p.q-text{font-weight:700;margin-bottom:10px;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;background:#fff;transition:background .15s, border-color .15s;}
+  .quiz-opt:hover{border-color:var(--main);}
+  .quiz-opt.correct{background:#eefaf1;border-color:var(--good);color:var(--good);font-weight:700;}
+  .quiz-opt.wrong{background:#f8ecea;border-color:var(--bad);color:var(--bad);}
+  .quiz-score{text-align:center;font-size:1.1rem;font-weight:700;margin-top:10px;color:var(--main);}
+
+  .nav-row{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:0 20px;}
+  .nav-btn{background:var(--main);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-family:'Gothic A1',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;}
+  .nav-btn.secondary{background:#fff;color:var(--main);border:2px solid var(--main);}
+  .nav-btn:disabled{opacity:.35;cursor:default;}
+
+  footer.home{text-align:center;margin:30px 0 10px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+
+  @media (max-width:520px){
+    header.top h1{font-size:1.5rem;}
+    section.step{padding:20px 16px;border-radius:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">대수 · I. 지수함수와 로그함수</div>
+    <h1>지수함수와 그래프</h1>
+    <p>빛의 세기가 단계마다 2배씩 커지는 현상처럼, 지수함수는 급격히 증가하거나 감소하는 현상을 설명해요.</p>
+  </header>
+
+  <div class="progress" id="progressBar"></div>
+
+  <!-- STEP 1: 지수함수의 뜻 -->
+  <section class="step active" data-step="1">
+    <div class="step-badge">STEP 1 · 지수함수의 뜻</div>
+    <h2>나노 입자 광사태 현상</h2>
+    <p class="lead">작은 에너지의 빛이 각 단계에서 2배씩 증폭된다고 해요. 표를 채워 규칙을 찾아보세요.</p>
+
+    <table class="fill-table">
+      <thead><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody>
+        <tr><th>y</th>
+          <td>1</td><td>2</td><td>4</td>
+          <td><input type="text" data-ans="8" class="fillin"></td>
+          <td><input type="text" data-ans="16" class="fillin"></td>
+          <td><input type="text" data-ans="32" class="fillin"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="box" id="fillResult" style="display:none;">
+      정답이에요! 규칙을 식으로 쓰면 <b class="mono">y = 2ˣ</b> — 이것이 바로 <b>지수함수</b>예요.
+    </div>
+
+    <div class="box accent" style="margin-top:16px;">
+      <div class="formula">𝑦 = 𝑎ˣ &nbsp;(𝑎 &gt; 0, 𝑎 ≠ 1)</div>
+      실수 전체를 정의역으로 하고, 𝑎를 밑으로 하는 함수를 <b>지수함수</b>라고 해요.
+    </div>
+  </section>
+
+  <!-- STEP 2: 그래프 탐구 -->
+  <section class="step" data-step="2">
+    <div class="step-badge">STEP 2 · 그래프 탐구</div>
+    <h2>밑 𝑎에 따라 그래프가 어떻게 달라질까?</h2>
+    <p class="lead">슬라이더로 밑 <i>a</i>를 0.2부터 5까지 움직여 보세요. a가 1보다 큰지 작은지에 따라 그래프 모양이 완전히 달라져요.</p>
+
+    <div class="slider-row">
+      <span class="mono">a=0.2</span>
+      <input type="range" id="aSlider" min="20" max="500" value="200" step="5">
+      <span class="mono">a=5.0</span>
+    </div>
+    <p style="text-align:center;">현재 𝑎 = <span class="readout" id="aReadout">2.00</span></p>
+
+    <div class="graph-wrap">
+      <svg class="graph" id="graphSvg" viewBox="0 0 320 320"></svg>
+    </div>
+
+    <div style="text-align:center;" id="propTags"></div>
+
+    <div class="box" style="margin-top:16px;">
+      <b>지수함수 y=aˣ (a&gt;0, a≠1)의 성질</b><br>
+      ① 정의역은 실수 전체, 치역은 양의 실수 전체<br>
+      ② 일대일함수<br>
+      ③ a&gt;1이면 증가, 0&lt;a&lt;1이면 감소<br>
+      ④ 그래프는 점 (0,1)을 지나고, x축이 점근선
+    </div>
+  </section>
+
+  <!-- STEP 3: 평행이동 -->
+  <section class="step" data-step="3">
+    <div class="step-badge">STEP 3 · 그래프의 평행이동</div>
+    <h2>y = a^(x-p) + q 는 어떻게 움직일까?</h2>
+    <p class="lead"><i>p</i>, <i>q</i>를 조절해서 그래프와 점근선이 어떻게 이동하는지 확인해 보세요. (밑 a=2로 고정)</p>
+
+    <div class="control-row">
+      <div class="slider-row">
+        <span class="mono">p</span>
+        <input type="range" id="pSlider" min="-3" max="3" value="0" step="1">
+        <span class="readout" id="pReadout">0</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <div class="slider-row">
+        <span class="mono">q</span>
+        <input type="range" id="qSlider" min="-3" max="3" value="0" step="1">
+        <span class="readout" id="qReadout">0</span>
+      </div>
+    </div>
+
+    <div class="graph-wrap">
+      <svg class="graph" id="graphSvg2" viewBox="0 0 320 320"></svg>
+    </div>
+    <p style="text-align:center;" id="shiftFormula">y = 2ˣ &nbsp;→&nbsp; 점근선: y = 0</p>
+  </section>
+
+  <!-- STEP 4: 대소 비교 -->
+  <section class="step" data-step="4">
+    <div class="step-badge">STEP 4 · 그래프로 크기 비교하기</div>
+    <h2>³√2 와 ⁹√16, 누가 더 클까?</h2>
+    <p class="lead">두 수를 같은 밑의 지수로 바꾸면, 지수함수의 증가성을 이용해 바로 크기를 비교할 수 있어요.</p>
+
+    <div class="box">
+      <div class="formula">³√2 = 2^(1/3) ,&nbsp;&nbsp; ⁹√16 = (2⁴)^(1/9) = 2^(4/9)</div>
+      <p style="text-align:center;margin-top:8px;">1/3 = 0.333…, 4/9 = 0.444… 이므로 <span class="mono">1/3 &lt; 4/9</span></p>
+    </div>
+
+    <div class="control-row">
+      <select id="compareSelect">
+        <option value="0.333|0.444">2^(1/3) vs 2^(4/9)</option>
+        <option value="0.6|0.5">2^(3/5) vs 2^(1/2)</option>
+        <option value="0.8|0.9">2^(4/5) vs 2^(9/10)</option>
+      </select>
+    </div>
+    <div id="compareResult" class="box accent" style="text-align:center;"></div>
+
+    <p class="lead" style="margin-top:16px;">지수함수 𝑦=2ˣ은 <b>𝑥가 커지면 𝑦도 커지는 증가함수</b>이므로, 지수를 비교하면 바로 크기를 비교할 수 있어요 — 그래프를 일일이 그릴 필요 없이요!</p>
+  </section>
+
+  <!-- STEP 5: 자가진단 -->
+  <section class="step" data-step="5">
+    <div class="step-badge">STEP 5 · 자가진단</div>
+    <h2>얼마나 이해했는지 확인해 볼까요?</h2>
+    <div id="quizArea"></div>
+    <div class="quiz-score" id="quizScore" hidden></div>
+  </section>
+
+  <div class="nav-row">
+    <button class="nav-btn secondary" id="prevBtn">← 이전</button>
+    <button class="nav-btn" id="nextBtn">다음 →</button>
+  </div>
+
+  <footer class="home"><a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+const SUP = {'-3':'⁻³','-2':'⁻²','-1':'⁻¹',0:'⁰',1:'¹',2:'²',3:'³'};
+function supOf(n){ return SUP[n] !== undefined ? SUP[n] : ('^'+n); }
+
+/* ---------- STEP NAV ---------- */
+const TOTAL_STEPS = 5;
+let curStep = 1;
+function renderProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for(let i=1;i<=TOTAL_STEPS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i<curStep?' done':'') + (i===curStep?' now':'');
+    bar.appendChild(d);
+  }
+}
+function goStep(n){
+  if(n<1||n>TOTAL_STEPS) return;
+  curStep = n;
+  document.querySelectorAll('.step').forEach(s=>{ s.classList.toggle('active', Number(s.dataset.step)===curStep); });
+  document.getElementById('prevBtn').disabled = curStep===1;
+  document.getElementById('nextBtn').textContent = curStep===TOTAL_STEPS? '처음으로 ↺' : '다음 →';
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(curStep===2) drawMainGraph();
+  if(curStep===3) drawShiftGraph();
+}
+document.getElementById('prevBtn').addEventListener('click', ()=>goStep(curStep-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>{ if(curStep===TOTAL_STEPS){ goStep(1); } else { goStep(curStep+1); } });
+renderProgress();
+
+/* ---------- STEP 1: 표 채우기 ---------- */
+document.querySelectorAll('.fillin').forEach(inp=>{
+  inp.addEventListener('input', ()=>{
+    const correct = [...document.querySelectorAll('.fillin')].every(i => i.value.trim() === i.dataset.ans);
+    if(correct){
+      document.querySelectorAll('.fillin').forEach(i=>i.parentElement.classList.add('ok'));
+      document.getElementById('fillResult').style.display = 'block';
+    }
+  });
+});
+
+/* ---------- SVG helpers ---------- */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const W = 320, H = 320, PAD = 28;
+const X_MIN=-4, X_MAX=4, Y_MIN=-1, Y_MAX=9;
+function sx(x){ return PAD + (x - X_MIN) / (X_MAX - X_MIN) * (W - 2*PAD); }
+function sy(y){ return H - PAD - (y - Y_MIN) / (Y_MAX - Y_MIN) * (H - 2*PAD); }
+function drawAxes(svg){
+  const axisX = document.createElementNS(SVG_NS,'line');
+  axisX.setAttribute('x1', sx(X_MIN)); axisX.setAttribute('x2', sx(X_MAX));
+  axisX.setAttribute('y1', sy(0)); axisX.setAttribute('y2', sy(0));
+  axisX.setAttribute('stroke', '#c9d4db'); axisX.setAttribute('stroke-width','1.5');
+  svg.appendChild(axisX);
+  const axisY = document.createElementNS(SVG_NS,'line');
+  axisY.setAttribute('x1', sx(0)); axisY.setAttribute('x2', sx(0));
+  axisY.setAttribute('y1', sy(Y_MIN)); axisY.setAttribute('y2', sy(Y_MAX));
+  axisY.setAttribute('stroke', '#c9d4db'); axisY.setAttribute('stroke-width','1.5');
+  svg.appendChild(axisY);
+}
+function curvePath(fn){
+  let d = '';
+  for(let i=0;i<=240;i++){
+    const x = X_MIN + (X_MAX-X_MIN)*i/240;
+    let y = fn(x);
+    if(!isFinite(y)) continue;
+    y = Math.max(Y_MIN-3, Math.min(Y_MAX+3, y));
+    d += (d===''? 'M':'L') + sx(x).toFixed(1) + ',' + sy(y).toFixed(1) + ' ';
+  }
+  return d;
+}
+
+/* ---------- STEP 2: a 슬라이더 그래프 ---------- */
+const aSlider = document.getElementById('aSlider');
+function drawMainGraph(){
+  const svg = document.getElementById('graphSvg');
+  svg.innerHTML = '';
+  drawAxes(svg);
+  const a = Number(aSlider.value)/100;
+  document.getElementById('aReadout').textContent = a.toFixed(2);
+
+  const path = document.createElementNS(SVG_NS,'path');
+  path.setAttribute('d', curvePath(x => Math.pow(a,x)));
+  path.setAttribute('fill','none'); path.setAttribute('stroke','#1d5c8a'); path.setAttribute('stroke-width','3');
+  svg.appendChild(path);
+
+  // point (0,1)
+  const dot = document.createElementNS(SVG_NS,'circle');
+  dot.setAttribute('cx', sx(0)); dot.setAttribute('cy', sy(1)); dot.setAttribute('r','5');
+  dot.setAttribute('fill','#e0772e');
+  svg.appendChild(dot);
+
+  const tags = document.getElementById('propTags');
+  tags.innerHTML = '';
+  const t1 = document.createElement('span'); t1.className='prop-tag';
+  if(Math.abs(a-1) < 0.005) t1.textContent = 'a=1은 지수함수가 아니에요! (상수함수)';
+  else t1.textContent = a > 1 ? '증가함수 (a>1)' : '감소함수 (0<a<1)';
+  tags.appendChild(t1);
+  const t2 = document.createElement('span'); t2.className='prop-tag';
+  t2.textContent = '점근선: y=0';
+  tags.appendChild(t2);
+}
+aSlider.addEventListener('input', drawMainGraph);
+
+/* ---------- STEP 3: 평행이동 ---------- */
+const pSlider = document.getElementById('pSlider'), qSlider = document.getElementById('qSlider');
+function drawShiftGraph(){
+  const svg = document.getElementById('graphSvg2');
+  svg.innerHTML = '';
+  drawAxes(svg);
+  const p = Number(pSlider.value), q = Number(qSlider.value);
+  document.getElementById('pReadout').textContent = p;
+  document.getElementById('qReadout').textContent = q;
+
+  // original faint curve
+  const path0 = document.createElementNS(SVG_NS,'path');
+  path0.setAttribute('d', curvePath(x => Math.pow(2,x)));
+  path0.setAttribute('fill','none'); path0.setAttribute('stroke','#c9d4db'); path0.setAttribute('stroke-width','2'); path0.setAttribute('stroke-dasharray','4 3');
+  svg.appendChild(path0);
+
+  const path = document.createElementNS(SVG_NS,'path');
+  path.setAttribute('d', curvePath(x => Math.pow(2,x-p)+q));
+  path.setAttribute('fill','none'); path.setAttribute('stroke','#1d5c8a'); path.setAttribute('stroke-width','3');
+  svg.appendChild(path);
+
+  // asymptote y=q
+  const asym = document.createElementNS(SVG_NS,'line');
+  asym.setAttribute('x1', sx(X_MIN)); asym.setAttribute('x2', sx(X_MAX));
+  asym.setAttribute('y1', sy(q)); asym.setAttribute('y2', sy(q));
+  asym.setAttribute('stroke','#e0772e'); asym.setAttribute('stroke-width','2'); asym.setAttribute('stroke-dasharray','6 4');
+  svg.appendChild(asym);
+
+  document.getElementById('shiftFormula').innerHTML =
+    'y = 2' + (p===0?'ˣ':('^(x'+(p>0?'−'+p:'+'+(-p))+')')) + (q!==0 ? (q>0?' + '+q:' − '+(-q)) : '') +
+    ' &nbsp;→&nbsp; 점근선: y = ' + q;
+}
+pSlider.addEventListener('input', drawShiftGraph);
+qSlider.addEventListener('input', drawShiftGraph);
+
+/* ---------- STEP 4: 대소비교 ---------- */
+const compareSelect = document.getElementById('compareSelect');
+function renderCompare(){
+  const [e1, e2] = compareSelect.value.split('|').map(Number);
+  const v1 = Math.pow(2, e1), v2 = Math.pow(2, e2);
+  const bigger = v1 > v2 ? '2^' + e1 : '2^' + e2;
+  document.getElementById('compareResult').innerHTML =
+    '2^' + e1 + ' = ' + v1.toFixed(3) + ' , &nbsp; 2^' + e2 + ' = ' + v2.toFixed(3) +
+    '<br><b>' + (v1>v2? '왼쪽':'오른쪽') + ' 값이 더 커요</b> (지수함수 y=2ˣ은 증가함수이므로 지수가 큰 쪽이 더 큽니다)';
+}
+compareSelect.addEventListener('change', renderCompare);
+renderCompare();
+
+/* ---------- STEP 5: 퀴즈 ---------- */
+const QUIZ = [
+  { q: '지수함수 y=aˣ 의 정의역은?', opts: ['양의 실수 전체', '실수 전체', '정수 전체', '0 이상의 실수'], answer: 1, explain: '지수함수 y=aˣ의 정의역은 실수 전체의 집합이에요.' },
+  { q: 'a>1일 때 지수함수 y=aˣ의 성질로 옳은 것은?', opts: ['x가 커지면 y는 작아진다', 'x가 커지면 y도 커진다', '그래프가 원점을 지난다', '점근선이 y축이다'], answer: 1, explain: 'a>1이면 지수함수는 증가함수예요.' },
+  { q: '함수 y=2^(x-1)+3 의 점근선은?', opts: ['y=1', 'y=3', 'x=1', 'x=3'], answer: 1, explain: 'y=2ˣ의 점근선 y=0이 y축 방향으로 3만큼 이동하므로 점근선은 y=3이에요.' },
+  { q: '2^(1/2) 과 2^(2/3) 중 더 큰 것은?', opts: ['2^(1/2)', '2^(2/3)', '서로 같다', '비교할 수 없다'], answer: 1, explain: '1/2 < 2/3 이고 y=2ˣ은 증가함수이므로 2^(2/3)이 더 커요.' },
+  { q: '지수함수 y=aˣ (0<a<1)의 그래프가 항상 지나는 점은?', opts: ['(1,0)', '(0,1)', '(0,0)', '(1,1)'], answer: 1, explain: 'a의 값에 관계없이 모든 지수함수 그래프는 점 (0,1)을 지나요 (a⁰=1).' }
+];
+let score = 0, answered = 0;
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  area.innerHTML = '';
+  QUIZ.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'quiz-q';
+    const p = document.createElement('p');
+    p.className = 'q-text';
+    p.textContent = (qi+1) + '. ' + item.q;
+    block.appendChild(p);
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'quiz-opts';
+    item.opts.forEach((opt, oi)=>{
+      const od = document.createElement('div');
+      od.className = 'quiz-opt';
+      od.textContent = opt;
+      od.addEventListener('click', ()=>{
+        if(optsWrap.dataset.done) return;
+        optsWrap.dataset.done = '1';
+        answered++;
+        [...optsWrap.children].forEach((c,ci)=>{
+          if(ci===item.answer) c.classList.add('correct');
+          else if(ci===oi) c.classList.add('wrong');
+        });
+        if(oi===item.answer) score++;
+        const ex = document.createElement('p');
+        ex.style.marginTop='8px'; ex.style.color='#5c6e7a'; ex.style.fontSize='.88rem';
+        ex.textContent = item.explain;
+        block.appendChild(ex);
+        if(answered===QUIZ.length){
+          const sc = document.getElementById('quizScore');
+          sc.hidden = false;
+          sc.textContent = '총 ' + QUIZ.length + '문제 중 ' + score + '개 정답!';
+        }
+      });
+      optsWrap.appendChild(od);
+    });
+    block.appendChild(optsWrap);
+    area.appendChild(block);
+  });
+}
+renderQuiz();
+
+drawMainGraph();
+drawShiftGraph();
+</script>
+</body>
+</html>
