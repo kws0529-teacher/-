@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>수학적 귀납법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a1b26; --ink-soft:#7c6a77; --paper:#faf4f8; --card:#ffffff;
+    --line:#e7d9e3;
+    --main:#6b2d5c; --main-soft:#ead9e3;
+    --accent:#2e9e6b; --accent-soft:#d7f0e2;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:22px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:28px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(80,20,60,.04);
+  }
+  .card h2{font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #3c1934 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #9bd9bb; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:16px; text-align:center;
+    color:#136b45; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:92px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:70px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .seq-row{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; justify-content:center;}
+  .seq-box{
+    min-width:40px; padding:7px 5px; text-align:center; border-radius:9px;
+    background:var(--paper); border:2px solid var(--line); font-family:'Space Mono',monospace;
+    font-size:12.5px; font-weight:700; color:var(--ink-soft);
+  }
+  .seq-box.new{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0;}
+  .toggle-chip{
+    flex:1; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:13.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+  .toggle-chip.bad.on{background:var(--bad); border-color:var(--bad);}
+
+  .readout-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0;}
+  .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
+  .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .readout .num{font-size:15px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:120px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .domino-wrap{display:flex; gap:4px; align-items:flex-end; justify-content:center; height:110px; margin:14px 0; padding:0 4px; overflow-x:auto;}
+  .domino{
+    width:16px; height:78px; background:var(--main); border-radius:3px; flex-shrink:0;
+    transform-origin:bottom left; transition:transform .45s cubic-bezier(.4,1.4,.6,1), background .3s;
+  }
+  .domino.down{transform:rotate(78deg) translateY(2px);}
+  .domino.off{background:var(--line);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:14px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--accent); background:var(--accent-soft); color:#136b45; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn:disabled{opacity:.4; cursor:default;}
+  .mini-btn.filled{background:var(--main); color:#fff;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">III. 수열 · 3단원</div>
+    <h1>수학적 귀납법</h1>
+    <p>도미노가 쓰러지듯, 자연수에 대한 명제가 모두 참이 되는 원리를 체험해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 도미노 비유 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>기관차가 객차를 끌듯이</h2>
+      <p>철로 위 기관차가 첫째 객차를 끌면, 그 객차가 둘째 객차를 끌고, 또 둘째가 셋째를 끌어서 결국 기차 전체가 움직여요. 도미노도 마찬가지예요 — 첫 번째가 쓰러지고, "쓰러진 도미노가 다음 도미노도 쓰러뜨린다"는 규칙만 있으면 전부 쓰러져요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> 도미노 10개, 직접 쓰러뜨려 보기</h2>
+      <p class="sub">버튼을 누르면 ① 첫 도미노가 쓰러지고, ② "내가 쓰러지면 다음 도미노도 쓰러진다"는 규칙이 차례로 적용돼요.</p>
+      <div class="domino-wrap" id="s1Dominoes"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s1PlayBtn">▶ 전부 쓰러뜨리기</button>
+        <button class="mini-btn" id="s1ResetBtn">↺ 다시 세우기</button>
+      </div>
+      <p class="note">① 첫 도미노가 쓰러진다 (기본 단계) + ② 쓰러진 도미노는 반드시 다음 도미노를 쓰러뜨린다 (귀납 단계) → 이 두 가지만 확인하면, 10개든 100개든 몇 번째 도미노든 전부 쓰러진다는 것을 알 수 있어요.</p>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 수열의 귀납적 정의 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 수열의 귀납적 정의</h2>
+      <p class="sub">일반항 대신, 첫째항과 "이웃한 두 항 사이의 관계식"만으로도 수열의 모든 항을 구할 수 있어요.</p>
+      <div class="formula-box">a<sub>1</sub> = a, &nbsp; a<sub>n+1</sub> = a<sub>n</sub> + c <span class="small">(n = 1, 2, 3, …)</span></div>
+
+      <div class="ctrl-row">
+        <label>첫째항 a</label>
+        <input type="range" id="s2A" min="1" max="10" step="1" value="4">
+        <span class="val mono" id="s2AVal">4</span>
+      </div>
+      <div class="ctrl-row">
+        <label>공차 c</label>
+        <input type="range" id="s2C" min="-3" max="6" step="1" value="3">
+        <span class="val mono" id="s2CVal">3</span>
+      </div>
+
+      <p class="sub" style="margin-top:14px;">관계식에 n=1, 2, 3, …을 차례로 대입하며 항을 하나씩 만들어가요.</p>
+      <div class="seq-row" id="s2Row"></div>
+      <div class="formula-box" id="s2Formula">a<sub>1</sub>=4, a<sub>2</sub>=a<sub>1</sub>+3=7, a<sub>3</sub>=a<sub>2</sub>+3=10, …</div>
+      <div class="note">예를 들어 정사각뿔 모양으로 점을 쌓을 때 1단계에 4개, 이후 단계마다 3개씩 늘어난다면 a<sub>1</sub>=4, a<sub>n+1</sub>=a<sub>n</sub>+3 으로 귀납적으로 정의할 수 있어요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 수학적 귀납법 핵심 증명 체험 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 1+3+5+⋯+(2n−1)=n² 증명해 보기</h2>
+      <p class="sub">홀수를 차례로 더하면 항상 정사각수(n²)가 돼요. n을 바꾸며 점 그림으로 먼저 확인해 보세요.</p>
+
+      <div class="ctrl-row">
+        <label>n</label>
+        <input type="range" id="s3N" min="1" max="6" step="1" value="3">
+        <span class="val mono" id="s3NVal">3</span>
+      </div>
+      <div class="svg-wrap"><svg id="svgDots" viewBox="0 0 280 180"></svg></div>
+      <div class="formula-box" id="s3Formula">1+3+5 = 3² = 9</div>
+      <p class="note">초록색 점들이 새로 추가된 (2n−1)개의 점이에요. 이전 정사각형에 L자(기역자) 모양으로 둘러 붙이면 한 변이 1만큼 더 긴 새 정사각형이 돼요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span> 수학적 귀납법으로 증명하기</h2>
+      <p class="sub">버튼을 눌러 증명을 한 줄씩 완성해 보세요.</p>
+      <p style="font-weight:700; font-size:13.5px; color:var(--main);">(i) 기본 단계: n=1일 때</p>
+      <div id="s3BaseLines"></div>
+      <button class="mini-btn" id="s3BaseBtn">기본 단계 확인하기</button>
+
+      <p style="font-weight:700; font-size:13.5px; color:var(--main); margin-top:16px;">(ii) 귀납 단계: n=k일 때 성립한다고 가정</p>
+      <div class="formula-box">1+3+5+⋯+(2k−1) = k² <span class="small">… 가정</span></div>
+      <p class="sub">이 가정을 이용해 n=k+1일 때도 성립함을 보여요. 버튼을 눌러 한 줄씩 전개해 보세요.</p>
+      <div id="s3IndLines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s3IndBtn">다음 줄 보기</button>
+        <button class="mini-btn" id="s3IndResetBtn">처음부터</button>
+      </div>
+      <div class="verify-badge ok" id="s3Done" style="display:none;">✓ n=k+1일 때도 성립함을 보였어요! (i), (ii)에 의해 모든 자연수 n에서 성립합니다.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 두 단계의 필요성 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">5</span> 두 단계가 모두 필요한 이유</h2>
+      <p class="sub">아래 두 스위치를 켜고 꺼 보면서, 도미노 전체가 쓰러지려면 두 조건이 모두 필요하다는 것을 확인해 보세요.</p>
+
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="chipBase">① 기본 단계 ON</div>
+        <div class="toggle-chip on" id="chipInd">② 귀납 단계 ON</div>
+      </div>
+
+      <div class="domino-wrap" id="s4Dominoes"></div>
+      <div class="verify-badge" id="s4Msg">두 조건이 모두 켜져 있으면 도미노 전체가 쓰러져요.</div>
+
+      <div class="note" id="s4Note">① 기본 단계가 꺼지면: 첫 도미노 자체가 서 있을지 쓰러질지 알 수 없으니, 연쇄 반응이 시작되지 않아요. ② 귀납 단계가 꺼지면: 첫 도미노만 쓰러지고, "쓰러지면 다음도 쓰러진다"는 보장이 없어서 중간에 멈춰요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">6</span> 확인 퀴즈</h2>
+      <p class="sub">수학적 귀납법의 원리를 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var i = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (i===current ? " active" : (i<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  function renderSeqRow(container, terms, highlightLastOnly){
+    container.innerHTML = "";
+    terms.forEach(function(t, idx){
+      var b = document.createElement("div");
+      b.className = "seq-box" + ((highlightLastOnly && idx===terms.length-1) ? " new" : "");
+      b.textContent = "a" + (idx+1) + "=" + t;
+      container.appendChild(b);
+    });
+  }
+
+  /* ---------- STEP 1 : 도미노 ---------- */
+  var S1_N = 10;
+  var s1Wrap = $("s1Dominoes");
+  var s1Timers = [];
+  function buildDominoes(wrap, n){
+    wrap.innerHTML = "";
+    for(var i=0;i<n;i++){
+      var dm = document.createElement("div");
+      dm.className = "domino";
+      wrap.appendChild(dm);
+    }
+  }
+  buildDominoes(s1Wrap, S1_N);
+  $("s1PlayBtn").addEventListener("click", function(){
+    s1Timers.forEach(clearTimeout); s1Timers = [];
+    var tiles = s1Wrap.querySelectorAll(".domino");
+    tiles.forEach(function(t, idx){
+      s1Timers.push(setTimeout(function(){ t.classList.add("down"); }, idx*160));
+    });
+  });
+  $("s1ResetBtn").addEventListener("click", function(){
+    s1Timers.forEach(clearTimeout); s1Timers = [];
+    s1Wrap.querySelectorAll(".domino").forEach(function(t){ t.classList.remove("down"); });
+  });
+
+  /* ---------- STEP 2 : 수열의 귀납적 정의 ---------- */
+  function updateStep2(){
+    var a = parseInt($("s2A").value,10);
+    var c = parseInt($("s2C").value,10);
+    $("s2AVal").textContent = a;
+    $("s2CVal").textContent = c;
+    var terms = [a];
+    for(var i=1;i<6;i++){ terms.push(terms[i-1] + c); }
+    renderSeqRow($("s2Row"), terms, true);
+    var cStr = (c>=0 ? "+"+c : "−"+Math.abs(c));
+    var parts = [];
+    for(var i=0;i<4;i++){
+      if(i===0){ parts.push("a<sub>1</sub>="+terms[0]); }
+      else { parts.push("a<sub>"+(i+1)+"</sub>=a<sub>"+i+"</sub>"+cStr+"="+terms[i]); }
+    }
+    $("s2Formula").innerHTML = parts.join(", ") + ", …";
+  }
+  ["s2A","s2C"].forEach(function(id){ $(id).addEventListener("input", updateStep2); });
+  updateStep2();
+
+  /* ---------- STEP 3 : 점 그림 + 증명 체험 ---------- */
+  function drawDots(n){
+    var svg = $("svgDots");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx = 140, cy = 95, r = 7, gap = 20;
+    var startX = cx - (n-1)*gap/2;
+    var startY = cy + (n-1)*gap/2;
+    for(var row=0; row<n; row++){
+      for(var col=0; col<n; col++){
+        var isNew = (row === n-1) || (col === n-1);
+        var circle = el("circle", {
+          cx: startX + col*gap, cy: startY - row*gap, r: r,
+          fill: isNew ? "#2e9e6b" : "#6b2d5c",
+          stroke:"#fff", "stroke-width":1.2
+        });
+        svg.appendChild(circle);
+      }
+    }
+    var label = el("text", {x:140, y:20, "text-anchor":"middle", "font-size":12, fill:"#7c6a77", "font-family":"Noto Sans KR"});
+    label.textContent = n + "단계: " + (n*n) + "개의 점 (" + (n*n-(2*n-1)>0 ? (n-1)+"단계의 "+(n-1)*(n-1)+"개 + " : "") + "새로 추가된 " + (2*n-1) + "개)";
+    svg.appendChild(label);
+  }
+  function updateStep3(){
+    var n = parseInt($("s3N").value,10);
+    $("s3NVal").textContent = n;
+    drawDots(n);
+    var terms = [];
+    for(var k=1;k<=n;k++){ terms.push(2*k-1); }
+    $("s3Formula").innerHTML = terms.join("+") + " = " + n + "² = " + (n*n);
+  }
+  $("s3N").addEventListener("input", updateStep3);
+  updateStep3();
+
+  var baseShown = false;
+  $("s3BaseBtn").addEventListener("click", function(){
+    if(baseShown) return;
+    baseShown = true;
+    var box = $("s3BaseLines");
+    var l1 = document.createElement("div");
+    l1.className = "proof-line";
+    l1.innerHTML = "(좌변) = 1, &nbsp; (우변) = 1² = 1";
+    box.appendChild(l1);
+    setTimeout(function(){ l1.classList.add("show"); }, 30);
+    var l2 = document.createElement("div");
+    l2.className = "proof-line hl";
+    l2.innerHTML = "따라서 n=1일 때 등식이 성립한다.";
+    box.appendChild(l2);
+    setTimeout(function(){ l2.classList.add("show"); }, 220);
+    $("s3BaseBtn").disabled = true;
+    $("s3BaseBtn").classList.add("filled");
+    $("s3BaseBtn").textContent = "✓ 확인 완료";
+  });
+
+  var indLines = [
+    "n=k+1일 때, 좌변을 생각하면",
+    "1+3+5+⋯+(2k−1)+(2k+1)",
+    "= {1+3+5+⋯+(2k−1)} + (2k+1)",
+    "= k² + (2k+1) &nbsp; <span class=\"small\">(가정 이용)</span>",
+    "= (k+1)²"
+  ];
+  var indStep = 0;
+  function renderIndLine(){
+    var box = $("s3IndLines");
+    if(indStep >= indLines.length){
+      $("s3IndBtn").disabled = true;
+      $("s3IndBtn").classList.add("filled");
+      $("s3IndBtn").textContent = "✓ 전개 완료";
+      $("s3Done").style.display = "block";
+      return;
+    }
+    var isLast = (indStep===indLines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.innerHTML = indLines[indStep];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    indStep++;
+    if(isLast){
+      $("s3IndBtn").disabled = true;
+      $("s3IndBtn").classList.add("filled");
+      $("s3IndBtn").textContent = "✓ 전개 완료";
+      $("s3Done").style.display = "block";
+    }
+  }
+  $("s3IndBtn").addEventListener("click", renderIndLine);
+  $("s3IndResetBtn").addEventListener("click", function(){
+    indStep = 0;
+    $("s3IndLines").innerHTML = "";
+    $("s3IndBtn").disabled = false;
+    $("s3IndBtn").classList.remove("filled");
+    $("s3IndBtn").textContent = "다음 줄 보기";
+    $("s3Done").style.display = "none";
+  });
+
+  /* ---------- STEP 4 : 두 단계의 필요성 ---------- */
+  var S4_N = 8;
+  var s4Wrap = $("s4Dominoes");
+  buildDominoes(s4Wrap, S4_N);
+  var baseOn = true, indOn = true;
+  var s4Timers = [];
+  function applyStep4(){
+    s4Timers.forEach(clearTimeout); s4Timers = [];
+    var tiles = s4Wrap.querySelectorAll(".domino");
+    tiles.forEach(function(t){ t.classList.remove("down"); });
+    var msg = $("s4Msg");
+    if(baseOn && indOn){
+      tiles.forEach(function(t, idx){
+        s4Timers.push(setTimeout(function(){ t.classList.add("down"); }, idx*160));
+      });
+      msg.className = "verify-badge ok";
+      msg.textContent = "✓ 모든 도미노가 쓰러져요! (i), (ii)가 모두 성립 → 모든 자연수 n에서 명제가 참";
+    } else if(!baseOn && indOn){
+      msg.className = "verify-badge bad";
+      msg.textContent = "✗ 아무것도 쓰러지지 않아요. 연쇄 반응을 시작할 '첫 도미노'가 쓰러진다는 보장이 없어요.";
+    } else if(baseOn && !indOn){
+      tiles[0].classList.add("down");
+      msg.className = "verify-badge bad";
+      msg.textContent = "✗ 첫 도미노만 쓰러지고 멈춰요. '쓰러지면 다음도 쓰러진다'는 연결 고리가 없어요.";
+    } else {
+      msg.className = "verify-badge bad";
+      msg.textContent = "✗ 아무것도 쓰러지지 않아요. 두 조건이 모두 꺼져 있어요.";
+    }
+  }
+  $("chipBase").addEventListener("click", function(){
+    baseOn = !baseOn;
+    this.classList.toggle("on", baseOn);
+    this.classList.toggle("bad", !baseOn);
+    this.textContent = "① 기본 단계 " + (baseOn ? "ON" : "OFF");
+    applyStep4();
+  });
+  $("chipInd").addEventListener("click", function(){
+    indOn = !indOn;
+    this.classList.toggle("on", indOn);
+    this.classList.toggle("bad", !indOn);
+    this.textContent = "② 귀납 단계 " + (indOn ? "ON" : "OFF");
+    applyStep4();
+  });
+  applyStep4();
+
+  /* ---------- STEP 5 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "수학적 귀납법으로 자연수 n에 대한 명제 p(n)이 모두 성립함을 보이려 할 때, 반드시 확인해야 하는 두 가지는?",
+      opts: ["n=1일 때와 n=2일 때 성립", "n=1일 때 성립, 그리고 n=k일 때 성립하면 n=k+1일 때도 성립", "n=100까지 모두 직접 대입해서 확인", "n=k일 때와 n=k+2일 때 성립"],
+      correct: 1,
+      exp: "(i) 기본 단계: n=1일 때 성립, (ii) 귀납 단계: n=k일 때 성립한다고 가정하면 n=k+1일 때도 성립함을 보이면 됩니다."
+    },
+    {
+      q: "귀납 단계에서 'n=k일 때 명제가 성립한다고 가정한다'는 것은 어떤 의미인가요?",
+      opts: ["n=k일 때 성립함을 이미 완전히 증명했다는 뜻이다", "n=k+1을 보이기 위해 임시로 참이라고 두고 시작하는 가정일 뿐이다", "모든 자연수에 대해 성립한다고 선언하는 것이다", "n=k일 때는 성립하지 않을 수도 있다는 뜻이다"],
+      correct: 1,
+      exp: "귀납 단계의 가정은 'n=k+1일 때도 성립한다'를 보이기 위한 출발점일 뿐, 그 자체로 전체 증명이 끝났다는 뜻은 아니에요."
+    },
+    {
+      q: "1+2+3+⋯+k = k(k+1)/2 가 성립한다고 가정했을 때, n=k+1에서의 좌변 1+2+⋯+k+(k+1)을 바르게 정리한 식은?",
+      opts: ["k(k+1)/2 + (k+1)", "k(k+1)/2 × (k+1)", "(k+1)(k+1)/2", "k(k+1)/2 − (k+1)"],
+      correct: 0,
+      exp: "귀납 단계는 가정한 식에 새 항 (k+1)을 더하는 것이므로 k(k+1)/2 + (k+1) = (k+1)(k+2)/2 로 정리됩니다."
+    },
+    {
+      q: "어떤 학생이 n=1, n=2, n=3일 때 명제가 성립하는 것을 확인했지만 귀납 단계를 증명하지 않았다. 이 경우 옳은 설명은?",
+      opts: ["3번 확인했으니 모든 자연수에 대해 성립한다고 말할 수 있다", "몇 개의 자연수에서 성립을 확인한 것만으로는 모든 자연수에서 성립한다고 할 수 없다", "n=1만 확인하면 충분하다", "귀납 단계는 선택사항이라 생략해도 된다"],
+      correct: 1,
+      exp: "교과서에서도 강조하듯, 몇 개의 자연수에 대해 성립한다고 해서 모든 자연수에 대해 성립한다고 할 수 없어요. 귀납 단계로 무한히 많은 경우를 한 번에 연결해야 합니다."
+    },
+    {
+      q: "도미노 비유에서 '귀납 단계'에 해당하는 것은?",
+      opts: ["첫 번째 도미노가 쓰러진다", "쓰러진 도미노는 반드시 다음 도미노를 쓰러뜨린다", "도미노를 전부 손으로 세운다", "도미노 개수를 센다"],
+      correct: 1,
+      exp: "기본 단계는 '첫 도미노가 쓰러진다'이고, 귀납 단계는 'k번째가 쓰러지면 (k+1)번째도 쓰러진다'는 연결 규칙이에요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
