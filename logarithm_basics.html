@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그 | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241f33;
+    --ink-soft:#6b6480;
+    --paper:#f8f7fb;
+    --card:#ffffff;
+    --line:#e3deef;
+    --main:#5b3a8e;
+    --main-soft:#ece4f7;
+    --accent:#dba531;
+    --accent-soft:#fbf0d6;
+    --good:#2e8b57;
+    --bad:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR', sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;overflow-x:hidden;}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 90px;}
+  h1,h2,h3{font-family:'Gothic A1', sans-serif;}
+  .mono{font-family:'Space Mono', monospace;}
+  i{font-style:normal;}
+
+  header.top{text-align:center;padding:30px 10px 10px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);letter-spacing:.04em;font-size:.85rem;}
+  header.top h1{font-size:1.85rem;font-weight:900;margin:8px 0 10px;color:var(--ink);}
+  header.top p{color:var(--ink-soft);font-size:.98rem;max-width:48ch;margin:0 auto;}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin:20px 0 10px;flex-wrap:wrap;}
+  .progress .dot{width:30px;height:6px;border-radius:4px;background:var(--line);transition:background .2s;}
+  .progress .dot.done{background:var(--main);}
+  .progress .dot.now{background:var(--accent);}
+
+  section.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;margin:18px 0;box-shadow:0 10px 24px -18px rgba(36,31,51,.2);display:none;}
+  section.step.active{display:block;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--main-soft);color:var(--main);font-weight:700;font-size:.82rem;padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .step h2{font-size:1.3rem;font-weight:900;margin-bottom:10px;}
+  .step p.lead{color:var(--ink-soft);margin-bottom:16px;}
+
+  .box{background:var(--main-soft);border:1px solid #ddd0ef;border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .box.accent{background:var(--accent-soft);border-color:#f0dca3;}
+  .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
+
+  .dialogue{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
+  .bubble{max-width:80%;padding:10px 16px;border-radius:16px;font-size:.95rem;}
+  .bubble.a{background:var(--main-soft);align-self:flex-start;border-bottom-left-radius:4px;}
+  .bubble.b{background:var(--accent-soft);align-self:flex-end;border-bottom-right-radius:4px;}
+  .bubble b{color:var(--main);}
+
+  .hunt-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0;flex-wrap:wrap;}
+  .hunt-btn{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-family:'Space Mono',monospace;font-weight:700;cursor:pointer;font-size:1rem;}
+  .hunt-btn.active{background:var(--main);border-color:var(--main);color:#fff;}
+  .hunt-readout{text-align:center;margin:14px 0;font-size:1.1rem;}
+  .hunt-readout .mono{color:var(--main);font-weight:700;}
+  .hunt-bar-wrap{max-width:420px;margin:16px auto;}
+  .hunt-bar{height:28px;background:var(--main-soft);border-radius:14px;position:relative;overflow:hidden;}
+  .hunt-target{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);}
+  .hunt-fill{height:100%;background:var(--main);border-radius:14px;transition:width .25s;}
+
+  .conv-card{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:18px 0;}
+  .conv-box{background:var(--main-soft);border-radius:14px;padding:14px 20px;font-family:'Space Mono',monospace;font-size:1.15rem;text-align:center;min-width:130px;}
+  .conv-arrow{font-size:1.3rem;color:var(--accent);}
+
+  .prop-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;}
+  .prop-card .prop-formula{font-family:'Space Mono',monospace;text-align:center;font-size:1.02rem;color:var(--main);margin-bottom:10px;}
+  .prop-inputs{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+  .prop-inputs input{width:56px;padding:6px;border:1px solid var(--line);border-radius:8px;text-align:center;font-family:'Space Mono',monospace;}
+  .prop-check{text-align:center;font-weight:700;margin-top:6px;font-size:.92rem;}
+  .prop-check.ok{color:var(--good);}
+  .prop-check.bad{color:var(--bad);}
+
+  .base-chain{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0;font-family:'Space Mono',monospace;font-size:1.05rem;}
+  .base-chain select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font-family:'Space Mono',monospace;}
+
+  .quiz-q{margin-bottom:22px;}
+  .quiz-q p.q-text{font-weight:700;margin-bottom:10px;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;background:#fff;transition:background .15s, border-color .15s;}
+  .quiz-opt:hover{border-color:var(--main);}
+  .quiz-opt.correct{background:#eefaf1;border-color:var(--good);color:var(--good);font-weight:700;}
+  .quiz-opt.wrong{background:#f8ecea;border-color:var(--bad);color:var(--bad);}
+  .quiz-score{text-align:center;font-size:1.1rem;font-weight:700;margin-top:10px;color:var(--main);}
+
+  .nav-row{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:0 20px;}
+  .nav-btn{background:var(--main);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-family:'Gothic A1',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;}
+  .nav-btn.secondary{background:#fff;color:var(--main);border:2px solid var(--main);}
+  .nav-btn:disabled{opacity:.35;cursor:default;}
+
+  footer.home{text-align:center;margin:30px 0 10px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+
+  @media (max-width:520px){
+    header.top h1{font-size:1.5rem;}
+    section.step{padding:20px 16px;border-radius:16px;}
+    .bubble{max-width:92%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">대수 · I. 지수와 로그</div>
+    <h1>로그</h1>
+    <p>"2를 몇 제곱해야 6이 될까?" — 이 질문에 답하기 위해 새로운 기호, 로그가 탄생했어요.</p>
+  </header>
+
+  <div class="progress" id="progressBar"></div>
+
+  <!-- STEP 1: 로그의 탄생 -->
+  <section class="step active" data-step="1">
+    <div class="step-badge">STEP 1 · 로그는 왜 필요할까</div>
+    <h2>2를 몇 제곱해야 6이 될까?</h2>
+
+    <div class="dialogue">
+      <div class="bubble a">윤서: 2를 제곱하면 4이고 세제곱하면 8이지!</div>
+      <div class="bubble b">선우: 당연하지!</div>
+      <div class="bubble a">윤서: 그럼 2를 몇 제곱하면 6이 될까?</div>
+      <div class="bubble b">선우: 2를 x제곱해서 6이 되는 x의 값을 구하면 되는데…</div>
+    </div>
+
+    <p class="lead">x는 2와 3 사이의 어떤 수일 텐데, 정확히 얼마일까요? 슬라이더로 직접 찾아보세요.</p>
+
+    <div class="hunt-bar-wrap">
+      <div class="hunt-bar"><div class="hunt-fill" id="huntFill" style="width:0%"></div><div class="hunt-target" style="left:100%"></div></div>
+    </div>
+    <div class="hunt-row">
+      <input type="range" id="huntSlider" min="200" max="300" value="250" step="1" style="width:260px;">
+    </div>
+    <div class="hunt-readout">2<span class="mono" id="huntExp">2.50</span> = <span class="mono" id="huntVal">5.66</span> &nbsp;(목표: 6)</div>
+
+    <div class="box accent" id="huntResult" style="display:none;">
+      아무리 소수점을 조정해도 "정확히 6"이 되는 x를 분수나 소수로 깔끔하게 쓸 수 없어요. 그래서 수학자들은 이 값 자체를 나타내는 <b>새로운 기호</b>를 만들었어요 — 바로 <span class="mono">log₂6</span>!
+    </div>
+  </section>
+
+  <!-- STEP 2: 로그의 정의 -->
+  <section class="step" data-step="2">
+    <div class="step-badge">STEP 2 · 로그의 정의</div>
+    <h2>지수와 로그는 같은 관계의 두 얼굴</h2>
+    <div class="box">
+      <div class="formula">𝑎 &gt; 0, 𝑎 ≠ 1, 𝑁 &gt; 0 일 때&nbsp;&nbsp; 𝑎ˣ = 𝑁 &nbsp;⟺&nbsp; 𝑥 = log_𝑎 𝑁</div>
+    </div>
+    <p class="lead">아래 값을 바꿔보면서 지수 표현과 로그 표현이 같은 식임을 확인해 보세요.</p>
+
+    <div class="control-row" style="text-align:center;margin:14px 0;">
+      𝑎=<input type="number" id="defA" value="2" min="2" max="10" style="width:50px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;text-align:center;">
+      𝑥=<input type="number" id="defX" value="3" min="-3" max="6" style="width:50px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;text-align:center;">
+    </div>
+    <div class="conv-card">
+      <div class="conv-box" id="defExpForm">2³ = 8</div>
+      <div class="conv-arrow">⟺</div>
+      <div class="conv-box" id="defLogForm">log₂8 = 3</div>
+    </div>
+    <p class="expr-sub" style="text-align:center;color:var(--ink-soft);font-size:.9rem;">밑 𝑎, 진수 𝑁, 로그값 𝑥 — 위치만 다를 뿐 같은 관계를 나타내요.</p>
+  </section>
+
+  <!-- STEP 3: 로그의 성질 -->
+  <section class="step" data-step="3">
+    <div class="step-badge">STEP 3 · 로그의 성질</div>
+    <h2>값을 바꿔가며 직접 확인하기</h2>
+    <p class="lead"><i>a&gt;0, a≠1, M&gt;0, N&gt;0</i>일 때 성립하는 로그의 성질이에요.</p>
+
+    <div class="prop-card">
+      <div class="prop-formula">log_𝑎1 = 0,&nbsp;&nbsp; log_𝑎𝑎 = 1</div>
+      <div class="prop-inputs">𝑎=<input type="number" class="lp-a0" value="5" min="2" max="20"></div>
+      <div class="prop-check" data-prop="0"></div>
+    </div>
+
+    <div class="prop-card">
+      <div class="prop-formula">log_𝑎(𝑀𝑁) = log_𝑎𝑀 + log_𝑎𝑁</div>
+      <div class="prop-inputs">
+        𝑎=<input type="number" class="lp-a" value="2" min="2" max="10">
+        𝑀=<input type="number" class="lp-m" value="4" min="1" max="100">
+        𝑁=<input type="number" class="lp-n" value="8" min="1" max="100">
+      </div>
+      <div class="prop-check" data-prop="1"></div>
+    </div>
+
+    <div class="prop-card">
+      <div class="prop-formula">log_𝑎(𝑀÷𝑁) = log_𝑎𝑀 − log_𝑎𝑁</div>
+      <div class="prop-inputs">
+        𝑎=<input type="number" class="lp-a" value="3" min="2" max="10">
+        𝑀=<input type="number" class="lp-m" value="27" min="1" max="200">
+        𝑁=<input type="number" class="lp-n" value="9" min="1" max="200">
+      </div>
+      <div class="prop-check" data-prop="2"></div>
+    </div>
+
+    <div class="prop-card">
+      <div class="prop-formula">log_𝑎(𝑀ᵏ) = 𝑘 × log_𝑎𝑀</div>
+      <div class="prop-inputs">
+        𝑎=<input type="number" class="lp-a" value="2" min="2" max="10">
+        𝑀=<input type="number" class="lp-m" value="3" min="1" max="100">
+        𝑘=<input type="number" class="lp-k" value="4" min="-4" max="6">
+      </div>
+      <div class="prop-check" data-prop="3"></div>
+    </div>
+  </section>
+
+  <!-- STEP 4: 밑의 변환 -->
+  <section class="step" data-step="4">
+    <div class="step-badge">STEP 4 · 밑의 변환</div>
+    <h2>로그의 밑을 바꿔도 값은 같다</h2>
+    <div class="box">
+      <div class="formula">log_𝑎𝑏 = log_𝑐𝑏 / log_𝑐𝑎 &nbsp; (𝑐&gt;0, 𝑐≠1)</div>
+    </div>
+    <p class="lead">아래에서 밑을 바꿔보며 log₈16 값이 항상 똑같이 나오는지 확인해 보세요.</p>
+
+    <div class="base-chain">
+      log₈16 = log<sub>𝑐</sub>16 / log<sub>𝑐</sub>8 &nbsp;&nbsp; 𝑐 =
+      <select id="baseSelect">
+        <option value="2">2</option>
+        <option value="4">4</option>
+        <option value="10">10</option>
+        <option value="e">e (자연로그)</option>
+      </select>
+    </div>
+    <div class="conv-card">
+      <div class="conv-box" id="baseResultForm">log₂16 / log₂8</div>
+      <div class="conv-arrow">=</div>
+      <div class="conv-box" id="baseResultVal">4 / 3</div>
+      <div class="conv-arrow">=</div>
+      <div class="conv-box" id="baseResultFinal">1.333</div>
+    </div>
+    <p class="expr-sub" style="text-align:center;color:var(--ink-soft);font-size:.9rem;">밑 𝑐를 2든 10이든 무엇으로 바꾸든, 최종 값은 log₈16 = log₂16/log₂8 = 4/3 으로 항상 동일해요.</p>
+  </section>
+
+  <!-- STEP 5: 자가진단 -->
+  <section class="step" data-step="5">
+    <div class="step-badge">STEP 5 · 자가진단</div>
+    <h2>얼마나 이해했는지 확인해 볼까요?</h2>
+    <div id="quizArea"></div>
+    <div class="quiz-score" id="quizScore" hidden></div>
+  </section>
+
+  <div class="nav-row">
+    <button class="nav-btn secondary" id="prevBtn">← 이전</button>
+    <button class="nav-btn" id="nextBtn">다음 →</button>
+  </div>
+
+  <footer class="home"><a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+/* ---------- STEP NAV ---------- */
+const TOTAL_STEPS = 5;
+let curStep = 1;
+function renderProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for(let i=1;i<=TOTAL_STEPS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i<curStep?' done':'') + (i===curStep?' now':'');
+    bar.appendChild(d);
+  }
+}
+function goStep(n){
+  if(n<1||n>TOTAL_STEPS) return;
+  curStep = n;
+  document.querySelectorAll('.step').forEach(s=>{ s.classList.toggle('active', Number(s.dataset.step)===curStep); });
+  document.getElementById('prevBtn').disabled = curStep===1;
+  document.getElementById('nextBtn').textContent = curStep===TOTAL_STEPS? '처음으로 ↺' : '다음 →';
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('prevBtn').addEventListener('click', ()=>goStep(curStep-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>{ if(curStep===TOTAL_STEPS){ goStep(1); } else { goStep(curStep+1); } });
+renderProgress();
+
+/* ---------- STEP 1: 로그 헌트 ---------- */
+const huntSlider = document.getElementById('huntSlider');
+const TARGET = 6;
+function renderHunt(){
+  const x = Number(huntSlider.value)/100;
+  const val = Math.pow(2, x);
+  document.getElementById('huntExp').textContent = x.toFixed(2);
+  document.getElementById('huntVal').textContent = val.toFixed(3);
+  const pct = Math.min(100, (val/8)*100);
+  document.getElementById('huntFill').style.width = pct + '%';
+  if(Math.abs(val - TARGET) < 0.03){
+    document.getElementById('huntResult').style.display = 'block';
+  }
+}
+huntSlider.addEventListener('input', renderHunt);
+renderHunt();
+
+/* ---------- STEP 2: 정의 변환기 ---------- */
+const defA = document.getElementById('defA'), defX = document.getElementById('defX');
+function renderDef(){
+  const a = Number(defA.value), x = Number(defX.value);
+  const N = Math.pow(a, x);
+  const Nstr = Number.isInteger(N) ? String(N) : N.toFixed(3);
+  document.getElementById('defExpForm').textContent = a + (x<0?('^('+x+')'):('^'+x)) + ' = ' + Nstr;
+  document.getElementById('defLogForm').textContent = 'log' + a + Nstr + ' = ' + x;
+}
+[defA, defX].forEach(el => el.addEventListener('input', renderDef));
+renderDef();
+
+/* ---------- STEP 3: 성질 검증 ---------- */
+function checkProp0(){
+  const a = Number(document.querySelector('.lp-a0').value);
+  const check = document.querySelector('[data-prop="0"]');
+  check.className = 'prop-check ok';
+  check.textContent = 'log_' + a + '1 = 0 ✓ ,  log_' + a + a + ' = ' + (Math.log(a)/Math.log(a)).toFixed(0) + ' ✓';
+}
+function checkProp(id){
+  const cards = document.querySelectorAll('.prop-card');
+  const card = cards[id];
+  const a = Number(card.querySelector('.lp-a').value);
+  const m = Number(card.querySelector('.lp-m').value);
+  const check = card.querySelector('.prop-check');
+  if(id===1){
+    const n = Number(card.querySelector('.lp-n').value);
+    const left = Math.log(m*n)/Math.log(a);
+    const right = Math.log(m)/Math.log(a) + Math.log(n)/Math.log(a);
+    check.className = 'prop-check ' + (Math.abs(left-right)<0.01?'ok':'bad');
+    check.textContent = '좌변=' + left.toFixed(3) + ' / 우변=' + right.toFixed(3) + (Math.abs(left-right)<0.01?'  ✓ 성립!':'  ✗');
+  } else if(id===2){
+    const n = Number(card.querySelector('.lp-n').value);
+    const left = Math.log(m/n)/Math.log(a);
+    const right = Math.log(m)/Math.log(a) - Math.log(n)/Math.log(a);
+    check.className = 'prop-check ' + (Math.abs(left-right)<0.01?'ok':'bad');
+    check.textContent = '좌변=' + left.toFixed(3) + ' / 우변=' + right.toFixed(3) + (Math.abs(left-right)<0.01?'  ✓ 성립!':'  ✗');
+  } else if(id===3){
+    const k = Number(card.querySelector('.lp-k').value);
+    const left = Math.log(Math.pow(m,k))/Math.log(a);
+    const right = k * (Math.log(m)/Math.log(a));
+    check.className = 'prop-check ' + (Math.abs(left-right)<0.05?'ok':'bad');
+    check.textContent = '좌변=' + left.toFixed(3) + ' / 우변=' + right.toFixed(3) + (Math.abs(left-right)<0.05?'  ✓ 성립!':'  ✗');
+  }
+}
+document.querySelector('.lp-a0').addEventListener('input', checkProp0);
+checkProp0();
+document.querySelectorAll('.prop-card').forEach((card, idx)=>{
+  if(idx===0) return;
+  card.querySelectorAll('input').forEach(inp=> inp.addEventListener('input', ()=>checkProp(idx)));
+  checkProp(idx);
+});
+
+/* ---------- STEP 4: 밑의 변환 ---------- */
+const baseSelect = document.getElementById('baseSelect');
+function renderBase(){
+  const cVal = baseSelect.value;
+  const logFn = cVal === 'e' ? Math.log : (x => Math.log(x)/Math.log(Number(cVal)));
+  const num = logFn(16), den = logFn(8);
+  const cLabel = cVal === 'e' ? 'e' : cVal;
+  document.getElementById('baseResultForm').textContent = 'log' + cLabel + '16 / log' + cLabel + '8';
+  document.getElementById('baseResultVal').textContent = num.toFixed(3) + ' / ' + den.toFixed(3);
+  document.getElementById('baseResultFinal').textContent = (num/den).toFixed(3);
+}
+baseSelect.addEventListener('change', renderBase);
+renderBase();
+
+/* ---------- STEP 5: 퀴즈 ---------- */
+const QUIZ = [
+  { q: '2ˣ = 6 을 만족하는 x를 로그로 나타내면?', opts: ['log₆2', 'log₂6', '6/2', '2/6'], answer: 1, explain: 'aˣ=N ⟺ x=log_a N 이므로 2ˣ=6 ⟺ x=log₂6 이에요.' },
+  { q: 'log₂32 의 값은?', opts: ['4', '5', '6', '16'], answer: 1, explain: '32=2⁵ 이므로 log₂32=5 예요.' },
+  { q: 'log₅1 의 값은?', opts: ['0', '1', '5', '정의되지 않는다'], answer: 0, explain: '밑이 무엇이든(조건 만족 시) log_a1 = 0 이에요.' },
+  { q: 'log₂12 를 log₂3 + log₂? 꼴로 나타내려면 ?에 들어갈 수는?', opts: ['3', '4', '9', '12'], answer: 1, explain: 'log₂12 = log₂(3×4) = log₂3 + log₂4 예요.' },
+  { q: 'log₄8 의 값을 밑이 2인 로그로 바꾸면?', opts: ['log₂8 / log₂4', 'log₂4 / log₂8', 'log₂8 × log₂4', 'log₂(8−4)'], answer: 0, explain: '밑의 변환 공식 log_a b = log_c b / log_c a 에 따라 log₄8 = log₂8/log₂4 예요 (계산하면 3/2).' }
+];
+let score = 0, answered = 0;
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  area.innerHTML = '';
+  QUIZ.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'quiz-q';
+    const p = document.createElement('p');
+    p.className = 'q-text';
+    p.textContent = (qi+1) + '. ' + item.q;
+    block.appendChild(p);
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'quiz-opts';
+    item.opts.forEach((opt, oi)=>{
+      const od = document.createElement('div');
+      od.className = 'quiz-opt';
+      od.textContent = opt;
+      od.addEventListener('click', ()=>{
+        if(optsWrap.dataset.done) return;
+        optsWrap.dataset.done = '1';
+        answered++;
+        [...optsWrap.children].forEach((c,ci)=>{
+          if(ci===item.answer) c.classList.add('correct');
+          else if(ci===oi) c.classList.add('wrong');
+        });
+        if(oi===item.answer) score++;
+        const ex = document.createElement('p');
+        ex.style.marginTop='8px'; ex.style.color='#6b6480'; ex.style.fontSize='.88rem';
+        ex.textContent = item.explain;
+        block.appendChild(ex);
+        if(answered===QUIZ.length){
+          const sc = document.getElementById('quizScore');
+          sc.hidden = false;
+          sc.textContent = '총 ' + QUIZ.length + '문제 중 ' + score + '개 정답!';
+        }
+      });
+      optsWrap.appendChild(od);
+    });
+    block.appendChild(optsWrap);
+    area.appendChild(block);
+  });
+}
+renderQuiz();
+</script>
+</body>
+</html>
