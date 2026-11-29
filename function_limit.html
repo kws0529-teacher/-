@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>함수의 극한</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#182533; --ink-soft:#6b7a8a; --paper:#f4f7fb; --card:#ffffff;
+    --line:#dbe4ee;
+    --main:#1d4e89; --main-soft:#dbe7f5;
+    --accent:#e8702a; --accent-soft:#fbe4d3;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:22px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:28px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(20,50,90,.05);
+  }
+  .card h2{font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #0f2d52 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f0bd92; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:16px; text-align:center;
+    color:#9c4a14; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:98px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:76px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:84px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:13px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .readout-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0;}
+  .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
+  .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .readout .num{font-size:15px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:120px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · I단원 1~2강</div>
+    <h1>함수의 극한</h1>
+    <p>x가 a에 한없이 가까워질 때, f(x)는 어떤 값에 다가갈까요?</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 수렴 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>빗방울의 속도처럼</h2>
+      <p>떨어지는 빗방울의 속도는 계속 증가할 것처럼 보이지만 실제로는 공기 저항 때문에 일정한 값에 가까워져요. 이처럼 x가 어떤 값에 한없이 가까워질 때 f(x)가 다가가는 값을 함수의 극한이라고 해요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> x가 1에 한없이 가까워질 때</h2>
+      <p class="sub">슬라이더로 x를 1에 가깝게 움직여 보세요. f(x)=x+1과, x=1에서는 정의되지 않는 g(x)=(x²−1)/(x−1)이 똑같이 2에 다가가는 걸 확인할 수 있어요.</p>
+
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s1X" min="0.5" max="1.5" step="0.001" value="0.7">
+        <span class="val mono" id="s1XVal">0.700</span>
+      </div>
+
+      <div class="verify-row">
+        <div class="verify-cell" id="s1CellF"><div class="lab">f(x) = x+1</div><div class="num" id="s1FVal">-</div></div>
+        <div class="verify-cell" id="s1CellG"><div class="lab">g(x) = (x²−1)/(x−1)</div><div class="num" id="s1GVal">-</div></div>
+      </div>
+      <div class="verify-badge" id="s1Badge">x를 1 가까이 움직여 보세요</div>
+      <div class="formula-box">lim<sub>x→1</sub> (x+1) = lim<sub>x→1</sub> (x²−1)/(x−1) = 2</div>
+      <div class="note">g(x)는 x=1에서 정의되지 않지만, x≠1인 모든 x에서 g(x)=(x−1)(x+1)/(x−1)=x+1이므로 x가 1이 아니면서 1에 다가갈 때는 f(x)와 똑같이 2에 다가가요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 발산 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 한없이 커지거나 작아진다면? — 발산</h2>
+      <p class="sub">x가 0에 한없이 가까워질 때 함수의 값이 어느 값으로도 수렴하지 않고 한없이 커지거나 작아지면, 함수는 <b>발산</b>한다고 해요.</p>
+
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s2ChipF">f(x)=1/x² <span class="small">(+∞)</span></div>
+        <div class="toggle-chip" id="s2ChipG">g(x)=−1/|x| <span class="small">(−∞)</span></div>
+      </div>
+
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s2X" min="-50" max="50" step="1" value="30">
+        <span class="val mono" id="s2XVal">0.300</span>
+      </div>
+      <div class="svg-wrap"><svg id="s2Svg" viewBox="0 0 280 160"></svg></div>
+      <div class="formula-box" id="s2Formula">lim<sub>x→0</sub> 1/x² = ∞</div>
+      <div class="note">∞은 수가 아니라 한없이 커지는 상태를 나타내는 기호예요. 슬라이더를 0 쪽으로 움직일수록 그래프의 점이 하늘 끝까지(또는 땅끝까지) 치솟아요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: x->∞ -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> x→∞ 또는 x→−∞일 때의 극한</h2>
+      <p class="sub">x의 값이 한없이 커지거나(x→∞), 음수이면서 절댓값이 한없이 커질 때(x→−∞) f(x)의 극한도 생각할 수 있어요.</p>
+
+      <div class="ctrl-row">
+        <label>x의 크기</label>
+        <input type="range" id="s3Mag" min="0" max="4" step="1" value="0">
+        <span class="val mono" id="s3MagVal">x=±1</span>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s3Sign">x > 0 (→∞)</div>
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">x</div><div class="num" id="s3XVal">1</div></div>
+        <div class="readout"><div class="lab">1/x</div><div class="num" id="s3InvVal">1</div></div>
+        <div class="readout"><div class="lab">x²</div><div class="num" id="s3SqVal">1</div></div>
+        <div class="readout"><div class="lab">1/x + 1</div><div class="num" id="s3ShiftVal">2</div></div>
+      </div>
+      <div class="formula-box" id="s3Formula">lim<sub>x→∞</sub> 1/x = 0, &nbsp; lim<sub>x→∞</sub> x² = ∞</div>
+      <div class="note">x의 크기가 아무리 커져도 1/x와 1/x+1은 어떤 값(0, 1)에 한없이 가까워지지만(수렴), x²은 한없이 커져요(발산). 부호를 바꿔 x→−∞일 때도 비교해 보세요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 좌극한 우극한 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 좌극한과 우극한, 그리고 존재 조건</h2>
+      <p class="sub">함수를 골라 a에 왼쪽·오른쪽에서 동시에 다가가며 좌극한·우극한을 비교해 보세요. 둘이 같아야만 극한값이 존재해요.</p>
+
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s4Chip0">f(x)={x+1(x≥0), −x(x&lt;0)}</div>
+        <div class="toggle-chip" id="s4Chip1">f(x)=|x|/x</div>
+        <div class="toggle-chip" id="s4Chip2">f(x)={x²(x≥1), 2x−1(x&lt;1)}</div>
+      </div>
+
+      <div class="ctrl-row">
+        <label>접근 거리 ε</label>
+        <input type="range" id="s4Eps" min="1" max="100" step="1" value="60">
+        <span class="val mono" id="s4EpsVal">0.60</span>
+      </div>
+
+      <div class="svg-wrap"><svg id="s4Svg" viewBox="0 0 280 160"></svg></div>
+
+      <div class="verify-row">
+        <div class="verify-cell" id="s4CellL"><div class="lab" id="s4LabL">좌극한</div><div class="num" id="s4LVal">-</div></div>
+        <div class="verify-cell" id="s4CellR"><div class="lab" id="s4LabR">우극한</div><div class="num" id="s4RVal">-</div></div>
+      </div>
+      <div class="verify-badge" id="s4Badge">-</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">함수의 극한의 기본 개념을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmt(v){
+    if(!isFinite(v)) return v>0 ? "∞" : "−∞";
+    return (Math.round(v*1000)/1000).toString();
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var i = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (i===current ? " active" : (i<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : 수렴 ---------- */
+  function updateStep1(){
+    var x = parseFloat($("s1X").value);
+    $("s1XVal").textContent = x.toFixed(3);
+    var f = x + 1;
+    var g = (Math.abs(x-1) < 1e-9) ? 2 : (x*x - 1)/(x - 1);
+    $("s1FVal").textContent = fmt(f);
+    $("s1GVal").textContent = fmt(g);
+    var close = Math.abs(x-1) < 0.05;
+    $("s1CellF").classList.toggle("ok", close);
+    $("s1CellG").classList.toggle("ok", close);
+    var badge = $("s1Badge");
+    if(close){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ x가 1에 가까워질수록 f(x), g(x) 모두 2에 한없이 가까워져요";
+    } else {
+      badge.className = "verify-badge";
+      badge.textContent = "x를 슬라이더로 1 가까이 움직여 보세요 (현재 거리: " + Math.abs(x-1).toFixed(3) + ")";
+    }
+  }
+  $("s1X").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 2 : 발산 ---------- */
+  var s2UseF = true;
+  function drawS2(xval){
+    var svg = $("s2Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=140, cy=80, sx=26, sy=10;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#c7d2de","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:6,x2:cx,y2:154,stroke:"#c7d2de","stroke-width":1}));
+    var pts = [];
+    for(var px=-50;px<=50;px++){
+      if(px===0) continue;
+      var xr = px/100*1.2;
+      var yv = s2UseF ? (1/(xr*xr)) : (-1/Math.abs(xr));
+      yv = Math.max(-6, Math.min(6, yv));
+      pts.push([cx+px*2.4, cy - yv*sy]);
+    }
+    var mid = Math.floor(pts.length/2);
+    var d1 = "M" + pts.slice(0,mid).map(function(p){return p[0]+","+p[1];}).join(" L");
+    var d2 = "M" + pts.slice(mid).map(function(p){return p[0]+","+p[1];}).join(" L");
+    svg.appendChild(el("path",{d:d1, fill:"none", stroke:"#1d4e89", "stroke-width":2}));
+    svg.appendChild(el("path",{d:d2, fill:"none", stroke:"#1d4e89", "stroke-width":2}));
+    var xr = xval/100*1.2;
+    var yv = s2UseF ? (1/(xr*xr)) : (-1/Math.abs(xr));
+    var yClamped = Math.max(-6, Math.min(6, yv));
+    svg.appendChild(el("circle",{cx:cx+xval*2.4, cy:cy-yClamped*sy, r:5, fill:"#e8702a"}));
+    var lab = el("text", {x:140, y:150, "text-anchor":"middle", "font-size":11, fill:"#6b7a8a"});
+    lab.textContent = "x=" + xr.toFixed(3) + "일 때 " + (s2UseF?"f(x)":"g(x)") + " = " + fmt(yv);
+    svg.appendChild(lab);
+  }
+  function updateStep2(){
+    var xval = parseInt($("s2X").value,10);
+    if(xval===0) xval = 1;
+    var xr = xval/100*1.2;
+    $("s2XVal").textContent = xr.toFixed(3);
+    drawS2(xval);
+    if(s2UseF){
+      $("s2Formula").innerHTML = "lim<sub>x→0</sub> 1/x² = ∞";
+    } else {
+      $("s2Formula").innerHTML = "lim<sub>x→0</sub> (−1/|x|) = −∞";
+    }
+  }
+  $("s2X").addEventListener("input", updateStep2);
+  $("s2ChipF").addEventListener("click", function(){
+    s2UseF = true;
+    $("s2ChipF").classList.add("on"); $("s2ChipG").classList.remove("on");
+    updateStep2();
+  });
+  $("s2ChipG").addEventListener("click", function(){
+    s2UseF = false;
+    $("s2ChipG").classList.add("on"); $("s2ChipF").classList.remove("on");
+    updateStep2();
+  });
+  updateStep2();
+
+  /* ---------- STEP 3 : x -> ∞ ---------- */
+  var s3Positive = true;
+  var s3Mags = [1, 10, 100, 1000, 10000];
+  function updateStep3(){
+    var idx = parseInt($("s3Mag").value,10);
+    var mag = s3Mags[idx];
+    var x = s3Positive ? mag : -mag;
+    $("s3MagVal").textContent = "x=" + (s3Positive?"":"−") + mag;
+    $("s3XVal").textContent = x;
+    $("s3InvVal").textContent = fmt(1/x);
+    $("s3SqVal").textContent = fmt(x*x);
+    $("s3ShiftVal").textContent = fmt(1/x + 1);
+    if(s3Positive){
+      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> 1/x = 0, &nbsp; lim<sub>x→∞</sub> x² = ∞";
+    } else {
+      $("s3Formula").innerHTML = "lim<sub>x→−∞</sub> 1/x = 0, &nbsp; lim<sub>x→−∞</sub> x² = ∞";
+    }
+  }
+  $("s3Mag").addEventListener("input", updateStep3);
+  $("s3Sign").addEventListener("click", function(){
+    s3Positive = !s3Positive;
+    this.textContent = s3Positive ? "x > 0 (→∞)" : "x < 0 (→−∞)";
+    updateStep3();
+  });
+  updateStep3();
+
+  /* ---------- STEP 4 : 좌극한 우극한 ---------- */
+  var s4Mode = 0;
+  var s4Defs = [
+    { a:0, label:"f(x)={x+1 (x≥0), −x (x<0)}", left:function(x){return -x;}, right:function(x){return x+1;}, trueLeft:0, trueRight:1 },
+    { a:0, label:"f(x)=|x|/x", left:function(x){return -1;}, right:function(x){return 1;}, trueLeft:-1, trueRight:1 },
+    { a:1, label:"f(x)={x² (x≥1), 2x−1 (x<1)}", left:function(x){return 2*x-1;}, right:function(x){return x*x;}, trueLeft:1, trueRight:1 }
+  ];
+  function drawS4(def, eps){
+    var svg = $("s4Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx = 140, cy = 80, scale = 30;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#c7d2de","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:6,x2:cx,y2:154,stroke:"#c7d2de","stroke-width":1}));
+    var ptsL = [], ptsR = [];
+    for(var i=-60;i<=0;i++){ var xx = def.a + i/30; ptsL.push([cx+(xx-def.a)*scale, cy-def.left(xx)*scale*0.4]); }
+    for(var i=0;i<=60;i++){ var xx = def.a + i/30; ptsR.push([cx+(xx-def.a)*scale, cy-def.right(xx)*scale*0.4]); }
+    function clampY(p){ return [p[0], Math.max(6,Math.min(154,p[1]))]; }
+    ptsL = ptsL.map(clampY); ptsR = ptsR.map(clampY);
+    svg.appendChild(el("path",{d:"M"+ptsL.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1d4e89","stroke-width":2}));
+    svg.appendChild(el("path",{d:"M"+ptsR.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#e8702a","stroke-width":2}));
+    svg.appendChild(el("line",{x1:cx, y1:6, x2:cx, y2:154, stroke:"#9aa7b4","stroke-width":1,"stroke-dasharray":"3,3"}));
+    var xL = def.a - eps, xR = def.a + eps;
+    var yL = Math.max(-3.4, Math.min(3.4, def.left(xL)));
+    var yR = Math.max(-3.4, Math.min(3.4, def.right(xR)));
+    svg.appendChild(el("circle",{cx:cx+(xL-def.a)*scale, cy:cy-yL*scale*0.4, r:5, fill:"#1d4e89"}));
+    svg.appendChild(el("circle",{cx:cx+(xR-def.a)*scale, cy:cy-yR*scale*0.4, r:5, fill:"#e8702a"}));
+    var lab = el("text",{x:140,y:150,"text-anchor":"middle","font-size":10.5, fill:"#6b7a8a"});
+    lab.textContent = "a=" + def.a + " (파란색=좌극한 접근, 주황색=우극한 접근)";
+    svg.appendChild(lab);
+  }
+  function updateStep4(){
+    var def = s4Defs[s4Mode];
+    var eps = parseInt($("s4Eps").value,10)/300;
+    $("s4EpsVal").textContent = eps.toFixed(3);
+    $("s4LabL").textContent = "x→" + def.a + "− (좌극한)";
+    $("s4LabR").textContent = "x→" + def.a + "+ (우극한)";
+    var lval = def.left(def.a - eps);
+    var rval = def.right(def.a + eps);
+    $("s4LVal").textContent = fmt(lval);
+    $("s4RVal").textContent = fmt(rval);
+    drawS4(def, eps);
+    var same = Math.abs(def.trueLeft - def.trueRight) < 1e-9;
+    var closeNow = Math.abs(lval - rval) < 0.15;
+    $("s4CellL").classList.toggle("ok", same && closeNow);
+    $("s4CellR").classList.toggle("ok", same && closeNow);
+    var badge = $("s4Badge");
+    if(same){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 좌극한=우극한=" + fmt(def.trueLeft) + " → 극한값이 존재해요 (ε을 줄일수록 두 값이 " + fmt(def.trueLeft) + "에 가까워져요)";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "✗ 좌극한(" + fmt(def.trueLeft) + ")≠우극한(" + fmt(def.trueRight) + ") → 극한값이 존재하지 않아요";
+    }
+  }
+  $("s4Eps").addEventListener("input", updateStep4);
+  [["s4Chip0",0],["s4Chip1",1],["s4Chip2",2]].forEach(function(pair){
+    $(pair[0]).addEventListener("click", function(){
+      s4Mode = pair[1];
+      ["s4Chip0","s4Chip1","s4Chip2"].forEach(function(id){ $(id).classList.toggle("on", id===pair[0]); });
+      updateStep4();
+    });
+  });
+  updateStep4();
+
+  /* ---------- STEP 5 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "x의 값이 a가 아니면서 a에 한없이 가까워질 때 f(x)의 값이 일정한 값 L에 한없이 가까워지면 무엇이라 하는가?",
+      opts: ["f(x)는 L에서 불연속이다", "f(x)는 L에 수렴한다", "f(x)는 발산한다", "f(x)는 a에서 정의되지 않는다"],
+      correct: 1,
+      exp: "함수 f(x)가 L에 한없이 가까워지는 것을 'f(x)는 L에 수렴한다'고 하고, 기호로 lim(x→a) f(x)=L로 나타내요."
+    },
+    {
+      q: "lim(x→0) 1/x² = ∞ 의 의미로 옳은 것은?",
+      opts: ["x=0에서 함수값이 정확히 무한대라는 뜻이다", "x가 0에 가까워질수록 함수의 값이 한없이 커진다는 뜻이다", "x=0에서 함수가 정의된다는 뜻이다", "함수가 0에 수렴한다는 뜻이다"],
+      correct: 1,
+      exp: "∞는 수가 아니라 '한없이 커지는 상태'를 나타내는 기호예요. x가 0에 가까워질수록 1/x²의 값이 한없이 커지는 것을 뜻해요."
+    },
+    {
+      q: "함수 f(x)=|x|/x에 대하여 x=0에서의 좌극한과 우극한을 바르게 구한 것은?",
+      opts: ["좌극한=1, 우극한=1", "좌극한=−1, 우극한=1", "좌극한=0, 우극한=0", "좌극한과 우극한 모두 존재하지 않는다"],
+      correct: 1,
+      exp: "x<0일 때 f(x)=−1이므로 좌극한은 −1, x>0일 때 f(x)=1이므로 우극한은 1이에요."
+    },
+    {
+      q: "x=a에서 함수 f(x)의 극한값이 존재하기 위한 조건은?",
+      opts: ["f(a)가 정의되어 있으면 된다", "좌극한만 존재하면 된다", "좌극한과 우극한이 모두 존재하고 그 값이 서로 같아야 한다", "함수가 다항함수이면 자동으로 성립한다"],
+      correct: 2,
+      exp: "lim(x→a−)f(x) = lim(x→a+)f(x) = L 일 때, 그리고 그때만 lim(x→a)f(x)가 존재하고 그 값은 L이에요."
+    },
+    {
+      q: "함수 g(x)=(x²−1)/(x−1)에 대한 설명으로 옳은 것은?",
+      opts: ["g(x)는 x=1에서 정의되고 그 값은 2이다", "g(x)는 x=1에서 정의되지 않지만 lim(x→1) g(x)=2이다", "g(x)는 x=1에서 극한값이 존재하지 않는다", "g(x)는 모든 실수 x에서 정의된다"],
+      correct: 1,
+      exp: "g(x)는 x=1에서 분모가 0이 되어 정의되지 않아요. 하지만 x≠1일 때 g(x)=x+1이므로 x가 1이 아니면서 1에 가까워질 때 극한값은 2예요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
