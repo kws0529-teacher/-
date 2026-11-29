@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>미분계수와 도함수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241f1a; --ink-soft:#8a7968; --paper:#faf6f1; --card:#ffffff;
+    --line:#ece0d2;
+    --main:#78350f; --main-soft:#f1e0cd;
+    --accent:#0d9488; --accent-soft:#d7f2ef;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:20px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:24px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(90,50,10,.05);
+  }
+  .card h2{font-size:16.5px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #3b1705 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #8fd6cc; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:15px; text-align:center;
+    color:#0a5c52; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:100px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:78px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:90px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .cond-row{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+  .cond-cell{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 12px; transition:all .3s;
+  }
+  .cond-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .cond-cell.bad{border-color:var(--bad); background:#fcebeb;}
+  .cond-cell .lab{font-size:13px; font-weight:600;}
+  .cond-cell .val{font-size:13px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:120px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13.5px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--accent); background:var(--accent-soft); color:#0a5c52; font-weight:700;}
+  .proof-line .small{font-size:11px; font-weight:500; color:var(--ink-soft);}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅱ단원 1~2강</div>
+    <h1>미분계수와 도함수</h1>
+    <p>평균변화율에서 순간변화율로, 그리고 접선의 기울기까지</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 평균변화율 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>x가 변할 때 y는 얼마나 변할까?</h2>
+      <p>함수 y=f(x)에서 x의 값이 a에서 a+Δx까지 변할 때, x의 증분 Δx에 대한 y의 증분 Δy의 비율을 평균변화율이라 해요. 이는 그래프 위 두 점을 지나는 직선(할선)의 기울기와 같아요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> 평균변화율 = 할선 AB의 기울기</h2>
+      <p class="sub">f(x) = (1/4)x² 에서 점 A(a, f(a))와 점 B(a+Δx, f(a+Δx))를 움직여 보세요.</p>
+      <div class="ctrl-row">
+        <label>a</label>
+        <input type="range" id="s1A" min="0" max="30" step="1" value="8">
+        <span class="val mono" id="s1AVal">0.8</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Δx</label>
+        <input type="range" id="s1Dx" min="5" max="30" step="1" value="16">
+        <span class="val mono" id="s1DxVal">1.6</span>
+      </div>
+      <div class="svg-wrap"><svg id="s1Svg" viewBox="0 0 280 170"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell"><div class="lab">Δx = b−a</div><div class="num" id="s1DxRead">-</div></div>
+        <div class="verify-cell"><div class="lab">Δy = f(b)−f(a)</div><div class="num" id="s1DyRead">-</div></div>
+        <div class="verify-cell"><div class="lab">평균변화율 Δy/Δx</div><div class="num" id="s1SlopeRead">-</div></div>
+      </div>
+      <div class="note">평균변화율 Δy/Δx = {f(a+Δx)−f(a)}/Δx 는 두 점 A, B를 지나는 직선 AB의 기울기와 같아요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 미분계수의 정의 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> Δx → 0 이면 평균변화율은 어디로 갈까?</h2>
+      <p class="sub">f(x)=2x² 에서 x=1에서의 미분계수 f'(1)을 두 가지 방법으로 구해 비교해 보세요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s2ChipDx">Δx 이용 (정의)</div>
+        <div class="toggle-chip" id="s2ChipX">x−a 이용 (다른 풀이)</div>
+      </div>
+      <div class="ctrl-row" id="s2RowDx">
+        <label>Δx</label>
+        <input type="range" id="s2Dx" min="1" max="100" step="1" value="60">
+        <span class="val mono" id="s2DxVal">0.60</span>
+      </div>
+      <div class="ctrl-row" id="s2RowX" style="display:none;">
+        <label>x</label>
+        <input type="range" id="s2X" min="101" max="300" step="1" value="160">
+        <span class="val mono" id="s2XVal">1.60</span>
+      </div>
+      <div class="formula-box" id="s2Formula">4Δx+2(Δx)² 를 Δx로 나누면 → 4+2Δx</div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s2Cell"><div class="lab">계산값</div><div class="num" id="s2LiveVal">-</div></div>
+        <div class="verify-cell ok"><div class="lab">f'(1) (참값)</div><div class="num">4</div></div>
+      </div>
+      <div class="verify-badge" id="s2Badge">슬라이더를 0(또는 1)에 가깝게 움직여 보세요</div>
+      <div class="note">Δx→0 일 때 평균변화율의 극한값이 존재하면 그 값을 미분계수 f'(a)라 해요. f'(a) = lim(Δx→0) {f(a+Δx)−f(a)}/Δx</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 미분계수의 기하적 의미 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 할선이 접선으로 — 미분계수의 기하적 의미</h2>
+      <p class="sub">곡선 y=(1/4)x² 위의 점 A(2, 1)에 점 P를 가까이 가져가면, 할선 AP는 점 A에서의 접선에 한없이 가까워져요.</p>
+      <div class="ctrl-row">
+        <label>P의 Δx</label>
+        <input type="range" id="s3Dx" min="2" max="60" step="1" value="40">
+        <span class="val mono" id="s3DxVal">1.20</span>
+      </div>
+      <div class="svg-wrap"><svg id="s3Svg" viewBox="0 0 280 170"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s3Cell"><div class="lab">할선 AP의 기울기</div><div class="num" id="s3SlopeRead">-</div></div>
+        <div class="verify-cell ok"><div class="lab">접선의 기울기 f'(2)</div><div class="num">1</div></div>
+      </div>
+      <div class="formula-box">f'(a) = lim(Δx→0) {f(a+Δx)−f(a)}/Δx 는 곡선 위의 점 A(a, f(a))에서의 접선의 기울기와 같다</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 미분가능성과 연속성 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 미분가능하면 반드시 연속일까?</h2>
+      <p class="sub">함수 f(x)=|x|가 x=0에서 연속인지, 미분가능한지 직접 조사해 보세요.</p>
+      <div class="cond-row">
+        <div class="cond-cell ok"><span class="lab">① x=0에서 연속이다</span><span class="val">lim f(x) = f(0) = 0 ✓</span></div>
+        <div class="cond-cell" id="s4CellL"><span class="lab">② 좌미분계수 lim(x→0⁻) f(x)/x</span><span class="val">−1</span></div>
+        <div class="cond-cell" id="s4CellR"><span class="lab">③ 우미분계수 lim(x→0⁺) f(x)/x</span><span class="val">1</span></div>
+        <div class="cond-cell bad"><span class="lab">④ 좌미분계수 = 우미분계수?</span><span class="val">−1 ≠ 1</span></div>
+      </div>
+      <div class="verify-badge bad">✗ x=0에서 연속이지만 미분가능하지 않음 (그래프가 뾰족함)</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span> 거꾸로는? 미분가능 ⇒ 연속 증명</h2>
+      <p class="sub">버튼을 눌러 미분가능하면 반드시 연속임을 보이는 증명을 한 줄씩 확인해 보세요.</p>
+      <div id="s5Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s5Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s5ResetBtn">처음부터</button>
+      </div>
+      <div class="note">단, 이 명제의 역(연속이면 미분가능하다)은 성립하지 않아요 — 바로 위 f(x)=|x|가 그 반례예요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: 도함수와 미분법 공식 -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">6</span> 도함수란?</h2>
+      <p class="sub">미분가능한 모든 x에 미분계수 f'(x)를 대응시킨 새로운 함수를 f(x)의 도함수라 해요.</p>
+      <div class="formula-box">f'(x) = lim(Δx→0) {f(x+Δx)−f(x)}/Δx<span class="small">기호: f'(x), y', dy/dx, d/dx f(x)</span></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">7</span> 미분법 공식 적용해 보기</h2>
+      <p class="sub">함수를 골라 공식으로 구한 도함수와, 정의(미세한 Δx)로 직접 계산한 값이 일치하는지 확인해 보세요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s6ChipA">f(x)=x³</div>
+        <div class="toggle-chip" id="s6ChipB">f(x)=5x³</div>
+        <div class="toggle-chip" id="s6ChipC" style="word-break:break-word;">2x³+5x²−4x+3</div>
+      </div>
+      <div class="formula-box" id="s6Formula">f'(x) = 3x²</div>
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s6X" min="-20" max="20" step="1" value="10">
+        <span class="val mono" id="s6XVal">1.0</span>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s6CellA"><div class="lab">공식으로 구한 f'(x)</div><div class="num" id="s6FormulaVal">-</div></div>
+        <div class="verify-cell" id="s6CellB"><div class="lab">정의(극한)로 구한 값</div><div class="num" id="s6DefVal">-</div></div>
+      </div>
+      <div class="verify-badge" id="s6Badge">-</div>
+      <div class="formula-box">
+        ① {x ⁿ}' = nx ⁿ⁻¹ (n은 양의 정수), {c}' = 0<br>
+        ② {cf(x)}' = cf'(x)<br>
+        ③ {f(x)±g(x)}' = f'(x)±g'(x)<br>
+        ④ {f(x)g(x)}' = f'(x)g(x)+f(x)g'(x)
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" data-go="6">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: QUIZ -->
+  <section class="step" data-step="6">
+    <div class="card">
+      <h2><span class="num">8</span> 확인 퀴즈</h2>
+      <p class="sub">미분계수와 도함수의 개념을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="5">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 6;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmt(v){
+    if(v===null) return "정의 안 됨";
+    if(!isFinite(v)) return v>0 ? "∞" : "−∞";
+    return (Math.round(v*1000)/1000).toString();
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : 평균변화율 ---------- */
+  function f1(x){ return 0.25*x*x; }
+  function drawStep1(a,b){
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=20, cy=160, sx=42, sy=42;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d8c9b6","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d8c9b6","stroke-width":1}));
+    var pts = [];
+    for(var i=0;i<=60;i++){
+      var x = i/10;
+      pts.push([cx+x*sx, cy - f1(x)*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#78350f","stroke-width":2}));
+    var ax=cx+a*sx, ay=cy-f1(a)*sy;
+    var bx=cx+b*sx, by=cy-f1(b)*sy;
+    svg.appendChild(el("line",{x1:ax,y1:ay,x2:ax,y2:by,stroke:"#0d9488","stroke-width":1.3,"stroke-dasharray":"3,3"}));
+    svg.appendChild(el("line",{x1:ax,y1:by,x2:bx,y2:by,stroke:"#0d9488","stroke-width":1.3,"stroke-dasharray":"3,3"}));
+    svg.appendChild(el("line",{x1:ax,y1:ay,x2:bx,y2:by,stroke:"#c2410c","stroke-width":2.2}));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:4.5,fill:"#78350f"}));
+    svg.appendChild(el("circle",{cx:bx,cy:by,r:4.5,fill:"#0d9488"}));
+    var la = el("text",{x:ax-4,y:ay+16,"font-size":10,fill:"#78350f","text-anchor":"end"}); la.textContent="A";
+    var lb = el("text",{x:bx+4,y:by-6,"font-size":10,fill:"#0d9488"}); lb.textContent="B";
+    svg.appendChild(la); svg.appendChild(lb);
+  }
+  function updateStep1(){
+    var a = parseInt($("s1A").value,10)/10;
+    var dx = parseInt($("s1Dx").value,10)/10;
+    var b = a+dx;
+    $("s1AVal").textContent = a.toFixed(1);
+    $("s1DxVal").textContent = dx.toFixed(1);
+    var fa=f1(a), fb=f1(b);
+    var dy = fb-fa;
+    $("s1DxRead").textContent = dx.toFixed(2);
+    $("s1DyRead").textContent = dy.toFixed(2);
+    $("s1SlopeRead").textContent = (dy/dx).toFixed(2);
+    drawStep1(a,b);
+  }
+  $("s1A").addEventListener("input", updateStep1);
+  $("s1Dx").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 2 : 미분계수의 정의 ---------- */
+  var s2Mode = "dx";
+  function updateStep2(){
+    var val;
+    if(s2Mode==="dx"){
+      var dx = parseInt($("s2Dx").value,10)/100;
+      $("s2DxVal").textContent = dx.toFixed(2);
+      val = 4+2*dx;
+      $("s2Formula").textContent = "(4Δx+2(Δx)²)/Δx = 4+2Δx  (현재 Δx="+dx.toFixed(2)+")";
+    } else {
+      var x = parseInt($("s2X").value,10)/100;
+      $("s2XVal").textContent = x.toFixed(2);
+      if(Math.abs(x-1)<1e-9){ val = 4; }
+      else { val = 2*(x+1); }
+      $("s2Formula").textContent = "2(x+1)  (현재 x="+x.toFixed(2)+")";
+    }
+    $("s2LiveVal").textContent = val.toFixed(3);
+    var close = Math.abs(val-4) < 0.3;
+    $("s2Cell").classList.toggle("ok", close);
+    var badge = $("s2Badge");
+    if(close){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 4에 가까워지고 있어요 → f'(1) = 4";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "아직 Δx(또는 x)가 0(또는 1)에서 멀어요 — 더 가깝게 움직여 보세요";
+    }
+  }
+  $("s2ChipDx").addEventListener("click", function(){
+    s2Mode="dx";
+    $("s2ChipDx").classList.add("on"); $("s2ChipX").classList.remove("on");
+    $("s2RowDx").style.display=""; $("s2RowX").style.display="none";
+    updateStep2();
+  });
+  $("s2ChipX").addEventListener("click", function(){
+    s2Mode="x";
+    $("s2ChipX").classList.add("on"); $("s2ChipDx").classList.remove("on");
+    $("s2RowX").style.display=""; $("s2RowDx").style.display="none";
+    updateStep2();
+  });
+  $("s2Dx").addEventListener("input", updateStep2);
+  $("s2X").addEventListener("input", updateStep2);
+  updateStep2();
+
+  /* ---------- STEP 3 : 기하적 의미 ---------- */
+  function f3(x){ return 0.25*x*x; }
+  function drawStep3(dx){
+    var svg = $("s3Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=20, cy=160, sx=42, sy=42;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d8c9b6","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d8c9b6","stroke-width":1}));
+    var pts = [];
+    for(var i=0;i<=62;i++){
+      var x = i/10;
+      pts.push([cx+x*sx, cy - f3(x)*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#78350f","stroke-width":2}));
+    var a=2, fa=f3(a);
+    var ax=cx+a*sx, ay=cy-fa*sy;
+    // tangent line slope = 1 through A
+    var t1x=cx+0.3*sx, t1y=cy-(fa+1*(0.3-a))*sy;
+    var t2x=cx+5.2*sx, t2y=cy-(fa+1*(5.2-a))*sy;
+    svg.appendChild(el("line",{x1:t1x,y1:t1y,x2:t2x,y2:t2y,stroke:"#9ca3af","stroke-width":1.6,"stroke-dasharray":"5,3"}));
+    // secant A-P
+    var p=a+dx, fp=f3(p);
+    var px=cx+p*sx, py=cy-fp*sy;
+    svg.appendChild(el("line",{x1:ax,y1:ay,x2:px,y2:py,stroke:"#c2410c","stroke-width":2.2}));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:4.5,fill:"#78350f"}));
+    svg.appendChild(el("circle",{cx:px,cy:py,r:4.5,fill:"#0d9488"}));
+    var la = el("text",{x:ax-4,y:ay+16,"font-size":10,fill:"#78350f","text-anchor":"end"}); la.textContent="A(2,1)";
+    var lp = el("text",{x:px+4,y:py-6,"font-size":10,fill:"#0d9488"}); lp.textContent="P";
+    var lt = el("text",{x:230,y:30,"font-size":9.5,fill:"#9ca3af","text-anchor":"end"}); lt.textContent="점선: 접선";
+    svg.appendChild(la); svg.appendChild(lp); svg.appendChild(lt);
+  }
+  function updateStep3(){
+    var dx = parseInt($("s3Dx").value,10)/50;
+    $("s3DxVal").textContent = dx.toFixed(2);
+    var a=2, fa=f3(a), p=a+dx, fp=f3(p);
+    var slope = (fp-fa)/dx;
+    $("s3SlopeRead").textContent = slope.toFixed(3);
+    $("s3Cell").classList.toggle("ok", Math.abs(slope-1)<0.15);
+    drawStep3(dx);
+  }
+  $("s3Dx").addEventListener("input", updateStep3);
+  updateStep3();
+
+  /* ---------- STEP 4 : 미분가능성과 연속성 ---------- */
+  $("s4CellL").classList.add("bad");
+  $("s4CellR").classList.add("bad");
+
+  var s5Lines = [
+    "f(x)가 x=a에서 미분가능하면 f'(a)=lim(x→a) {f(x)−f(a)}/(x−a) 가 존재한다",
+    "lim(x→a) {f(x)−f(a)} = lim(x→a) [ {f(x)−f(a)}/(x−a) × (x−a) ]",
+    "= lim(x→a) {f(x)−f(a)}/(x−a) × lim(x→a) (x−a) = f'(a)×0 = 0",
+    "즉 lim(x→a) f(x) = f(a) 이므로 f(x)는 x=a에서 연속이다"
+  ];
+  var s5Step = 0;
+  function renderS5(){
+    var box = $("s5Lines");
+    if(s5Step >= s5Lines.length){ return; }
+    var isLast = (s5Step===s5Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.innerHTML = s5Lines[s5Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s5Step++;
+    if(s5Step>=s5Lines.length){
+      $("s5Btn").disabled = true;
+      $("s5Btn").classList.add("filled");
+      $("s5Btn").textContent = "✓ 증명 완료";
+    }
+  }
+  $("s5Btn").addEventListener("click", renderS5);
+  $("s5ResetBtn").addEventListener("click", function(){
+    s5Step = 0;
+    $("s5Lines").innerHTML = "";
+    $("s5Btn").disabled = false;
+    $("s5Btn").classList.remove("filled");
+    $("s5Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 5 : 도함수와 미분법 공식 ---------- */
+  var s6Defs = {
+    A: { label:"f(x)=x³", f:function(x){return x*x*x;}, df:function(x){return 3*x*x;}, formula:"f'(x) = 3x²" },
+    B: { label:"f(x)=5x³", f:function(x){return 5*x*x*x;}, df:function(x){return 15*x*x;}, formula:"f'(x) = 15x²" },
+    C: { label:"f(x)=2x³+5x²−4x+3", f:function(x){return 2*x*x*x+5*x*x-4*x+3;}, df:function(x){return 6*x*x+10*x-4;}, formula:"f'(x) = 6x²+10x−4" }
+  };
+  var s6Mode = "A";
+  function updateStep6(){
+    var def = s6Defs[s6Mode];
+    var x = parseInt($("s6X").value,10)/10;
+    $("s6XVal").textContent = x.toFixed(1);
+    $("s6Formula").textContent = def.formula;
+    var formulaVal = def.df(x);
+    var h = 0.0001;
+    var numVal = (def.f(x+h)-def.f(x))/h;
+    $("s6FormulaVal").textContent = formulaVal.toFixed(3);
+    $("s6DefVal").textContent = numVal.toFixed(3);
+    var close = Math.abs(formulaVal-numVal) < 0.05;
+    $("s6CellA").classList.toggle("ok", close);
+    $("s6CellB").classList.toggle("ok", close);
+    var badge = $("s6Badge");
+    if(close){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 공식으로 구한 값과 정의(극한)로 구한 값이 일치해요";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "값이 일치하지 않아요 (오차 확인 필요)";
+    }
+  }
+  [["s6ChipA","A"],["s6ChipB","B"],["s6ChipC","C"]].forEach(function(pair){
+    $(pair[0]).addEventListener("click", function(){
+      s6Mode = pair[1];
+      ["s6ChipA","s6ChipB","s6ChipC"].forEach(function(id){ $(id).classList.toggle("on", id===pair[0]); });
+      updateStep6();
+    });
+  });
+  $("s6X").addEventListener("input", updateStep6);
+  updateStep6();
+
+  /* ---------- STEP 6 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "함수 f(x)의 x=a에서의 미분계수 f'(a)의 정의로 옳은 것은?",
+      opts: ["f(a)", "lim(Δx→0) {f(a+Δx)−f(a)}/Δx", "lim(x→a) f(x)", "{f(b)−f(a)}/(b−a) (b는 임의의 상수)"],
+      correct: 1,
+      exp: "미분계수 f'(a)는 평균변화율의 Δx→0일 때의 극한값, 즉 lim(Δx→0) {f(a+Δx)−f(a)}/Δx 로 정의돼요."
+    },
+    {
+      q: "곡선 y=f(x) 위의 점 (a, f(a))에서의 접선의 기울기는 무엇과 같은가?",
+      opts: ["f(a)", "f'(a)", "a", "f(a)/a"],
+      correct: 1,
+      exp: "미분계수의 기하적 의미에 따라, x=a에서의 미분계수 f'(a)는 곡선 위의 점 (a, f(a))에서의 접선의 기울기와 같아요."
+    },
+    {
+      q: "함수 f(x)=|x|에 대한 설명으로 옳은 것은?",
+      opts: ["x=0에서 연속이지만 미분가능하지 않다", "x=0에서 미분가능하지만 연속이 아니다", "x=0에서 연속이지도 미분가능하지도 않다", "x=0에서 연속이고 미분가능하다"],
+      correct: 0,
+      exp: "f(x)=|x|는 x=0에서 연속이지만, 좌미분계수(−1)와 우미분계수(1)가 달라 미분가능하지 않아요."
+    },
+    {
+      q: "함수 f(x)가 x=a에서 미분가능할 때 항상 성립하는 것은?",
+      opts: ["f(x)는 x=a에서 연속이다", "f(x)는 x=a에서 불연속이다", "f(x)는 일차함수이다", "f'(a)=0이다"],
+      correct: 0,
+      exp: "미분가능하면 반드시 연속이에요(역은 성립하지 않음). 나머지는 일반적으로 성립하지 않아요."
+    },
+    {
+      q: "함수 f(x)=4x³−2x²+5의 도함수 f'(x)는?",
+      opts: ["4x²−2x", "12x²−4x", "12x³−4x²", "12x²−4x+5"],
+      correct: 1,
+      exp: "{x ⁿ}'=nx ⁿ⁻¹, {c}'=0, 실수배·합차의 미분법에 따라 f'(x)=4·3x²−2·2x+0=12x²−4x예요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
