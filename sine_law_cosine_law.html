@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>사인법칙과 코사인법칙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2418; --ink-soft:#66715f; --paper:#f6faf3; --card:#ffffff;
+    --line:#dde8d6;
+    --main:#2f6b3a; --main-soft:#dcebdd;
+    --accent:#c9780f; --accent-soft:#fbe9d2;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:22px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:28px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(30,60,20,.04);
+  }
+  .card h2{font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #1b4323 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f0cf9f; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:16px; text-align:center;
+    color:#8a4e09; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:98px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:84px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .readout-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0;}
+  .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
+  .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .readout .num{font-size:15.5px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:90px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">II. 삼각함수 · 2단원</div>
+    <h1>사인법칙과 코사인법칙</h1>
+    <p>삼각형을 움직이며 두 법칙이 늘 성립하는 것을 직접 확인해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1 : 측량 속 사인법칙 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>🔭 직접 가 볼 수 없는 높이, 어떻게 잴까?</h2>
+      <p>두 지점에서 건물 꼭대기를 올려본각만 측정하면, 삼각형의 각과 거리 관계인 <b>사인법칙</b>으로 높이를 계산할 수 있어요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> 두 지점에서 건물 높이 재기</h2>
+      <p class="sub">먼 지점 A, 가까운 지점 B에서 건물 꼭대기 C를 올려본각을 각각 조절해 보세요.</p>
+
+      <div class="svg-wrap"><svg id="svgTower" viewBox="0 0 360 230"></svg></div>
+
+      <div class="ctrl-row">
+        <label>AB 거리 (m)</label>
+        <input type="range" id="towerAB" min="50" max="200" step="1" value="123">
+        <span class="val mono" id="towerABVal">123 m</span>
+      </div>
+      <div class="ctrl-row">
+        <label>∠A (먼 각)</label>
+        <input type="range" id="towerAngA" min="10" max="45" step="1" value="27">
+        <span class="val mono" id="towerAngAVal">27°</span>
+      </div>
+      <div class="ctrl-row">
+        <label>∠B (가까운 각)</label>
+        <input type="range" id="towerAngB" min="25" max="70" step="1" value="30">
+        <span class="val mono" id="towerAngBVal">30°</span>
+      </div>
+
+      <div class="formula-box" id="towerFormula">
+        ∠ACB = 3°, 사인법칙: BC/sin27° = AB/sin3°
+        <span class="small">사인법칙으로 BC를 구한 뒤, 직각삼각형으로 높이를 계산해요</span>
+      </div>
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">∠ACB</div><div class="num" id="towerC">3°</div></div>
+        <div class="readout"><div class="lab">BC</div><div class="num" id="towerBC">0 m</div></div>
+        <div class="readout"><div class="lab">건물 높이</div><div class="num" id="towerH">0 m</div></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 : 사인법칙 (외접원) -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 외접원으로 보는 사인법칙</h2>
+      <p class="sub">반지름이 일정한 원 위에 세 점 A, B, C를 잡아 삼각형을 만들어 보세요. 호의 비율을 바꾸면 삼각형의 모양이 바뀝니다.</p>
+      <div class="formula-box">a/sin A = b/sin B = c/sin C = 2R</div>
+
+      <div class="svg-wrap"><svg id="svgSine" viewBox="0 0 280 280"></svg></div>
+
+      <div class="ctrl-row">
+        <label>호 A→B 비율</label>
+        <input type="range" id="r1" min="1" max="10" step="1" value="4">
+        <span class="val mono" id="r1Val">4</span>
+      </div>
+      <div class="ctrl-row">
+        <label>호 B→C 비율</label>
+        <input type="range" id="r2" min="1" max="10" step="1" value="3">
+        <span class="val mono" id="r2Val">3</span>
+      </div>
+      <div class="ctrl-row">
+        <label>호 C→A 비율</label>
+        <input type="range" id="r3" min="1" max="10" step="1" value="3">
+        <span class="val mono" id="r3Val">3</span>
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">a, b, c (cm)</div><div class="num" id="sineSides" style="font-size:12.5px;">-</div></div>
+        <div class="readout"><div class="lab">A, B, C</div><div class="num" id="sineAngles" style="font-size:12.5px;">-</div></div>
+        <div class="readout"><div class="lab">2R</div><div class="num" id="sine2R">10.00</div></div>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="vc-a"><div class="lab">a/sin A</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-b"><div class="lab">b/sin B</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-c"><div class="lab">c/sin C</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="sineBadge">✓ 세 값이 모두 2R과 같아요!</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 : 코사인법칙 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 두 변과 끼인각으로 나머지 변 구하기</h2>
+      <p class="sub">변 b, c와 끼인각 A를 조절하면 대변 a가 실시간으로 바뀌어요.</p>
+      <div class="formula-box">a² = b² + c² − 2bc cos A</div>
+
+      <div class="svg-wrap"><svg id="svgCos" viewBox="0 0 360 230"></svg></div>
+
+      <div class="ctrl-row">
+        <label>b (cm)</label>
+        <input type="range" id="cosB" min="2" max="8" step="0.5" value="6">
+        <span class="val mono" id="cosBVal">6.0</span>
+      </div>
+      <div class="ctrl-row">
+        <label>c (cm)</label>
+        <input type="range" id="cosC" min="2" max="8" step="0.5" value="4">
+        <span class="val mono" id="cosCVal">4.0</span>
+      </div>
+      <div class="ctrl-row">
+        <label>∠A</label>
+        <input type="range" id="cosA" min="10" max="170" step="1" value="60">
+        <span class="val mono" id="cosAVal">60°</span>
+      </div>
+
+      <div class="verify-row">
+        <div class="verify-cell" id="vc-formula"><div class="lab">공식: √(b²+c²-2bc cos A)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-coord"><div class="lab">좌표로 직접 잰 거리</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="cosBadge">✓ 두 방법의 값이 일치해요!</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 : 삼각형의 넓이 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 삼각함수로 넓이 구하기</h2>
+      <p class="sub">두 변과 그 끼인각을 알면 높이를 재지 않아도 넓이를 구할 수 있어요.</p>
+      <div class="formula-box">S = (1/2)ab sin C</div>
+
+      <div class="svg-wrap"><svg id="svgArea" viewBox="0 0 360 230"></svg></div>
+
+      <div class="ctrl-row">
+        <label>a (cm)</label>
+        <input type="range" id="areaA" min="2" max="8" step="0.5" value="4">
+        <span class="val mono" id="areaAVal">4.0</span>
+      </div>
+      <div class="ctrl-row">
+        <label>b (cm)</label>
+        <input type="range" id="areaB" min="2" max="8" step="0.5" value="6">
+        <span class="val mono" id="areaBVal">6.0</span>
+      </div>
+      <div class="ctrl-row">
+        <label>∠C</label>
+        <input type="range" id="areaCang" min="10" max="170" step="1" value="30">
+        <span class="val mono" id="areaCangVal">30°</span>
+      </div>
+
+      <div class="verify-row">
+        <div class="verify-cell" id="va-formula"><div class="lab">공식: (1/2)ab sin C</div><div class="num">-</div></div>
+        <div class="verify-cell" id="va-coord"><div class="lab">좌표로 직접 잰 넓이</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="areaBadge">✓ 두 방법의 값이 일치해요!</div>
+      <p class="note">세 변의 길이만 알아도 헤론의 공식 S=√(s(s−a)(s−b)(s−c)) (단, s=(a+b+c)/2)로 넓이를 구할 수 있어요.</p>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5 : QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">다섯 문제를 풀며 배운 내용을 점검해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div>최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" id="restartBtn" style="display:none;">처음부터 다시</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function D2R(d){ return d*Math.PI/180; }
+
+  // progress dots
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var i = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (i===current ? " active" : (i<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  // =========================================================
+  // STEP 1: 탑 높이 측정
+  // =========================================================
+  var svgTower = $("svgTower");
+  function updateTower(){
+    var AB = parseFloat($("towerAB").value);
+    var a1 = parseFloat($("towerAngA").value);
+    var a2 = parseFloat($("towerAngB").value);
+    $("towerABVal").textContent = AB + " m";
+    $("towerAngAVal").textContent = a1 + "°";
+    $("towerAngBVal").textContent = a2 + "°";
+
+    var lo = Math.min(a1,a2), hi = Math.max(a1,a2);
+    var angC = hi - lo;
+    if(angC < 1) angC = 1;
+    var BC = AB * Math.sin(D2R(lo)) / Math.sin(D2R(angC));
+    var H = BC * Math.sin(D2R(hi));
+
+    $("towerC").textContent = angC.toFixed(1) + "°";
+    $("towerBC").textContent = BC.toFixed(1) + " m";
+    $("towerH").textContent = H.toFixed(1) + " m";
+    $("towerFormula").innerHTML = "∠ACB = " + angC.toFixed(1) + "°, 사인법칙: BC/sin" + lo.toFixed(0) + "° = AB/sin" + angC.toFixed(1) + "°" +
+      "<span class='small'>사인법칙으로 BC를 구한 뒤, 직각삼각형으로 높이를 계산해요</span>";
+
+    // draw: A --- B on ground, C above
+    while(svgTower.firstChild) svgTower.removeChild(svgTower.firstChild);
+    var gy = 190, Ax=40, Bx=320;
+    svgTower.appendChild(el("line",{x1:20,y1:gy,x2:340,y2:gy, stroke:"#8a9a7f","stroke-width":3}));
+    // scale height for drawing (cap visually)
+    var drawH = Math.min(140, 40 + H*0.5);
+    var Cx = Bx - (drawH / Math.tan(D2R(hi)));
+    var Cy = gy - drawH;
+    svgTower.appendChild(el("line",{x1:Ax,y1:gy,x2:Cx,y2:Cy, stroke:"#c9780f","stroke-width":2.5,"stroke-dasharray":"5,4"}));
+    svgTower.appendChild(el("line",{x1:Bx,y1:gy,x2:Cx,y2:Cy, stroke:"#c9780f","stroke-width":2.5,"stroke-dasharray":"5,4"}));
+    svgTower.appendChild(el("line",{x1:Cx,y1:gy,x2:Cx,y2:Cy, stroke:"#2f6b3a","stroke-width":3.5}));
+    svgTower.appendChild(el("circle",{cx:Ax,cy:gy,r:5,fill:"#2f6b3a"}));
+    svgTower.appendChild(el("circle",{cx:Bx,cy:gy,r:5,fill:"#2f6b3a"}));
+    svgTower.appendChild(el("circle",{cx:Cx,cy:Cy,r:5,fill:"#2f6b3a"}));
+    var la=el("text",{x:Ax,y:gy+18,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"}); la.textContent="A"; svgTower.appendChild(la);
+    var lb=el("text",{x:Bx,y:gy+18,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"}); lb.textContent="B"; svgTower.appendChild(lb);
+    var lc=el("text",{x:Cx,y:Cy-10,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"}); lc.textContent="C"; svgTower.appendChild(lc);
+    var lab=el("text",{x:(Ax+Bx)/2,y:gy+34,"font-size":11.5,fill:"#66715f","text-anchor":"middle"}); lab.textContent=AB+" m"; svgTower.appendChild(lab);
+  }
+  ["towerAB","towerAngA","towerAngB"].forEach(function(id){ $(id).addEventListener("input", updateTower); });
+  updateTower();
+
+  // =========================================================
+  // STEP 2: 사인법칙 (외접원)
+  // =========================================================
+  var svgSine = $("svgSine");
+  var SR = 100; // px radius
+  var SCALE = 20; // px per cm -> Rcm = 5
+  var Rcm = SR / SCALE;
+  var scx=140, scy=140;
+
+  function updateSine(){
+    var r1v=parseFloat($("r1").value), r2v=parseFloat($("r2").value), r3v=parseFloat($("r3").value);
+    $("r1Val").textContent=r1v; $("r2Val").textContent=r2v; $("r3Val").textContent=r3v;
+    var sum = r1v+r2v+r3v;
+    var gapAB = 360*r1v/sum, gapBC = 360*r2v/sum, gapCA = 360*r3v/sum;
+
+    var alphaA = 90;
+    var alphaB = alphaA + gapAB;
+    var alphaC = alphaB + gapBC;
+
+    function pt(alpha){
+      var rad = D2R(alpha);
+      return {x: scx + SR*Math.cos(rad), y: scy - SR*Math.sin(rad)};
+    }
+    var A = pt(alphaA), B = pt(alphaB), C = pt(alphaC);
+
+    // interior angles via inscribed angle theorem
+    var angA = gapBC/2, angB = gapCA/2, angC = gapAB/2;
+    var aLen = 2*Rcm*Math.sin(D2R(angA));
+    var bLen = 2*Rcm*Math.sin(D2R(angB));
+    var cLen = 2*Rcm*Math.sin(D2R(angC));
+
+    $("sineSides").textContent = aLen.toFixed(2)+", "+bLen.toFixed(2)+", "+cLen.toFixed(2);
+    $("sineAngles").textContent = angA.toFixed(1)+"°, "+angB.toFixed(1)+"°, "+angC.toFixed(1)+"°";
+    $("sine2R").textContent = (2*Rcm).toFixed(2);
+
+    var ra = aLen/Math.sin(D2R(angA));
+    var rb = bLen/Math.sin(D2R(angB));
+    var rc = cLen/Math.sin(D2R(angC));
+    $("vc-a").querySelector(".num").textContent = ra.toFixed(2);
+    $("vc-b").querySelector(".num").textContent = rb.toFixed(2);
+    $("vc-c").querySelector(".num").textContent = rc.toFixed(2);
+    ["vc-a","vc-b","vc-c"].forEach(function(id){ $(id).classList.add("ok"); });
+
+    while(svgSine.firstChild) svgSine.removeChild(svgSine.firstChild);
+    svgSine.appendChild(el("circle",{cx:scx,cy:scy,r:SR,fill:"none",stroke:"#dde8d6","stroke-width":2}));
+    svgSine.appendChild(el("circle",{cx:scx,cy:scy,r:2.5,fill:"#66715f"}));
+    svgSine.appendChild(el("polygon",{points:A.x+","+A.y+" "+B.x+","+B.y+" "+C.x+","+C.y, fill:"#dcebdd", stroke:"#2f6b3a","stroke-width":3}));
+    [["A",A],["B",B],["C",C]].forEach(function(pr){
+      var name=pr[0], p=pr[1];
+      svgSine.appendChild(el("circle",{cx:p.x,cy:p.y,r:5.5,fill:"#c9780f"}));
+      var dx = p.x-scx, dy=p.y-scy;
+      var len=Math.sqrt(dx*dx+dy*dy)||1;
+      var lx = p.x + dx/len*16, ly = p.y + dy/len*16;
+      var lbl=el("text",{x:lx,y:ly,"font-size":14,"font-weight":700,fill:"#1c2418","text-anchor":"middle"});
+      lbl.textContent=name; svgSine.appendChild(lbl);
+    });
+  }
+  ["r1","r2","r3"].forEach(function(id){ $(id).addEventListener("input", updateSine); });
+  updateSine();
+
+  // =========================================================
+  // STEP 3: 코사인법칙
+  // =========================================================
+  var svgCos = $("svgCos");
+  function updateCos(){
+    var b = parseFloat($("cosB").value), c = parseFloat($("cosC").value), A = parseFloat($("cosA").value);
+    $("cosBVal").textContent=b.toFixed(1); $("cosCVal").textContent=c.toFixed(1); $("cosAVal").textContent=A+"°";
+
+    var aFormula = Math.sqrt(b*b + c*c - 2*b*c*Math.cos(D2R(A)));
+
+    // coordinate placement: vertex A at origin, B along +x at distance c, C at angle A from AB at distance b
+    var Ax=0, Ay=0;
+    var Bx=c, By=0;
+    var Cx=b*Math.cos(D2R(A)), Cy=b*Math.sin(D2R(A));
+    var aCoord = Math.sqrt((Bx-Cx)*(Bx-Cx) + (By-Cy)*(By-Cy));
+
+    $("vc-formula").querySelector(".num").textContent = aFormula.toFixed(3);
+    $("vc-coord").querySelector(".num").textContent = aCoord.toFixed(3);
+    $("vc-formula").classList.add("ok"); $("vc-coord").classList.add("ok");
+
+    // draw (flip y for screen, scale & translate to fit)
+    var SCALE2 = 20;
+    var pts = [{x:Ax,y:Ay},{x:Bx,y:By},{x:Cx,y:Cy}];
+    var minX=Math.min(pts[0].x,pts[1].x,pts[2].x), maxX=Math.max(pts[0].x,pts[1].x,pts[2].x);
+    var minY=Math.min(pts[0].y,pts[1].y,pts[2].y), maxY=Math.max(pts[0].y,pts[1].y,pts[2].y);
+    var w=(maxX-minX)*SCALE2, h=(maxY-minY)*SCALE2;
+    var offX = 30 + (300-w)/2 - minX*SCALE2;
+    var offY = 190 - 20 - minY*SCALE2; // baseline near bottom, flip
+    function toScreen(p){ return {x: p.x*SCALE2+offX, y: 190 - (p.y*SCALE2 + (190-offY-190)) }; }
+    // simpler: directly map with flip
+    function mapPt(p){
+      return { x: 30 + (p.x-minX)*SCALE2 + (300-w)/2, y: 200 - ((p.y-minY)*SCALE2) - 15 };
+    }
+    var SA=mapPt({x:Ax,y:Ay}), SB=mapPt({x:Bx,y:By}), SC=mapPt({x:Cx,y:Cy});
+
+    while(svgCos.firstChild) svgCos.removeChild(svgCos.firstChild);
+    svgCos.appendChild(el("polygon",{points:SA.x+","+SA.y+" "+SB.x+","+SB.y+" "+SC.x+","+SC.y, fill:"#fbe9d2", stroke:"#2f6b3a","stroke-width":3}));
+    [["A",SA],["B",SB],["C",SC]].forEach(function(pr){
+      svgCos.appendChild(el("circle",{cx:pr[1].x,cy:pr[1].y,r:5,fill:"#c9780f"}));
+      var lbl=el("text",{x:pr[1].x,y:pr[1].y-10,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"});
+      lbl.textContent=pr[0]; svgCos.appendChild(lbl);
+    });
+    var midAB=el("text",{x:(SA.x+SB.x)/2,y:(SA.y+SB.y)/2+16,"font-size":11.5,fill:"#66715f","text-anchor":"middle"}); midAB.textContent="c="+c.toFixed(1); svgCos.appendChild(midAB);
+    var midAC=el("text",{x:(SA.x+SC.x)/2-14,y:(SA.y+SC.y)/2,"font-size":11.5,fill:"#66715f","text-anchor":"middle"}); midAC.textContent="b="+b.toFixed(1); svgCos.appendChild(midAC);
+    var midBC=el("text",{x:(SB.x+SC.x)/2+18,y:(SB.y+SC.y)/2,"font-size":11.5,fill:"#2f6b3a","font-weight":700,"text-anchor":"middle"}); midBC.textContent="a="+aFormula.toFixed(2); svgCos.appendChild(midBC);
+  }
+  ["cosB","cosC","cosA"].forEach(function(id){ $(id).addEventListener("input", updateCos); });
+  updateCos();
+
+  // =========================================================
+  // STEP 4: 삼각형의 넓이
+  // =========================================================
+  var svgArea = $("svgArea");
+  function updateArea(){
+    var a = parseFloat($("areaA").value), b = parseFloat($("areaB").value), C = parseFloat($("areaCang").value);
+    $("areaAVal").textContent=a.toFixed(1); $("areaBVal").textContent=b.toFixed(1); $("areaCangVal").textContent=C+"°";
+
+    var sFormula = 0.5*a*b*Math.sin(D2R(C));
+
+    // place C at origin, A-vertex along +x at distance b (side CA = b), B at angle C from CA at distance a (side CB = a)
+    var Cx=0, Cy=0;
+    var Ax=b, Ay=0;
+    var Bx=a*Math.cos(D2R(C)), By=a*Math.sin(D2R(C));
+    var sCoord = Math.abs(Ax*By - Bx*Ay)/2;
+
+    $("va-formula").querySelector(".num").textContent = sFormula.toFixed(3);
+    $("va-coord").querySelector(".num").textContent = sCoord.toFixed(3);
+    $("va-formula").classList.add("ok"); $("va-coord").classList.add("ok");
+
+    var SCALE3 = 20;
+    var pts=[{x:Cx,y:Cy},{x:Ax,y:Ay},{x:Bx,y:By}];
+    var minX=Math.min(pts[0].x,pts[1].x,pts[2].x), maxX=Math.max(pts[0].x,pts[1].x,pts[2].x);
+    var minY=Math.min(pts[0].y,pts[1].y,pts[2].y), maxY=Math.max(pts[0].y,pts[1].y,pts[2].y);
+    var w=(maxX-minX)*SCALE3;
+    function mapPt(p){
+      return { x: 30 + (p.x-minX)*SCALE3 + (300-w)/2, y: 200 - ((p.y-minY)*SCALE3) - 15 };
+    }
+    var SC_=mapPt({x:Cx,y:Cy}), SA_=mapPt({x:Ax,y:Ay}), SB_=mapPt({x:Bx,y:By});
+
+    while(svgArea.firstChild) svgArea.removeChild(svgArea.firstChild);
+    svgArea.appendChild(el("polygon",{points:SC_.x+","+SC_.y+" "+SA_.x+","+SA_.y+" "+SB_.x+","+SB_.y, fill:"#dcebdd", stroke:"#2f6b3a","stroke-width":3}));
+    [["C",SC_],["A",SA_],["B",SB_]].forEach(function(pr){
+      svgArea.appendChild(el("circle",{cx:pr[1].x,cy:pr[1].y,r:5,fill:"#c9780f"}));
+      var lbl=el("text",{x:pr[1].x,y:pr[1].y-10,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"});
+      lbl.textContent=pr[0]; svgArea.appendChild(lbl);
+    });
+    var areaLabel=el("text",{x:(SC_.x+SA_.x+SB_.x)/3,y:(SC_.y+SA_.y+SB_.y)/3,"font-size":12.5,"font-weight":700,fill:"#2f6b3a","text-anchor":"middle"});
+    areaLabel.textContent="S="+sFormula.toFixed(2); svgArea.appendChild(areaLabel);
+  }
+  ["areaA","areaB","areaCang"].forEach(function(id){ $(id).addEventListener("input", updateArea); });
+  updateArea();
+
+  // =========================================================
+  // STEP 5: QUIZ
+  // =========================================================
+  var questions = [
+    {
+      q: "△ABC에서 a=4, A=45°, B=60°일 때, 사인법칙으로 구한 b의 값은?",
+      opts: ["2√3","2√6","4√3","√6"],
+      correct: 1,
+      exp: "b = a sinB/sinA = 4×(√3/2)/(√2/2) = 2√6 입니다."
+    },
+    {
+      q: "위 문제에서 △ABC의 외접원의 반지름 R의 값은?",
+      opts: ["2√2","√2","2√6","4"],
+      correct: 0,
+      exp: "사인법칙에서 2R=a/sinA=4/sin45°=4/(√2/2)=4√2 이므로 R=2√2 입니다."
+    },
+    {
+      q: "△ABC에서 A=60°, b=6, c=4일 때, 코사인법칙으로 구한 a의 값은?",
+      opts: ["2√7","2√13","4√2","2√6"],
+      correct: 0,
+      exp: "a² = 6²+4²-2×6×4×cos60° = 52-24 = 28 이므로 a=√28=2√7 입니다."
+    },
+    {
+      q: "△ABC에서 a=7, b=3, c=5일 때, cos A의 값으로 구한 ∠A의 크기는?",
+      opts: ["60°","120°","135°","150°"],
+      correct: 1,
+      exp: "cos A=(b²+c²-a²)/(2bc)=(9+25-49)/30=-1/2 이므로 A=120° 입니다."
+    },
+    {
+      q: "△ABC에서 a=4, b=6, C=30°일 때, 삼각형의 넓이는?",
+      opts: ["6","12","3","6√3"],
+      correct: 0,
+      exp: "S=(1/2)ab sinC=(1/2)×4×6×sin30°=12×0.5=6 입니다."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  questions.forEach(function(item, qi){
+    var block = document.createElement("div");
+    block.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    block.appendChild(qt);
+
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+
+    item.opts.forEach(function(optText, oi){
+      var btn = document.createElement("button");
+      btn.className = "quiz-opt";
+      btn.textContent = optText;
+      btn.addEventListener("click", function(){
+        var opts = block.querySelectorAll(".quiz-opt");
+        opts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          opts[item.correct].classList.add("correct");
+        }
+        exp.style.display = "block";
+        answered++;
+        if(answered === questions.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+          $("restartBtn").style.display = "block";
+        }
+      });
+      block.appendChild(btn);
+    });
+    block.appendChild(exp);
+    quizArea.appendChild(block);
+  });
+  $("restartBtn").addEventListener("click", function(){ location.reload(); });
+
+})();
+</script>
+</body>
+</html>
