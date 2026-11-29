@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>확률의 개념과 활용 — 시행과 사건부터 여사건까지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F3EE;
+    --paper:#FFFFFF;
+    --ink:#20232B;
+    --sub:#6B6558;
+    --line:#E3DED0;
+    --teal:#0E7C7B;
+    --teal-tint:#E4F3F1;
+    --coral:#E2622F;
+    --coral-tint:#FBE9E0;
+    --sky:#2E7DAF;
+    --sky-tint:#E6F0F7;
+    --locked:#CFC9BA;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--sky);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--sky); background:var(--sky-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.sky{background:var(--sky);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(245,243,238,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1.05rem; font-weight:700; margin-top:8px; word-break:break-word;}
+
+  /* dice */
+  .dice-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:20px 0;}
+  .die{
+    width:52px; height:52px; border-radius:12px; background:#fff; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; font-size:1.3rem;
+    cursor:pointer; transition:all .2s ease; color:var(--ink);
+  }
+  .die.sel{background:var(--sky); border-color:var(--sky); color:#fff; transform:scale(1.08);}
+  .setlabel{text-align:center; font-family:'Space Mono'; font-size:.95rem; margin:14px 0; min-height:24px;}
+
+  /* coin simulator */
+  .coin-row{display:flex; gap:14px; justify-content:center; align-items:center; margin:18px 0; flex-wrap:wrap;}
+  .coin{
+    width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono'; font-weight:700; font-size:1rem; color:#fff; background:var(--sky);
+    transition:transform .4s ease;
+  }
+  .coin.flip{animation:flipcoin .4s ease;}
+  @keyframes flipcoin{ 0%{transform:rotateY(0);} 50%{transform:rotateY(180deg);} 100%{transform:rotateY(360deg);} }
+  .stat-row{display:flex; gap:20px; justify-content:center; margin:16px 0; flex-wrap:wrap;}
+  .stat-box{text-align:center;}
+  .stat-box .val{font-family:'Space Mono'; font-weight:700; font-size:1.3rem; color:var(--sky);}
+  .stat-box .lbl{font-size:.72rem; color:var(--sub);}
+  .freq-chart{position:relative; height:140px; border-left:2px solid var(--line); border-bottom:2px solid var(--line); margin:20px 10px; overflow:visible;}
+  .freq-line{position:absolute; left:0; right:0; border-top:2px dashed var(--coral); opacity:.6;}
+  .freq-dot{position:absolute; width:6px; height:6px; border-radius:50%; background:var(--sky); transform:translate(-50%,50%);}
+
+  /* venn */
+  .venn-wrap{display:flex; justify-content:center; margin:20px 0;}
+  .venn-svg{width:100%; max-width:360px; height:auto;}
+  .venn-controls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:16px 0;}
+  .stepper{display:flex; align-items:center; gap:6px; justify-content:center;}
+  .stepper button{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1rem; min-width:24px; text-align:center;}
+  .gen-item{text-align:center;}
+  .gen-item label{display:block; font-size:.76rem; color:var(--sub); margin-bottom:6px; font-family:'Space Mono';}
+
+  /* birthday sim */
+  .people-grid{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:18px 0; min-height:40px;}
+  .person{width:32px; height:32px; border-radius:50%; background:var(--sky-tint); border:1.5px solid var(--sky); display:flex; align-items:center; justify-content:center; font-size:.85rem;}
+  .person.match{background:var(--coral); border-color:var(--coral);}
+
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .die{width:42px; height:42px; font-size:1.05rem;}
+    .coin{width:52px; height:52px; font-size:.85rem;}
+    .quiz-opts{gap:8px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">확률의 개념과 활용 · Ⅱ-1 확률</span>
+    <h1>주사위를 던지면<br>어떤 일이 일어날 수 있을까?</h1>
+    <p class="lead">주사위 한 개를 던지는 건 결과를 미리 알 수 없는 시행이에요. 일어날 수 있는 모든 결과를 표본공간이라 부르고, 그중 관심 있는 결과들의 모음을 사건이라 해요.</p>
+
+    <div class="dice-row" id="diceRow"></div>
+    <div class="setlabel" id="setLabel">눈을 클릭해서 "짝수의 눈이 나오는 사건"을 만들어보세요.</div>
+
+    <div class="def-box" id="heroDef" style="display:none;"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn sky" onclick="unlockTo(1)">확률을 숫자로 나타내보기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 수학적 확률 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 수학적 확률</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>사건이 일어날 가능성을 숫자로</h2>
+      <p>표본공간 <i>S</i>의 각 근원사건이 일어날 가능성이 모두 같을 때, 사건 <i>A</i>가 일어날 확률은 <b>P(<i>A</i>) = n(<i>A</i>) / n(<i>S</i>)</b> 로 정의해요. 주사위 두 개를 던져서 눈의 합을 만들어볼까요?</p>
+
+      <div class="dice-row" id="diceRow2"></div>
+      <div class="setlabel" id="sumLabel">두 눈을 각각 클릭해서 합을 만들어보세요.</div>
+
+      <div class="def-box" id="probResult" style="display:none;"></div>
+
+      <div class="note">💡 두 주사위의 순서쌍은 모두 6×6=36가지가 있고, 모두 같은 가능성으로 나와요. 원하는 합이 나오는 순서쌍의 개수를 세어서 36으로 나누면 확률이 돼요.</div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(2)">여러 번 던지면 어떻게 될까? →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 통계적 확률 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 통계적 확률</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>동전을 계속 던지면?</h2>
+      <p>동전을 몇 번만 던지면 앞면 비율이 들쭉날쭉하지만, 아주 많이 던지면 그 비율(상대도수)이 <b>0.5</b>에 점점 가까워져요. 이렇게 다가가는 값을 통계적 확률이라고 해요.</p>
+
+      <div class="coin-row" id="coinRow"></div>
+      <div class="cta-row">
+        <button class="btn sky" onclick="flipOnce()">1번 던지기</button>
+        <button class="btn sky" onclick="flipMany(50)">50번 던지기</button>
+        <button class="btn ghost" onclick="resetCoin()">초기화 ↺</button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="val" id="statTotal">0</div><div class="lbl">총 시행 횟수</div></div>
+        <div class="stat-box"><div class="val" id="statHead">0</div><div class="lbl">앞면 횟수</div></div>
+        <div class="stat-box"><div class="val" id="statRatio">-</div><div class="lbl">상대도수</div></div>
+      </div>
+
+      <div class="freq-chart" id="freqChart"><div class="freq-line" style="bottom:50%;"></div></div>
+      <div class="note">💡 상대도수가 0.5에 가까워지는 게 보이나요? 이런 경향을 <b>큰수의 법칙</b>이라고 해요.</div>
+
+      <div class="cta-row">
+        <button class="btn coral" onclick="unlockTo(3)">두 사건을 더해보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 확률의 덧셈정리 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 확률의 덧셈정리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>"또는"의 확률은 어떻게 구할까?</h2>
+      <p>수학 동아리 40명 중 '수학 마술' 부스에 참여한 학생과 '보드게임' 부스에 참여한 학생 수를 직접 조절해보세요. 두 부스에 겹쳐서 참여한 학생 수도 바꿀 수 있어요.</p>
+
+      <div class="venn-wrap"><svg class="venn-svg" viewBox="0 0 300 200" id="vennSvg"></svg></div>
+
+      <div class="venn-controls">
+        <div class="gen-item">
+          <label>A만 (마술만)</label>
+          <div class="stepper"><button onclick="changeVenn('a',-1)">−</button><span class="val" id="venn-a">15</span><button onclick="changeVenn('a',1)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>A∩B (둘 다)</label>
+          <div class="stepper"><button onclick="changeVenn('ab',-1)">−</button><span class="val" id="venn-ab">5</span><button onclick="changeVenn('ab',1)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>B만 (게임만)</label>
+          <div class="stepper"><button onclick="changeVenn('b',-1)">−</button><span class="val" id="venn-b">10</span><button onclick="changeVenn('b',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="def-box" id="vennResult"></div>
+
+      <div class="note" id="vennNote">💡 두 사건이 겹치는 부분(교집합)이 있으면, 겹치는 부분을 한 번 빼줘야 정확한 합집합의 확률이 나와요.</div>
+
+      <div class="cta-row">
+        <button class="btn sky" onclick="unlockTo(4)">여사건의 확률 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 여사건의 확률 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 여사건의 확률</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>"적어도 하나"는 반대로 생각하자</h2>
+      <p>사건 <i>A</i>의 여사건 <i>A</i><sup>C</sup>는 "<i>A</i>가 일어나지 않는 사건"이에요. P(<i>A</i><sup>C</sup>) = 1 − P(<i>A</i>) 가 성립해서, "적어도 하나"처럼 경우가 많은 문제는 반대 상황을 먼저 구하는 게 훨씬 쉬워요.</p>
+
+      <h3>같은 생일인 사람이 있을 확률</h3>
+      <p>한 반에 학생이 몇 명 있으면 생일이 같은 두 사람이 있을 확률이 50%를 넘을까요? 인원수를 직접 조절해보세요.</p>
+
+      <div class="venn-controls">
+        <div class="gen-item">
+          <label>학생 수</label>
+          <div class="stepper"><button onclick="changeBday(-1)">−</button><span class="val" id="bday-n">23</span><button onclick="changeBday(1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="people-grid" id="peopleGrid"></div>
+      <div class="def-box" id="bdayResult"></div>
+
+      <div class="cta-row">
+        <button class="btn ghost" onclick="drawBirthdays()">실제로 생일 뽑아보기 🎲</button>
+      </div>
+
+      <div class="note">💡 놀랍게도 겨우 23명만 있어도 생일이 같은 두 사람이 있을 확률이 50%를 넘어요! "아무도 생일이 겹치지 않을 확률"을 먼저 구하고 1에서 빼서 계산해요.</div>
+
+      <div class="cta-row" style="margin-top:20px;">
+        <button class="btn coral" onclick="unlockTo(5)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 자가진단 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>스스로 풀어보기</h2>
+      <p>서로 다른 동전 3개를 동시에 던질 때, <b>적어도 한 개는 앞면</b>이 나올 확률은?</p>
+
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>"적어도 한 개는 앞면"의 여사건은 "모두 뒷면"이에요.</li>
+          <li>모두 뒷면이 나올 확률은 (1/2)×(1/2)×(1/2) = 1/8</li>
+          <li>따라서 적어도 한 개는 앞면일 확률은 1 − 1/8 = <b>7/8</b></li>
+        </ol>
+      </div>
+
+      <h2 style="margin-top:30px;">오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>표본공간 S에서 사건 A가 일어날 수학적 확률은 P(A) = n(A)/n(S)</li>
+        <li>시행 횟수가 충분히 크면 상대도수가 일정한 값(통계적 확률)에 가까워진다 (큰수의 법칙).</li>
+        <li>확률의 덧셈정리: P(A∪B) = P(A) + P(B) − P(A∩B), 배반사건이면 P(A∪B) = P(A) + P(B)</li>
+        <li>여사건의 확률: P(A<sup>C</sup>) = 1 − P(A). "적어도 하나" 유형은 여사건으로 접근하면 편하다.</li>
+      </ul>
+      <div class="note">다음 자료에서는 <b>조건부확률</b>을 자동차 구매 데이터로 알아볼 거예요.</div>
+    </div>
+  </div>
+
+  <footer class="done">확률의 개념과 활용 · 시행과 사건부터 여사건까지 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+const ITALIC_MAP = {a:'𝑎',b:'𝑏',c:'𝑐',d:'𝑑',n:'𝑛',r:'𝑟',s:'𝑠',x:'𝑥',y:'𝑦',A:'𝐴',B:'𝐵',S:'𝑆',P:'𝑃'};
+function toItalic(str){ return String(str).split('').map(ch => ITALIC_MAP[ch] || ch).join(''); }
+
+/* ---------------- HERO: dice / set builder ---------------- */
+let heroSel = new Set();
+function renderDice(containerId, selSet, clickFn){
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  for(let i=1;i<=6;i++){
+    const d = document.createElement('div');
+    d.className = 'die' + (selSet.has(i) ? ' sel' : '');
+    d.textContent = i;
+    d.onclick = ()=>clickFn(i);
+    el.appendChild(d);
+  }
+}
+function toggleHero(v){
+  if(heroSel.has(v)) heroSel.delete(v); else heroSel.add(v);
+  renderDice('diceRow', heroSel, toggleHero);
+  const arr = Array.from(heroSel).sort((a,b)=>a-b);
+  document.getElementById('setLabel').innerHTML = arr.length
+    ? '𝐴 = {' + arr.join(', ') + '}  (n(𝐴) = ' + arr.length + ')'
+    : '눈을 클릭해서 "짝수의 눈이 나오는 사건"을 만들어보세요.';
+  if(arr.length>0){
+    const defEl = document.getElementById('heroDef');
+    defEl.style.display='block';
+    defEl.innerHTML = '<span class="k">정의</span>' +
+      '<div class="formula mono">표본공간 𝑆 = {1, 2, 3, 4, 5, 6}<br>사건 𝐴 = {' + arr.join(', ') + '}</div>' +
+      '<p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">이렇게 표본공간의 부분집합을 <b>사건</b>이라 하고, 원소가 하나뿐인 사건 {2}같은 것을 <b>근원사건</b>이라 해요.</p>';
+    document.getElementById('toStep1').style.display='block';
+  }
+}
+renderDice('diceRow', heroSel, toggleHero);
+
+/* ---------------- STEP 1: 수학적 확률 ---------------- */
+let dieA = null, dieB = null;
+function renderStep1(){
+  const el = document.getElementById('diceRow2');
+  el.innerHTML = '';
+  for(let i=1;i<=6;i++){
+    const d = document.createElement('div');
+    d.className = 'die' + (dieA===i?' sel':'');
+    d.textContent = i;
+    d.onclick = ()=>pickDie('A', i);
+    el.appendChild(d);
+  }
+  const el2 = document.createElement('div');
+  el2.style.cssText='display:flex; gap:10px; justify-content:center; margin-top:10px;';
+  for(let i=1;i<=6;i++){
+    const d = document.createElement('div');
+    d.className = 'die' + (dieB===i?' sel':'');
+    d.style.background = dieB===i ? 'var(--coral)' : '';
+    d.style.borderColor = dieB===i ? 'var(--coral)' : '';
+    d.textContent = i;
+    d.onclick = ()=>pickDie('B', i);
+    el2.appendChild(d);
+  }
+  el.parentNode.insertBefore(el2, el.nextSibling.nextSibling===undefined?null:el.nextSibling);
+}
+// simpler two-row build
+function buildStep1(){
+  const el = document.getElementById('diceRow2');
+  el.innerHTML = '<div class="dice-row" id="dieRowA"></div><div class="dice-row" id="dieRowB" style="margin-top:8px;"></div>';
+  drawDieRow('dieRowA', dieA, (v)=>pickDie('A',v), 'var(--sky)');
+  drawDieRow('dieRowB', dieB, (v)=>pickDie('B',v), 'var(--coral)');
+}
+function drawDieRow(id, sel, fn, color){
+  const el = document.getElementById(id);
+  el.innerHTML='';
+  for(let i=1;i<=6;i++){
+    const d = document.createElement('div');
+    d.className = 'die' + (sel===i?' sel':'');
+    if(sel===i){ d.style.background=color; d.style.borderColor=color; }
+    d.textContent = i;
+    d.onclick = ()=>fn(i);
+    el.appendChild(d);
+  }
+}
+function pickDie(which, v){
+  if(which==='A') dieA = v; else dieB = v;
+  buildStep1();
+  if(dieA && dieB){
+    const sum = dieA+dieB;
+    let count = 0;
+    for(let i=1;i<=6;i++) for(let j=1;j<=6;j++) if(i+j===sum) count++;
+    document.getElementById('sumLabel').innerHTML = '눈의 합 = ' + dieA + ' + ' + dieB + ' = ' + sum;
+    document.getElementById('probResult').style.display='block';
+    document.getElementById('probResult').innerHTML =
+      '<span class="k">계산</span><div class="formula mono">합이 '+sum+'이 되는 경우: '+count+'가지<br>𝑃(𝐴) = '+count+' / 36 = '+(Math.round(count/36*1000)/1000)+'</div>';
+  } else {
+    document.getElementById('sumLabel').textContent = '두 눈을 각각 클릭해서 합을 만들어보세요.';
+    document.getElementById('probResult').style.display='none';
+  }
+}
+buildStep1();
+
+/* ---------------- STEP 2: 통계적 확률 (coin sim) ---------------- */
+let coinTotal = 0, coinHead = 0;
+const freqPoints = [];
+function renderCoin(face){
+  const el = document.getElementById('coinRow');
+  el.innerHTML = '<div class="coin flip">'+(face||'?')+'</div>';
+}
+renderCoin();
+function flipOnce(){
+  const isHead = Math.random()<0.5;
+  coinTotal++; if(isHead) coinHead++;
+  renderCoin(isHead?'앞면':'뒷면');
+  updateCoinStats();
+}
+function flipMany(n){
+  for(let i=0;i<n;i++){ const isHead = Math.random()<0.5; coinTotal++; if(isHead) coinHead++; }
+  renderCoin('...');
+  updateCoinStats();
+}
+function resetCoin(){
+  coinTotal=0; coinHead=0; freqPoints.length=0;
+  renderCoin();
+  document.getElementById('freqChart').innerHTML = '<div class="freq-line" style="bottom:50%;"></div>';
+  updateCoinStats();
+}
+function updateCoinStats(){
+  document.getElementById('statTotal').textContent = coinTotal;
+  document.getElementById('statHead').textContent = coinHead;
+  const ratio = coinTotal>0 ? (coinHead/coinTotal) : null;
+  document.getElementById('statRatio').textContent = ratio!==null ? ratio.toFixed(3) : '-';
+  if(ratio!==null){
+    freqPoints.push(ratio);
+    const chart = document.getElementById('freqChart');
+    const dots = freqPoints.slice(-60);
+    let html = '<div class="freq-line" style="bottom:50%;"></div>';
+    const w = 100/Math.max(dots.length-1,1);
+    dots.forEach((r,i)=>{
+      html += '<div class="freq-dot" style="left:'+(i*w)+'%; bottom:'+(r*100)+'%;"></div>';
+    });
+    chart.innerHTML = html;
+  }
+}
+
+/* ---------------- STEP 3: venn diagram ---------------- */
+let vennVals = {a:15, ab:5, b:10};
+function changeVenn(k, d){
+  vennVals[k] = Math.max(0, vennVals[k]+d);
+  document.getElementById('venn-'+k).textContent = vennVals[k];
+  renderVenn();
+}
+function renderVenn(){
+  const {a,ab,b} = vennVals;
+  const total = 40;
+  const svg = document.getElementById('vennSvg');
+  svg.innerHTML =
+    '<circle cx="115" cy="100" r="70" fill="var(--sky)" opacity="0.25" stroke="var(--sky)" stroke-width="2"/>' +
+    '<circle cx="185" cy="100" r="70" fill="var(--coral)" opacity="0.25" stroke="var(--coral)" stroke-width="2"/>' +
+    '<text x="70" y="55" font-family="Space Mono" font-weight="700" font-size="13" fill="var(--sky)">A</text>' +
+    '<text x="220" y="55" font-family="Space Mono" font-weight="700" font-size="13" fill="var(--coral)">B</text>' +
+    '<text x="90" y="105" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="16">'+a+'</text>' +
+    '<text x="150" y="105" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="16">'+ab+'</text>' +
+    '<text x="210" y="105" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="16">'+b+'</text>' +
+    '<text x="150" y="185" text-anchor="middle" font-family="Space Mono" font-size="11" fill="var(--sub)">전체 40명</text>';
+  const union = a+ab+b;
+  const pa = ((a+ab)/total).toFixed(3), pb=((b+ab)/total).toFixed(3), pab=(ab/total).toFixed(3), pu=(union/total).toFixed(3);
+  document.getElementById('vennResult').innerHTML =
+    '<span class="k">계산</span><div class="formula mono">𝑃(𝐴∪𝐵) = 𝑃(𝐴) + 𝑃(𝐵) − 𝑃(𝐴∩𝐵)<br>= '+pa+' + '+pb+' − '+pab+' = <span style="color:var(--coral);">'+pu+'</span></div>' +
+    '<p style="font-size:.8rem; color:var(--sub); margin:8px 0 0;">"수학 마술 또는 보드게임"에 참여한 학생은 '+union+'명, 확률은 '+union+'/40 = '+pu+'이에요.</p>';
+  document.getElementById('vennNote').innerHTML = vennVals.ab===0
+    ? '💡 지금은 겹치는 부분(A∩B)이 0이에요. 이런 경우를 <b>배반사건</b>이라 하고, 이땐 그냥 P(A)+P(B)만 더하면 돼요.'
+    : '💡 두 사건이 겹치는 부분(교집합)이 있으면, 겹치는 부분을 한 번 빼줘야 정확한 합집합의 확률이 나와요.';
+}
+renderVenn();
+
+/* ---------------- STEP 4: birthday problem ---------------- */
+let bdayN = 23;
+function factApprox(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function pAllDifferent(n){
+  let p = 1;
+  for(let i=0;i<n;i++){ p *= (365-i)/365; }
+  return p;
+}
+function changeBday(d){
+  bdayN = Math.min(60, Math.max(2, bdayN+d));
+  document.getElementById('bday-n').textContent = bdayN;
+  renderBday();
+}
+function renderBday(){
+  const pDiff = pAllDifferent(bdayN);
+  const pSame = 1-pDiff;
+  document.getElementById('bdayResult').innerHTML =
+    '<span class="k">계산</span><div class="formula mono">𝑃(모두 다름) ≈ '+pDiff.toFixed(4)+'<br>𝑃(같은 생일 있음) = 1 − '+pDiff.toFixed(4)+' = <span style="color:var(--coral); font-weight:700;">'+pSame.toFixed(4)+'</span> ('+(pSame*100).toFixed(1)+'%)</div>';
+  const grid = document.getElementById('peopleGrid');
+  grid.innerHTML = '';
+  for(let i=0;i<bdayN;i++){
+    const p = document.createElement('div');
+    p.className='person';
+    p.textContent = '';
+    grid.appendChild(p);
+  }
+}
+function drawBirthdays(){
+  const days = [];
+  for(let i=0;i<bdayN;i++) days.push(Math.floor(Math.random()*365));
+  const seen = {};
+  const matchIdx = new Set();
+  days.forEach((d,i)=>{
+    if(seen[d]!==undefined){ matchIdx.add(i); matchIdx.add(seen[d]); }
+    else seen[d]=i;
+  });
+  const grid = document.getElementById('peopleGrid');
+  grid.innerHTML = '';
+  days.forEach((d,i)=>{
+    const p = document.createElement('div');
+    p.className='person'+(matchIdx.has(i)?' match':'');
+    p.textContent = (d+1);
+    p.title = (d+1)+'번째 날';
+    grid.appendChild(p);
+  });
+  const note = document.getElementById('bdayResult');
+  note.innerHTML += '<p style="margin-top:10px; font-size:.85rem;">'+(matchIdx.size>0 ? '🎉 이번 시도에서는 생일이 같은 사람이 나왔어요! (빨간색)' : '이번 시도에서는 생일이 겹치지 않았어요. 다시 뽑아보세요.')+'</p>';
+}
+renderBday();
+
+/* ---------------- STEP 5: quiz ---------------- */
+const quizVals = ['1/8','3/8','7/8','1/2'];
+const correctAnswer = '7/8';
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v;
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.textContent = '정답이에요! 🎉 1 − 1/8 = 7/8';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(b.textContent===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>

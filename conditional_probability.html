@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>조건부확률 — 조건이 확률을 바꾼다면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F3EE; --paper:#FFFFFF; --ink:#20232B; --sub:#6B6558; --line:#E3DED0;
+    --teal:#0E7C7B; --teal-tint:#E4F3F1; --coral:#E2622F; --coral-tint:#FBE9E0;
+    --sky:#2E7DAF; --sky-tint:#E6F0F7; --violet:#7B5FB8; --violet-tint:#EFEAF8;
+    --locked:#CFC9BA; --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--violet);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--violet); background:var(--violet-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.violet{background:var(--violet);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(245,243,238,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1.02rem; font-weight:700; margin-top:8px; word-break:break-word;}
+
+  /* table */
+  .data-table{width:100%; border-collapse:collapse; margin:16px 0; font-family:'Space Mono'; font-size:.85rem;}
+  .data-table th, .data-table td{border:1px solid var(--line); padding:8px 6px; text-align:center;}
+  .data-table th{background:#FBF9F4; font-weight:700;}
+  .data-table td.hl{background:var(--violet-tint); font-weight:700; color:var(--violet);}
+  .data-table td.clickable{cursor:pointer; transition:all .2s ease;}
+  .data-table td.clickable:hover{background:var(--sky-tint);}
+  .data-table td.sel{background:var(--sky); color:#fff; font-weight:700;}
+
+  .stepper{display:flex; align-items:center; gap:6px; justify-content:center;}
+  .stepper button{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1rem; min-width:26px; text-align:center;}
+  .gen-controls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .gen-item{text-align:center;}
+  .gen-item label{display:block; font-size:.76rem; color:var(--sub); margin-bottom:6px; font-family:'Space Mono';}
+
+  /* macaron bag */
+  .bag-row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .macaron{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; transition:all .3s ease;}
+  .macaron.mint{background:#8FCBA1; border:2px solid #5FA579;}
+  .macaron.straw{background:#F4A6B8; border:2px solid #E07A94;}
+  .macaron.taken{opacity:.15; transform:scale(.7);}
+
+  /* tree diagram */
+  .tree-svg{width:100%; max-width:480px; height:auto; display:block; margin:16px auto;}
+
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .data-table{font-size:.72rem;}
+    .data-table th, .data-table td{padding:6px 4px;}
+    .macaron{width:28px; height:28px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">조건부확률 · Ⅱ-2 조건부확률</span>
+    <h1>"20대 고객 중에서"라고<br>하면 확률이 달라진다?</h1>
+    <p class="lead">어느 자동차 회사의 연령대별 구매 기록이에요. 표에서 셀을 클릭해 조건을 골라보면서, 조건이 붙으면 확률이 어떻게 달라지는지 확인해보세요.</p>
+
+    <table class="data-table" id="carTable"></table>
+    <div class="def-box" id="heroResult"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn violet" onclick="unlockTo(1)">조건부확률 공식으로 정리하기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 조건부확률 공식 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 조건부확률</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>조건부확률 공식</h2>
+      <p>사건 <i>A</i>가 일어났다는 조건 아래에서 사건 <i>B</i>가 일어날 확률을 <b>P(<i>B</i>|<i>A</i>)</b> 라 쓰고, 다음과 같이 계산해요.</p>
+
+      <div class="def-box">
+        <span class="k">공식</span>
+        <div class="formula mono">P(𝐵|𝐴) = P(𝐴∩𝐵) / P(𝐴)  (단, P(𝐴) ≠ 0)</div>
+      </div>
+
+      <p>주사위 한 개를 던져서 나오는 눈이 <b>홀수</b>일 때, 그 수가 <b>소수</b>일 확률을 구해볼까요?</p>
+      <div class="cta-row">
+        <button class="btn ghost" id="cpBtn" onclick="cpNext()">단계별로 확인하기 →</button>
+      </div>
+      <div class="def-box" id="cpBox" style="display:none;"></div>
+
+      <div class="cta-row" style="margin-top:20px;">
+        <button class="btn teal" onclick="unlockTo(2)">확률의 곱셈정리 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 확률의 곱셈정리 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 확률의 곱셈정리</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>연속으로 일어날 확률은 곱해서</h2>
+      <p>상자 안에 민트 맛 마카롱 4개와 딸기 맛 마카롱 2개가 있어요. 민서가 먼저 하나를 꺼내고(다시 넣지 않음), 윤미가 이어서 하나를 꺼낼 때 <b>두 사람 모두 민트 맛</b>을 꺼낼 확률을 만들어봐요.</p>
+
+      <div class="bag-row" id="bagRow"></div>
+      <div class="cta-row">
+        <button class="btn sky" id="drawBtn" onclick="drawMacaron()">한 명씩 꺼내기 →</button>
+        <button class="btn ghost" onclick="resetBag()">초기화 ↺</button>
+      </div>
+
+      <div class="def-box" id="bagResult"></div>
+
+      <div class="def-box">
+        <span class="k">공식</span>
+        <div class="formula mono">P(𝐴∩𝐵) = P(𝐴) × P(𝐵|𝐴)</div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn coral" onclick="unlockTo(3)">독립과 종속 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 사건의 독립과 종속 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 독립과 종속</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>조건이 있어도 확률이 그대로라면?</h2>
+      <p>정팔면체 주사위(1~8)를 던질 때, 눈이 짝수인 사건 <i>A</i>와 6 이하인 사건 <i>B</i>를 비교해봐요. <i>r</i>값을 바꿔서 "6 이하" 기준을 조절해보세요.</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>기준값 𝑟 (𝐵: 𝑟 이하)</label>
+          <div class="stepper"><button onclick="changeIndep(-1)">−</button><span class="val" id="indep-r">6</span><button onclick="changeIndep(1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="def-box" id="indepResult"></div>
+
+      <div class="def-box">
+        <span class="k">독립일 조건</span>
+        <div class="formula mono">P(𝐴∩𝐵) = P(𝐴) × P(𝐵)  ⟺  두 사건은 서로 독립</div>
+      </div>
+
+      <div class="note">💡 r을 바꿔가면서 어떤 값일 때 두 사건이 독립이 되는지 찾아보세요!</div>
+
+      <div class="cta-row">
+        <button class="btn violet" onclick="unlockTo(4)">독립시행의 확률 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 독립시행의 확률 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 독립시행의 확률</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>같은 시행을 반복하면?</h2>
+      <p>자유투 성공률이 70%인 선수가 자유투를 <i>n</i>번 던질 때, <i>k</i>번 성공할 확률을 직접 조절해보며 확인해보세요.</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>시행 횟수 𝑛</label>
+          <div class="stepper"><button onclick="changeBin('n',-1)">−</button><span class="val" id="bin-n">5</span><button onclick="changeBin('n',1)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>성공 횟수 𝑘</label>
+          <div class="stepper"><button onclick="changeBin('k',-1)">−</button><span class="val" id="bin-k">3</span><button onclick="changeBin('k',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="def-box" id="binResult"></div>
+
+      <div class="note">💡 이런 반복 시행에서 정확히 <i>k</i>번 성공할 확률은 <span class="mono">ₙCₖ pᵏ qⁿ⁻ᵏ</span> 로 계산해요 (p=성공확률, q=1−p).</div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(5)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 자가진단 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>스스로 풀어보기</h2>
+      <p>동전 한 개를 4번 던질 때, 앞면이 정확히 2번 나올 확률은?</p>
+
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>독립시행의 확률 공식 ₙCₖ pᵏ qⁿ⁻ᵏ 을 적용해요 (n=4, k=2, p=q=1/2).</li>
+          <li>₄C₂ × (1/2)² × (1/2)² = 6 × 1/16 = 6/16</li>
+          <li>약분하면 <b>3/8</b></li>
+        </ol>
+      </div>
+
+      <h2 style="margin-top:30px;">오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>조건부확률: P(B|A) = P(A∩B) / P(A)</li>
+        <li>확률의 곱셈정리: P(A∩B) = P(A) × P(B|A)</li>
+        <li>독립: P(A∩B) = P(A) × P(B)가 성립하면 두 사건은 서로 독립, 아니면 종속</li>
+        <li>독립시행의 확률: ₙCₖ pᵏ qⁿ⁻ᵏ</li>
+      </ul>
+      <div class="note">다음 자료에서는 <b>확률분포</b>를 확률변수와 기댓값으로 알아볼 거예요.</div>
+    </div>
+  </div>
+
+  <footer class="done">조건부확률 · 조건이 확률을 바꾼다면 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function combo(n,k){ if(k<0||k>n||n<0) return 0; return Math.round(fact(n)/(fact(k)*fact(n-k))); }
+
+/* ---------------- HERO: table ---------------- */
+// 20대: 전기 30, 하이브리드 20 / 30대: 전기 15, 하이브리드 35 (합계100)
+const carData = {y_e:30, y_h:20, o_e:15, o_h:35};
+let heroSelRow = null;
+function renderCarTable(){
+  const t = document.getElementById('carTable');
+  const {y_e,y_h,o_e,o_h} = carData;
+  const yTotal = y_e+y_h, oTotal = o_e+o_h, eTotal = y_e+o_e, hTotal = y_h+o_h, total = yTotal+oTotal;
+  t.innerHTML =
+    '<tr><th></th><th>전기차</th><th>하이브리드</th><th>합계</th></tr>' +
+    '<tr><td class="clickable'+(heroSelRow==="y"?" sel":"")+'" onclick="selectRow(\'y\')">20대</td><td>'+y_e+'</td><td>'+y_h+'</td><td>'+yTotal+'</td></tr>' +
+    '<tr><td class="clickable'+(heroSelRow==="o"?" sel":"")+'" onclick="selectRow(\'o\')">30대</td><td>'+o_e+'</td><td>'+o_h+'</td><td>'+oTotal+'</td></tr>' +
+    '<tr><td>합계</td><td>'+eTotal+'</td><td>'+hTotal+'</td><td>'+total+'</td></tr>';
+  const box = document.getElementById('heroResult');
+  if(heroSelRow===null){
+    box.innerHTML = '<span class="k">먼저</span><div class="formula mono">전체 고객 중 전기차 구매 확률 = '+eTotal+' / '+total+' = '+(eTotal/total).toFixed(3)+'</div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">표에서 "20대" 또는 "30대"를 클릭하면 조건부확률로 바뀌어요.</p>';
+  } else {
+    const rowE = heroSelRow==='y'?y_e:o_e;
+    const rowTotal = heroSelRow==='y'?yTotal:oTotal;
+    const label = heroSelRow==='y'?'20대':'30대';
+    box.innerHTML = '<span class="k">조건부확률</span><div class="formula mono">'+label+' 고객 중 전기차 구매 확률<br>= '+rowE+' / '+rowTotal+' = '+(rowE/rowTotal).toFixed(3)+'</div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">전체 기준 확률('+(eTotal/total).toFixed(3)+')과 달라졌죠? 이게 바로 <b>조건부확률</b>이에요.</p>';
+    document.getElementById('toStep1').style.display='block';
+  }
+}
+function selectRow(r){ heroSelRow = (heroSelRow===r) ? null : r; renderCarTable(); }
+renderCarTable();
+
+/* ---------------- STEP 1: conditional prob walkthrough ---------------- */
+let cpStep = 0;
+function cpNext(){
+  cpStep++;
+  const box = document.getElementById('cpBox');
+  box.style.display='block';
+  if(cpStep===1){
+    box.innerHTML = '<span class="k">표본공간</span><div class="formula mono">𝑆 = {1,2,3,4,5,6}<br>홀수인 사건 𝐴 = {1,3,5}<br>소수인 사건 𝐵 = {2,3,5}</div>';
+    document.getElementById('cpBtn').textContent = '교집합 확인하기 →';
+  } else if(cpStep===2){
+    box.innerHTML = '<span class="k">교집합</span><div class="formula mono">𝐴∩𝐵 = {3,5}<br>P(𝐴) = 3/6,  P(𝐴∩𝐵) = 2/6</div>';
+    document.getElementById('cpBtn').textContent = '조건부확률 계산하기 →';
+  } else if(cpStep===3){
+    box.innerHTML = '<span class="k">결과</span><div class="formula mono">P(𝐵|𝐴) = P(𝐴∩𝐵)/P(𝐴) = (2/6)/(3/6) = <span style="color:var(--violet);">2/3</span></div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">홀수라는 조건이 붙으니 표본공간이 {1,3,5}로 좁아지고, 그중 소수는 {3,5} → 2/3이에요.</p>';
+    document.getElementById('cpBtn').disabled = true;
+    document.getElementById('cpBtn').textContent = '완료 ✓';
+  }
+}
+
+/* ---------------- STEP 2: macaron bag ---------------- */
+let bagState = [];
+let bagDrawn = [];
+function resetBag(){
+  bagState = ['mint','mint','mint','mint','straw','straw'];
+  bagDrawn = [];
+  renderBag();
+  document.getElementById('bagResult').innerHTML='';
+  document.getElementById('drawBtn').disabled=false;
+  document.getElementById('drawBtn').textContent='한 명씩 꺼내기 →';
+}
+function renderBag(){
+  const el = document.getElementById('bagRow');
+  el.innerHTML = bagState.map((m,i)=>'<div class="macaron '+m+(bagDrawn.includes(i)?' taken':'')+'"></div>').join('');
+}
+function drawMacaron(){
+  const remaining = bagState.map((m,i)=>i).filter(i=>!bagDrawn.includes(i));
+  if(remaining.length===0 || bagDrawn.length>=2) return;
+  const pick = remaining[Math.floor(Math.random()*remaining.length)];
+  bagDrawn.push(pick);
+  renderBag();
+  const box = document.getElementById('bagResult');
+  const who = bagDrawn.length===1 ? '민서' : '윤미';
+  const kind = bagState[pick]==='mint' ? '민트' : '딸기';
+  if(bagDrawn.length===1){
+    box.innerHTML = '<span class="k">'+who+'</span><div class="formula mono">'+kind+' 맛을 꺼냈어요. P(민서 민트) = 4/6</div>';
+  } else {
+    const firstMint = bagState[bagDrawn[0]]==='mint';
+    const secondMint = bagState[bagDrawn[1]]==='mint';
+    let text = '<span class="k">'+who+'</span><div class="formula mono">'+kind+' 맛을 꺼냈어요.</div>';
+    if(firstMint && secondMint){
+      text += '<div class="formula mono" style="margin-top:8px;">두 사람 모두 민트! P(둘 다 민트) = 4/6 × 3/5 = <span style="color:var(--sky);">2/5</span></div>';
+    } else {
+      text += '<p style="font-size:.85rem; color:var(--sub); margin-top:8px;">이번엔 둘 다 민트가 아니었어요. 초기화하고 다시 시도해보세요.</p>';
+    }
+    box.innerHTML = text;
+    document.getElementById('drawBtn').disabled = true;
+    document.getElementById('drawBtn').textContent = '완료 ✓';
+  }
+}
+resetBag();
+
+/* ---------------- STEP 3: independence explorer ---------------- */
+let indepR = 6;
+function changeIndep(d){
+  indepR = Math.min(8, Math.max(1, indepR+d));
+  document.getElementById('indep-r').textContent = indepR;
+  renderIndep();
+}
+function renderIndep(){
+  // A: even numbers in 1..8 -> {2,4,6,8}, size4, P(A)=4/8=0.5
+  // B: <= r
+  const evens = [2,4,6,8];
+  const bSet = []; for(let i=1;i<=indepR;i++) bSet.push(i);
+  const inter = evens.filter(x=>bSet.includes(x));
+  const pa = 4/8, pb = indepR/8, pab = inter.length/8;
+  const isIndep = Math.abs(pab - pa*pb) < 1e-9;
+  document.getElementById('indepResult').innerHTML =
+    '<span class="k">계산</span><div class="formula mono">𝐴 = {2,4,6,8},  𝐵 = {1..'+indepR+'}<br>𝐴∩𝐵 = {'+inter.join(',')+'}<br>P(𝐴)×P(𝐵) = '+pa.toFixed(3)+' × '+pb.toFixed(3)+' = '+(pa*pb).toFixed(3)+'<br>P(𝐴∩𝐵) = '+pab.toFixed(3)+'</div>' +
+    '<p style="font-size:.9rem; font-weight:700; margin-top:10px; color:'+(isIndep?'var(--teal)':'var(--coral)')+';">'+(isIndep ? '✅ 두 사건은 서로 독립이에요!' : '❌ 두 사건은 서로 종속이에요.')+'</p>';
+}
+renderIndep();
+
+/* ---------------- STEP 4: binomial explorer ---------------- */
+let binN = 5, binK = 3;
+const P_SUCCESS = 0.7;
+function changeBin(which, d){
+  if(which==='n'){ binN = Math.min(10, Math.max(1, binN+d)); if(binK>binN) binK=binN; }
+  else { binK = Math.min(binN, Math.max(0, binK+d)); }
+  document.getElementById('bin-n').textContent = binN;
+  document.getElementById('bin-k').textContent = binK;
+  renderBin();
+}
+function renderBin(){
+  const c = combo(binN, binK);
+  const p = Math.pow(P_SUCCESS, binK) * Math.pow(1-P_SUCCESS, binN-binK);
+  const total = c*p;
+  document.getElementById('binResult').innerHTML =
+    '<span class="k">계산</span><div class="formula mono">'+binN+'C'+binK+' × 0.7^'+binK+' × 0.3^'+(binN-binK)+'<br>= '+c+' × '+p.toFixed(4)+' = <span style="color:var(--violet); font-weight:700;">'+total.toFixed(4)+'</span></div>';
+}
+renderBin();
+
+/* ---------------- STEP 5: quiz ---------------- */
+const quizVals = ['1/4','3/8','1/2','5/8'];
+const correctAnswer = '3/8';
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v;
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.textContent = '정답이에요! 🎉 ₄C₂×(1/2)⁴ = 6/16 = 3/8';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(b.textContent===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>확률분포 — 확률변수부터 정규분포까지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F3EE; --paper:#FFFFFF; --ink:#20232B; --sub:#6B6558; --line:#E3DED0;
+    --teal:#0E7C7B; --teal-tint:#E4F3F1; --coral:#E2622F; --coral-tint:#FBE9E0;
+    --amber:#C98A2B; --amber-tint:#F6EBD8;
+    --locked:#CFC9BA; --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--amber);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--amber); background:var(--amber-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.amber{background:var(--amber);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(245,243,238,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1rem; font-weight:700; margin-top:8px; word-break:break-word;}
+
+  .data-table{width:100%; border-collapse:collapse; margin:16px 0; font-family:'Space Mono'; font-size:.85rem;}
+  .data-table th, .data-table td{border:1px solid var(--line); padding:8px 6px; text-align:center;}
+  .data-table th{background:#FBF9F4; font-weight:700;}
+
+  .stepper{display:flex; align-items:center; gap:6px; justify-content:center;}
+  .stepper button{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1rem; min-width:26px; text-align:center;}
+  .gen-controls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .gen-item{text-align:center;}
+  .gen-item label{display:block; font-size:.76rem; color:var(--sub); margin-bottom:6px; font-family:'Space Mono';}
+
+  /* coin picker for X */
+  .coin-pick-row{display:flex; gap:10px; justify-content:center; margin:18px 0;}
+  .coin-pick{width:56px; height:56px; border-radius:50%; border:2px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; cursor:pointer;}
+  .coin-pick.head{background:var(--amber); border-color:var(--amber); color:#fff;}
+
+  /* bar chart */
+  .bar-chart{display:flex; gap:10px; align-items:flex-end; justify-content:center; margin:20px 0; min-height:140px;}
+  .bar-col{text-align:center; width:44px;}
+  .bar{width:100%; background:var(--teal-tint); border:1.5px solid var(--teal); border-radius:4px 4px 0 0; transition:height .3s ease;}
+  .bar-count{font-family:'Space Mono'; font-size:.72rem; font-weight:700; margin-bottom:3px;}
+  .bar-label{font-family:'Space Mono'; font-size:.72rem; color:var(--sub); margin-top:4px;}
+
+  /* normal curve svg */
+  .curve-svg{width:100%; max-width:480px; height:auto; display:block; margin:16px auto;}
+
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .coin-pick{width:44px; height:44px; font-size:.8rem;}
+    .bar-col{width:32px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">확률분포 · Ⅲ-1 확률분포</span>
+    <h1>결과에 숫자를 붙이면<br>확률변수가 된다</h1>
+    <p class="lead">동전 3개를 동시에 던질 때 나올 수 있는 모든 경우를 아래에서 골라보세요. 앞면의 개수를 세면, 그게 바로 확률변수 X예요.</p>
+
+    <div class="coin-pick-row" id="coinPickRow"></div>
+    <div class="def-box" id="heroResult"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn amber" onclick="unlockTo(1)">확률분포표 완성하기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 확률분포 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 확률분포</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>확률변수 X의 모든 가능성</h2>
+      <p>동전 3개를 던져서 앞면이 나오는 개수 <i>X</i>는 0, 1, 2, 3 중 하나의 값을 가져요. 각 값이 나올 확률을 계산해서 분포표를 만들어봐요.</p>
+
+      <table class="data-table" id="distTable"></table>
+      <div class="bar-chart" id="distChart"></div>
+
+      <div class="def-box">
+        <span class="k">확률질량함수의 성질</span>
+        <div class="formula mono">0 ≤ 𝑝ᵢ ≤ 1,  𝑝₁+𝑝₂+⋯+𝑝ₙ = 1</div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(2)">기댓값과 표준편차 구하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 기댓값과 표준편차 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 기댓값과 표준편차</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>평균적으로 얼마나 나올까?</h2>
+      <p>확률변수 <i>X</i>의 각 값에 확률을 곱해서 더하면 <b>기댓값(평균) E(X)</b>가 돼요. 버튼을 눌러 항을 하나씩 더해보세요.</p>
+
+      <div class="def-box" id="eBox">
+        <span class="k">E(X) 계산</span>
+        <div class="formula mono" id="eFormula">아래 버튼을 눌러보세요.</div>
+      </div>
+      <div class="cta-row">
+        <button class="btn ghost" id="eBtn" onclick="eNext()">항 추가하기 →</button>
+      </div>
+
+      <div class="def-box" id="vBox" style="display:none;">
+        <span class="k">V(X), σ(X) 계산</span>
+        <div class="formula mono" id="vFormula"></div>
+      </div>
+
+      <div class="note">💡 분산 V(X) = E(X²) − {E(X)}², 표준편차 σ(X) = √V(X) 로 구해요.</div>
+
+      <div class="cta-row">
+        <button class="btn coral" onclick="unlockTo(3)">이항분포 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 이항분포 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 이항분포</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>독립시행을 계속하면 — 이항분포</h2>
+      <p>성공확률이 <i>p</i>인 시행을 <i>n</i>번 반복할 때 성공 횟수 <i>X</i>는 이항분포 B(<i>n</i>, <i>p</i>)를 따라요. <i>n</i>과 <i>p</i>를 바꿔가며 분포 모양이 어떻게 변하는지 확인해보세요.</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>시행 횟수 𝑛</label>
+          <div class="stepper"><button onclick="changeBinom('n',-1)">−</button><span class="val" id="bn-n">10</span><button onclick="changeBinom('n',1)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>성공확률 𝑝 (×0.1)</label>
+          <div class="stepper"><button onclick="changeBinom('p',-1)">−</button><span class="val" id="bn-p">5</span><button onclick="changeBinom('p',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="bar-chart" id="binomChart"></div>
+      <div class="def-box" id="binomResult"></div>
+
+      <div class="note">💡 n이 커질수록, p가 0.5에 가까울수록 분포가 종 모양(정규분포)에 가까워지는 걸 확인해보세요!</div>
+
+      <div class="cta-row">
+        <button class="btn amber" onclick="unlockTo(4)">정규분포 알아보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 정규분포 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 정규분포</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>종 모양 곡선 — 정규분포</h2>
+      <p>평균 <i>m</i>과 표준편차 <i>σ</i>를 바꿔가며 정규분포곡선의 모양이 어떻게 변하는지 확인해보세요.</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>평균 𝑚</label>
+          <div class="stepper"><button onclick="changeNorm('m',-1)">−</button><span class="val" id="nm-m">50</span><button onclick="changeNorm('m',1)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>표준편차 𝜎</label>
+          <div class="stepper"><button onclick="changeNorm('s',-1)">−</button><span class="val" id="nm-s">10</span><button onclick="changeNorm('s',1)">+</button></div>
+        </div>
+      </div>
+
+      <svg class="curve-svg" viewBox="0 0 400 180" id="curveSvg"></svg>
+
+      <div class="note" id="curveNote"></div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(5)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 자가진단 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>스스로 풀어보기</h2>
+      <p>확률변수 X가 이항분포 B(100, 0.5)를 따를 때, X의 평균 E(X)는?</p>
+
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>이항분포 B(n,p)의 평균은 E(X) = np 예요.</li>
+          <li>E(X) = 100 × 0.5 = <b>50</b></li>
+        </ol>
+      </div>
+
+      <h2 style="margin-top:30px;">오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>확률변수 X의 확률분포는 X가 가질 수 있는 값과 그 확률의 대응 관계다.</li>
+        <li>E(X) = Σxᵢpᵢ, V(X) = E(X²) − {E(X)}², σ(X) = √V(X)</li>
+        <li>이항분포 B(n,p)의 평균, 분산, 표준편차: E(X)=np, V(X)=npq, σ(X)=√(npq)</li>
+        <li>n이 충분히 크면 이항분포는 정규분포 N(np, npq)에 가까워진다.</li>
+      </ul>
+      <div class="note">다음 자료에서는 <b>통계적 추정</b>을 표본평균과 신뢰구간으로 알아볼 거예요.</div>
+    </div>
+  </div>
+
+  <footer class="done">확률분포 · 확률변수부터 정규분포까지 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function combo(n,k){ if(k<0||k>n||n<0) return 0; return Math.round(fact(n)/(fact(k)*fact(n-k))); }
+
+/* ---------------- HERO: coin picker ---------------- */
+let heroCoins = [null,null,null];
+function renderCoinPick(){
+  const el = document.getElementById('coinPickRow');
+  el.innerHTML = heroCoins.map((c,i)=>
+    '<div class="coin-pick'+(c==='H'?' head':'')+'" onclick="toggleCoin('+i+')">'+(c||'?')+'</div>'
+  ).join('');
+  const filled = heroCoins.filter(c=>c!==null).length;
+  if(filled===3){
+    const x = heroCoins.filter(c=>c==='H').length;
+    document.getElementById('heroResult').innerHTML =
+      '<span class="k">확률변수 X</span><div class="formula mono">이 경우: '+heroCoins.join('')+'<br>앞면의 개수 𝑋 = '+x+'</div>' +
+      '<p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">이렇게 결과마다 숫자 하나씩을 대응시키는 게 바로 <b>확률변수</b>예요.</p>';
+    document.getElementById('toStep1').style.display='block';
+  } else {
+    document.getElementById('heroResult').innerHTML='';
+  }
+}
+function toggleCoin(i){
+  const seq = [null,'H','T'];
+  const cur = heroCoins[i];
+  const idx = seq.indexOf(cur);
+  heroCoins[i] = seq[(idx+1)%3];
+  renderCoinPick();
+}
+renderCoinPick();
+
+/* ---------------- STEP 1: distribution table ---------------- */
+function renderDist(){
+  // X = number of heads in 3 coin flips
+  const probs = [1/8, 3/8, 3/8, 1/8];
+  const t = document.getElementById('distTable');
+  t.innerHTML = '<tr><th>X</th><th>0</th><th>1</th><th>2</th><th>3</th><th>합계</th></tr>' +
+    '<tr><th>P(X=x)</th>' + probs.map(p=>'<td>'+p.toFixed(3)+'</td>').join('') + '<td>1</td></tr>';
+  const chart = document.getElementById('distChart');
+  const max = Math.max(...probs);
+  chart.innerHTML = probs.map((p,i)=>
+    '<div class="bar-col"><div class="bar-count">'+p.toFixed(3)+'</div><div class="bar" style="height:'+(p/max*100)+'px;"></div><div class="bar-label">X='+i+'</div></div>'
+  ).join('');
+}
+renderDist();
+
+/* ---------------- STEP 2: E(X), V(X) ---------------- */
+const distX = [0,1,2,3];
+const distP = [1/8,3/8,3/8,1/8];
+let eStep = 0;
+function eNext(){
+  eStep++;
+  if(eStep > 4) return;
+  const terms = [];
+  for(let i=0;i<eStep;i++) terms.push(distX[i]+'×'+distP[i].toFixed(3));
+  const sum = distX.slice(0,eStep).reduce((a,x,i)=>a+x*distP[i],0);
+  document.getElementById('eFormula').innerHTML = 'E(𝑋) = ' + terms.join(' + ') + (eStep<4?'':' = <span style="color:var(--amber); font-weight:700;">'+sum.toFixed(2)+'</span>');
+  if(eStep===4){
+    document.getElementById('eBtn').disabled = true;
+    document.getElementById('eBtn').textContent = '완료 ✓';
+    const ex = sum;
+    const ex2 = distX.reduce((a,x,i)=>a+x*x*distP[i],0);
+    const vx = ex2 - ex*ex;
+    const sx = Math.sqrt(vx);
+    document.getElementById('vBox').style.display='block';
+    document.getElementById('vFormula').innerHTML =
+      'E(𝑋²) = '+ex2.toFixed(3)+'<br>V(𝑋) = E(𝑋²) − {E(𝑋)}² = '+ex2.toFixed(3)+' − '+(ex*ex).toFixed(3)+' = '+vx.toFixed(3)+'<br>σ(𝑋) = √'+vx.toFixed(3)+' = <span style="color:var(--coral); font-weight:700;">'+sx.toFixed(3)+'</span>';
+  }
+}
+
+/* ---------------- STEP 3: binomial explorer ---------------- */
+let binomN = 10, binomP = 5; // p in tenths
+function changeBinom(which, d){
+  if(which==='n'){ binomN = Math.min(20, Math.max(2, binomN+d)); }
+  else { binomP = Math.min(9, Math.max(1, binomP+d)); }
+  document.getElementById('bn-n').textContent = binomN;
+  document.getElementById('bn-p').textContent = binomP;
+  renderBinom();
+}
+function renderBinom(){
+  const p = binomP/10, q = 1-p;
+  const probs = [];
+  for(let k=0;k<=binomN;k++){ probs.push(combo(binomN,k)*Math.pow(p,k)*Math.pow(q,binomN-k)); }
+  const max = Math.max(...probs);
+  const chart = document.getElementById('binomChart');
+  chart.style.overflowX = 'auto';
+  chart.innerHTML = probs.map((pr,k)=>
+    '<div class="bar-col" style="width:'+Math.max(24, 300/binomN)+'px; flex-shrink:0;"><div class="bar-count">'+(pr>0.01?pr.toFixed(2):'')+'</div><div class="bar" style="height:'+(pr/max*100)+'px;"></div><div class="bar-label">'+k+'</div></div>'
+  ).join('');
+  const mean = binomN*p, variance = binomN*p*q, sd = Math.sqrt(variance);
+  document.getElementById('binomResult').innerHTML =
+    '<span class="k">B('+binomN+', '+p.toFixed(1)+')</span><div class="formula mono">E(𝑋) = 𝑛𝑝 = '+mean.toFixed(2)+'<br>V(𝑋) = 𝑛𝑝𝑞 = '+variance.toFixed(2)+'<br>σ(𝑋) = '+sd.toFixed(2)+'</div>';
+}
+renderBinom();
+
+/* ---------------- STEP 4: normal curve ---------------- */
+let normM = 50, normS = 10;
+function changeNorm(which, d){
+  if(which==='m'){ normM = Math.min(90, Math.max(10, normM+d*5)); }
+  else { normS = Math.min(25, Math.max(3, normS+d)); }
+  document.getElementById('nm-m').textContent = normM;
+  document.getElementById('nm-s').textContent = normS;
+  renderCurve();
+}
+function renderCurve(){
+  const svg = document.getElementById('curveSvg');
+  const W=400, H=180, padB=30;
+  const xMin = 0, xMax = 100;
+  function xPos(x){ return (x-xMin)/(xMax-xMin)*W; }
+  function pdf(x){ return Math.exp(-0.5*Math.pow((x-normM)/normS,2)) / (normS*Math.sqrt(2*Math.PI)); }
+  // 넓이가 항상 1로 일정하게 보이도록, σ가 가질 수 있는 최솟값(3)의 봉우리 높이를 기준(=차트 최대 높이)으로 고정.
+  // 이렇게 해야 σ가 커질수록 실제로 봉우리가 낮아지고 옆으로 퍼지는 모습이 된다.
+  const MIN_S = 3;
+  const refPeak = 1/(MIN_S*Math.sqrt(2*Math.PI));
+  let points = '';
+  for(let x=xMin; x<=xMax; x+=2){
+    const y = H-padB - (pdf(x)/refPeak)*(H-padB-10);
+    points += xPos(x)+','+y+' ';
+  }
+  let html = '<polyline points="'+points+'" fill="none" stroke="var(--amber)" stroke-width="2.5"/>';
+  html += '<line x1="0" y1="'+(H-padB)+'" x2="'+W+'" y2="'+(H-padB)+'" stroke="var(--line)" stroke-width="2"/>';
+  const mx = xPos(normM);
+  html += '<line x1="'+mx+'" y1="'+(H-padB)+'" x2="'+mx+'" y2="10" stroke="var(--coral)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  html += '<text x="'+mx+'" y="'+(H-8)+'" text-anchor="middle" font-family="Space Mono" font-size="11" fill="var(--coral)">m='+normM+'</text>';
+  svg.innerHTML = html;
+  document.getElementById('curveNote').innerHTML = '💡 평균 <b>m='+normM+'</b>이 곡선의 대칭축 위치를, 표준편차 <b>σ='+normS+'</b>가 곡선이 퍼진 정도를 결정해요. 곡선 아래 넓이는 항상 1이라서, σ가 클수록 봉우리는 <b>낮아지면서</b> 옆으로 넓게 퍼져요.';
+}
+renderCurve();
+
+/* ---------------- STEP 5: quiz ---------------- */
+const quizVals = ['25','50','75','100'];
+const correctAnswer = '50';
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v;
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.textContent = '정답이에요! 🎉 E(X) = np = 100×0.5 = 50';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(b.textContent===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>

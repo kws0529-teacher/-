@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>통계적 추정 — 표본으로 전체를 추측하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F3EE; --paper:#FFFFFF; --ink:#20232B; --sub:#6B6558; --line:#E3DED0;
+    --teal:#0E7C7B; --teal-tint:#E4F3F1; --coral:#E2622F; --coral-tint:#FBE9E0;
+    --rose:#B8557A; --rose-tint:#F6E7EE;
+    --locked:#CFC9BA; --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'Space Mono', monospace;}
+  .app{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+
+  .progress{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:14px 10px; background:linear-gradient(var(--bg) 70%, transparent);}
+  .dot{width:34px; height:6px; border-radius:4px; background:var(--locked); border:none; cursor:pointer; transition:background .25s ease, transform .2s ease; padding:0;}
+  .dot.active{background:var(--ink); transform:scaleY(1.4);}
+  .dot.done{background:var(--rose);}
+
+  .hero{text-align:center; padding:36px 0 20px;}
+  .hero .eyebrow{display:inline-block; font-family:'Space Mono', monospace; font-size:.75rem; letter-spacing:.12em; color:var(--rose); background:var(--rose-tint); padding:5px 12px; border-radius:20px; margin-bottom:16px; font-weight:700;}
+  .hero h1{font-family:'Gothic A1', sans-serif; font-weight:900; font-size:clamp(1.6rem, 6vw, 2.4rem); margin:0 0 10px; line-height:1.32;}
+  .hero p.lead{color:var(--sub); font-size:1rem; max-width:480px; margin:0 auto;}
+
+  .cta-row{text-align:center; margin-top:22px;}
+  .btn{font-family:'Gothic A1', sans-serif; font-weight:700; font-size:.95rem; border:none; cursor:pointer; padding:13px 26px; border-radius:12px; background:var(--ink); color:#fff; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  .btn.teal{background:var(--teal);}
+  .btn.coral{background:var(--coral);}
+  .btn.rose{background:var(--rose);}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  .step-wrap{margin-top:26px; position:relative;}
+  .step-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 22px; transition:filter .3s ease;}
+  .step-wrap.locked .step-card{filter:blur(7px); user-select:none; pointer-events:none;}
+  .lock-overlay{display:none; position:absolute; inset:0; z-index:5; align-items:center; justify-content:center; flex-direction:column; gap:8px; cursor:pointer; text-align:center; padding:20px; background:rgba(245,243,238,.35); border-radius:var(--radius);}
+  .step-wrap.locked .lock-overlay{display:flex;}
+  .lock-icon{width:40px; height:40px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(0,0,0,.08);}
+  .lock-title{font-weight:700; font-size:.92rem; color:var(--ink);}
+  .lock-hint{font-size:.78rem; color:var(--sub);}
+
+  .step-label{font-family:'Space Mono', monospace; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase; margin-bottom:6px; display:block;}
+  .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
+  .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
+  .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
+
+  .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
+  .def-box .k{font-family:'Space Mono'; font-size:.72rem; letter-spacing:.1em; color:var(--sub); text-transform:uppercase;}
+  .def-box .formula{font-family:'Space Mono'; font-size:1rem; font-weight:700; margin-top:8px; word-break:break-word;}
+
+  .stepper{display:flex; align-items:center; gap:6px; justify-content:center;}
+  .stepper button{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:1rem; font-weight:700;}
+  .stepper .val{font-family:'Space Mono'; font-weight:700; font-size:1rem; min-width:30px; text-align:center;}
+  .gen-controls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:18px 0;}
+  .gen-item{text-align:center;}
+  .gen-item label{display:block; font-size:.76rem; color:var(--sub); margin-bottom:6px; font-family:'Space Mono';}
+
+  /* population dots */
+  .pop-grid{display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin:16px 0; max-width:480px; margin-left:auto; margin-right:auto;}
+  .pop-dot{width:14px; height:14px; border-radius:50%; background:var(--line); transition:all .25s ease;}
+  .pop-dot.sampled{background:var(--rose); transform:scale(1.3);}
+
+  /* sample means histogram */
+  .hist{display:flex; gap:2px; align-items:flex-end; justify-content:center; margin:18px 0; min-height:100px; overflow-x:auto; padding:4px;}
+  .hist-bar{width:8px; background:var(--rose); border-radius:2px 2px 0 0; flex-shrink:0;}
+
+  /* confidence interval bar */
+  .ci-line{position:relative; height:60px; margin:20px 10px;}
+  .ci-track{position:absolute; top:28px; left:0; right:0; height:4px; background:var(--line); border-radius:2px;}
+  .ci-range{position:absolute; top:28px; height:4px; background:var(--rose); border-radius:2px;}
+  .ci-point{position:absolute; top:22px; width:16px; height:16px; border-radius:50%; background:var(--ink); transform:translateX(-50%);}
+  .ci-true{position:absolute; top:14px; width:2px; height:32px; background:var(--teal);}
+
+  .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .qopt{padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:'Space Mono'; font-weight:700; text-align:center; transition:all .2s ease;}
+  .qopt.correct{border-color:var(--teal); background:var(--teal-tint); color:#0A4F4E;}
+  .qopt.wrong{border-color:var(--coral); background:var(--coral-tint); color:#9C3E17;}
+  .qopt:disabled{cursor:default;}
+  .quiz-feedback{text-align:center; font-size:.9rem; margin-top:10px; min-height:20px; font-weight:700;}
+  .link-btn{background:none; border:none; color:var(--sub); font-size:.82rem; text-decoration:underline; cursor:pointer; font-family:'Noto Sans KR';}
+  .solution{margin-top:14px; padding:14px; border-radius:10px; background:#F4F1E9; font-size:.86rem; display:none;}
+  .solution.show{display:block;}
+  .solution ol{margin:6px 0 0; padding-left:18px;}
+  .solution li{margin-bottom:6px;}
+
+  footer.done{text-align:center; margin-top:40px; padding:24px; color:var(--sub); font-size:.85rem;}
+
+  @media (max-width:1024px){ .app{padding:0 16px 60px;} }
+  @media (max-width:480px){
+    .app{padding:0 10px 50px;}
+    .hero h1{font-size:1.35rem;}
+    .hero .lead{font-size:.88rem;}
+    .step-card{padding:18px 14px;}
+    .step-card h2{font-size:1.12rem;}
+    .step-card p{font-size:.88rem;}
+    .btn{padding:12px 18px; font-size:.86rem;}
+    .pop-dot{width:11px; height:11px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <span class="eyebrow mono">통계적 추정 · Ⅲ-2 통계적 추정</span>
+    <h1>전부 다 조사하지 않아도<br>알 수 있다?</h1>
+    <p class="lead">아래 100개의 점이 모집단이에요. 전부 조사하는 대신, 버튼을 눌러 일부만 임의추출(표본)해서 평균을 추측해봐요.</p>
+
+    <div class="pop-grid" id="popGrid"></div>
+    <div class="cta-row">
+      <button class="btn rose" onclick="drawSample()">10개 임의추출하기</button>
+    </div>
+    <div class="def-box" id="heroResult"></div>
+
+    <div class="cta-row" id="toStep1" style="display:none;">
+      <button class="btn" onclick="unlockTo(1)">표본평균의 분포 알아보기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: 표본평균의 분포 -->
+  <div class="step-wrap" id="step-1" data-idx="1">
+    <div class="lock-overlay" onclick="unlockTo(1)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 1 · 표본평균의 분포</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 1 / 5</span>
+      <h2>표본을 여러 번 뽑으면?</h2>
+      <p>모평균 <i>m</i>=50, 모표준편차 <i>σ</i>=10인 모집단에서 표본을 계속 뽑아 표본평균을 구하면, 그 값들이 어떤 분포를 이룰까요?</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>표본 크기 𝑛</label>
+          <div class="stepper"><button onclick="changeN(-1)">−</button><span class="val" id="samp-n">4</span><button onclick="changeN(1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="drawManyMeans(200)">표본평균 200개 뽑아보기</button>
+        <button class="btn ghost" onclick="resetMeans()">초기화 ↺</button>
+      </div>
+
+      <div class="hist" id="meanHist"></div>
+      <div class="def-box" id="meanResult"></div>
+
+      <div class="note">💡 n이 커질수록 표본평균의 분포가 더 뾰족하게 <b>m=50 근처로 모이는</b> 걸 확인해보세요. 표본평균의 표준편차는 σ/√n 이에요.</div>
+
+      <div class="cta-row">
+        <button class="btn coral" onclick="unlockTo(2)">모평균 추정하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 모평균의 추정 -->
+  <div class="step-wrap" id="step-2" data-idx="2">
+    <div class="lock-overlay" onclick="unlockTo(2)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 2 · 모평균의 추정</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 2 / 5</span>
+      <h2>신뢰구간 만들어보기</h2>
+      <p>표본을 뽑을 때마다 신뢰구간이 조금씩 달라져요. 여러 번 뽑아보면서, 참값(모평균, 초록 선)을 신뢰구간이 포함하는 비율을 확인해보세요.</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>신뢰도</label>
+          <div class="stepper"><button onclick="changeConf(-1)">−</button><span class="val" id="conf-val">95%</span><button onclick="changeConf(1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn rose" onclick="drawCI()">표본 뽑아 신뢰구간 만들기</button>
+      </div>
+
+      <div id="ciContainer"></div>
+      <div class="def-box" id="ciStats"></div>
+
+      <div class="note">💡 "신뢰도 95%의 신뢰구간"은, 이런 식으로 표본을 계속 뽑아 구간을 만들면 그중 약 95%가 모평균을 포함한다는 뜻이에요.</div>
+
+      <div class="cta-row">
+        <button class="btn teal" onclick="unlockTo(3)">모비율 추정하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 모비율의 추정 -->
+  <div class="step-wrap" id="step-3" data-idx="3">
+    <div class="lock-overlay" onclick="unlockTo(3)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 3 · 모비율의 추정</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 3 / 5</span>
+      <h2>비율도 신뢰구간으로</h2>
+      <p>표본 크기와 표본에서 찬성한 사람 수를 조절하면서, 모비율의 신뢰구간이 어떻게 달라지는지 확인해보세요.</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>표본 크기 𝑛</label>
+          <div class="stepper"><button onclick="changePoll('n',-10)">−</button><span class="val" id="poll-n">100</span><button onclick="changePoll('n',10)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>찬성 수</label>
+          <div class="stepper"><button onclick="changePoll('x',-5)">−</button><span class="val" id="poll-x">60</span><button onclick="changePoll('x',5)">+</button></div>
+        </div>
+      </div>
+
+      <div class="def-box" id="pollResult"></div>
+
+      <div class="note">💡 표본 크기 n이 커질수록 신뢰구간의 폭이 좁아져요 — 더 정확하게 추정할 수 있다는 뜻이에요.</div>
+
+      <div class="cta-row">
+        <button class="btn rose" onclick="unlockTo(4)">비교해서 정리하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 표본 크기와 신뢰구간 폭 -->
+  <div class="step-wrap" id="step-4" data-idx="4">
+    <div class="lock-overlay" onclick="unlockTo(4)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 4 · 표본 크기의 영향</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 4 / 5</span>
+      <h2>표본이 클수록, 신뢰도가 낮을수록</h2>
+      <p>표본의 크기 <i>n</i>과 신뢰도를 바꿔가며 신뢰구간의 폭이 어떻게 변하는지 한눈에 비교해보세요. (모표준편차 σ=10 가정)</p>
+
+      <div class="gen-controls">
+        <div class="gen-item">
+          <label>표본 크기 𝑛</label>
+          <div class="stepper"><button onclick="changeWidth('n',-10)">−</button><span class="val" id="width-n">100</span><button onclick="changeWidth('n',10)">+</button></div>
+        </div>
+        <div class="gen-item">
+          <label>신뢰도</label>
+          <div class="stepper"><button onclick="changeWidth('c',-1)">−</button><span class="val" id="width-c">95%</span><button onclick="changeWidth('c',1)">+</button></div>
+        </div>
+      </div>
+
+      <div class="ci-line"><div class="ci-track"></div><div class="ci-range" id="widthRange"></div><div class="ci-point" id="widthPoint"></div></div>
+      <div class="def-box" id="widthResult"></div>
+
+      <div class="cta-row">
+        <button class="btn coral" onclick="unlockTo(5)">스스로 확인하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: 자가진단 -->
+  <div class="step-wrap" id="step-5" data-idx="5">
+    <div class="lock-overlay" onclick="unlockTo(5)">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">STEP 5 · 자가진단</div>
+      <div class="lock-hint">탭해서 이동하기</div>
+    </div>
+    <div class="step-card">
+      <span class="step-label">Step 5 / 5</span>
+      <h2>스스로 풀어보기</h2>
+      <p>모표준편차가 20인 모집단에서 크기 100인 표본을 임의추출하여 표본평균 60을 얻었다. 모평균 m에 대한 신뢰도 95%의 신뢰구간은? (단, P(|Z|≤1.96)=0.95)</p>
+
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="cta-row">
+        <button class="link-btn" onclick="toggleSolution()">풀이 과정 보기</button>
+      </div>
+      <div class="solution" id="solutionBox">
+        <b>풀이</b>
+        <ol>
+          <li>신뢰구간 공식: x̄ − 1.96×σ/√n ≤ m ≤ x̄ + 1.96×σ/√n</li>
+          <li>σ/√n = 20/√100 = 20/10 = 2</li>
+          <li>1.96 × 2 = 3.92</li>
+          <li>60 − 3.92 ≤ m ≤ 60 + 3.92, 즉 <b>56.08 ≤ m ≤ 63.92</b></li>
+        </ol>
+      </div>
+
+      <h2 style="margin-top:30px;">오늘 배운 것</h2>
+      <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
+        <li>모집단에서 뽑은 표본으로 모집단 전체의 특성(모평균, 모비율)을 추정한다.</li>
+        <li>표본평균의 평균은 모평균과 같고, 표준편차는 σ/√n이다 — n이 클수록 모평균에 더 가깝게 모인다.</li>
+        <li>모평균의 신뢰구간(95%): x̄ − 1.96σ/√n ≤ m ≤ x̄ + 1.96σ/√n</li>
+        <li>표본이 클수록, 신뢰도가 낮을수록 신뢰구간의 폭이 좁아진다.</li>
+      </ul>
+      <div class="note">이걸로 확률과 통계 전체 단원(경우의 수, 확률, 통계)을 모두 살펴봤어요. 수고 많으셨어요! 🎉</div>
+    </div>
+  </div>
+
+  <footer class="done">통계적 추정 · 표본으로 전체를 추측하기 — 끝</footer>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+const totalSteps = 5;
+let maxUnlocked = 0;
+function buildProgress(){
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for(let i=0;i<=totalSteps;i++){
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Step '+i);
+    d.onclick = ()=>unlockTo(i);
+    p.appendChild(d);
+  }
+}
+function renderProgress(){
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('done', i < maxUnlocked);
+    d.classList.toggle('active', i === maxUnlocked);
+  });
+}
+function unlockTo(i){
+  maxUnlocked = Math.max(maxUnlocked, i);
+  for(let s=1; s<=totalSteps; s++){
+    const el = document.getElementById('step-'+s);
+    if(!el) continue;
+    if(s <= maxUnlocked) el.classList.remove('locked');
+    else el.classList.add('locked');
+  }
+  renderProgress();
+  const target = i===0 ? document.getElementById('hero') : document.getElementById('step-'+i);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+buildProgress(); renderProgress();
+
+/* population: normal-ish values around 50, sd 10 */
+function randNorm(mean, sd){
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return mean + sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+const POP_MEAN = 50, POP_SD = 10;
+const population = [];
+for(let i=0;i<100;i++) population.push(randNorm(POP_MEAN, POP_SD));
+
+/* ---------------- HERO ---------------- */
+function renderPop(sampledIdx){
+  const el = document.getElementById('popGrid');
+  el.innerHTML = population.map((v,i)=>'<div class="pop-dot'+(sampledIdx&&sampledIdx.includes(i)?' sampled':'')+'"></div>').join('');
+}
+renderPop();
+function drawSample(){
+  const idx = [];
+  while(idx.length<10){ const r = Math.floor(Math.random()*100); if(!idx.includes(r)) idx.push(r); }
+  renderPop(idx);
+  const vals = idx.map(i=>population[i]);
+  const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+  document.getElementById('heroResult').innerHTML =
+    '<span class="k">표본평균</span><div class="formula mono">뽑은 10개의 평균 x̄ = '+mean.toFixed(2)+'</div>' +
+    '<p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">전체 100개를 다 조사한 모평균은 약 '+(population.reduce((a,b)=>a+b,0)/100).toFixed(2)+'이에요. 표본평균이 꽤 비슷하죠?</p>';
+  document.getElementById('toStep1').style.display='block';
+}
+
+/* ---------------- STEP 1: sample mean distribution ---------------- */
+let sampN = 4;
+let sampleMeans = [];
+function changeN(d){
+  sampN = Math.min(36, Math.max(2, sampN+d));
+  document.getElementById('samp-n').textContent = sampN;
+  resetMeans();
+}
+function resetMeans(){
+  sampleMeans = [];
+  renderMeanHist();
+  document.getElementById('meanResult').innerHTML = '';
+}
+function drawManyMeans(count){
+  for(let k=0;k<count;k++){
+    let sum=0;
+    for(let i=0;i<sampN;i++) sum += randNorm(POP_MEAN, POP_SD);
+    sampleMeans.push(sum/sampN);
+  }
+  renderMeanHist();
+  const avg = sampleMeans.reduce((a,b)=>a+b,0)/sampleMeans.length;
+  const variance = sampleMeans.reduce((a,b)=>a+(b-avg)*(b-avg),0)/sampleMeans.length;
+  const sd = Math.sqrt(variance);
+  const theorySd = POP_SD/Math.sqrt(sampN);
+  document.getElementById('meanResult').innerHTML =
+    '<span class="k">시뮬레이션 결과 (n='+sampN+', 표본 '+sampleMeans.length+'개)</span>' +
+    '<div class="formula mono">표본평균들의 평균 ≈ '+avg.toFixed(2)+' (모평균 50과 비슷)<br>표본평균들의 표준편차 ≈ '+sd.toFixed(2)+'<br>이론값 σ/√n = 10/√'+sampN+' = '+theorySd.toFixed(2)+'</div>';
+}
+function renderMeanHist(){
+  const el = document.getElementById('meanHist');
+  if(sampleMeans.length===0){ el.innerHTML=''; return; }
+  const bins = {};
+  const binW = 2;
+  sampleMeans.forEach(m=>{
+    const b = Math.round(m/binW)*binW;
+    bins[b] = (bins[b]||0)+1;
+  });
+  const keys = Object.keys(bins).map(Number).sort((a,b)=>a-b);
+  const max = Math.max(...Object.values(bins));
+  el.innerHTML = keys.map(k=>'<div class="hist-bar" style="height:'+(bins[k]/max*90)+'px;" title="'+k+': '+bins[k]+'"></div>').join('');
+}
+
+/* ---------------- STEP 2: confidence interval ---------------- */
+let confLevel = 95; // 90, 95, 99
+const zTable = {90:1.645, 95:1.96, 99:2.576};
+let ciHistory = [];
+function changeConf(d){
+  const levels = [90,95,99];
+  let idx = levels.indexOf(confLevel);
+  idx = Math.min(levels.length-1, Math.max(0, idx+d));
+  confLevel = levels[idx];
+  document.getElementById('conf-val').textContent = confLevel+'%';
+  ciHistory = [];
+  renderCIList();
+}
+function drawCI(){
+  const n = 25;
+  let sum=0;
+  for(let i=0;i<n;i++) sum += randNorm(POP_MEAN, POP_SD);
+  const xbar = sum/n;
+  const z = zTable[confLevel];
+  const margin = z*POP_SD/Math.sqrt(n);
+  const lo = xbar-margin, hi = xbar+margin;
+  const contains = lo<=POP_MEAN && POP_MEAN<=hi;
+  ciHistory.push({lo,hi,contains});
+  if(ciHistory.length>15) ciHistory.shift();
+  renderCIList();
+}
+function renderCIList(){
+  const container = document.getElementById('ciContainer');
+  const rangeMin = POP_MEAN-25, rangeMax = POP_MEAN+25;
+  function pct(v){ return (v-rangeMin)/(rangeMax-rangeMin)*100; }
+  container.innerHTML = ciHistory.map(ci=>
+    '<div class="ci-line" style="height:20px; margin:6px 10px;">' +
+      '<div class="ci-track" style="top:8px;"></div>' +
+      '<div class="ci-true" style="left:'+pct(POP_MEAN)+'%; top:0;"></div>' +
+      '<div class="ci-range" style="top:8px; left:'+pct(ci.lo)+'%; width:'+(pct(ci.hi)-pct(ci.lo))+'%; background:'+(ci.contains?'var(--teal)':'var(--coral)')+';"></div>' +
+    '</div>'
+  ).join('');
+  const included = ciHistory.filter(c=>c.contains).length;
+  document.getElementById('ciStats').innerHTML = ciHistory.length ?
+    '<span class="k">결과</span><div class="formula mono">총 '+ciHistory.length+'번 중 '+included+'번이 모평균(초록 선)을 포함 ('+(included/ciHistory.length*100).toFixed(0)+'%)</div>' : '';
+}
+renderCIList();
+
+/* ---------------- STEP 3: poll (proportion) ---------------- */
+let pollN = 100, pollX = 60;
+function changePoll(which, d){
+  if(which==='n'){ pollN = Math.min(500, Math.max(20, pollN+d)); if(pollX>pollN) pollX=pollN; }
+  else { pollX = Math.min(pollN, Math.max(0, pollX+d)); }
+  document.getElementById('poll-n').textContent = pollN;
+  document.getElementById('poll-x').textContent = pollX;
+  renderPoll();
+}
+function renderPoll(){
+  const phat = pollX/pollN;
+  const margin = 1.96*Math.sqrt(phat*(1-phat)/pollN);
+  const lo = Math.max(0, phat-margin), hi = Math.min(1, phat+margin);
+  document.getElementById('pollResult').innerHTML =
+    '<span class="k">표본비율</span><div class="formula mono">p̂ = '+pollX+'/'+pollN+' = '+phat.toFixed(3)+'</div>' +
+    '<span class="k" style="margin-top:10px; display:block;">신뢰도 95% 신뢰구간</span>' +
+    '<div class="formula mono">'+lo.toFixed(3)+' ≤ p ≤ '+hi.toFixed(3)+' (폭: '+(hi-lo).toFixed(3)+')</div>';
+}
+renderPoll();
+
+/* ---------------- STEP 4: width comparison ---------------- */
+let widthN = 100, widthConfIdx = 1;
+const widthLevels = [90,95,99];
+function changeWidth(which, d){
+  if(which==='n'){ widthN = Math.min(400, Math.max(10, widthN+d)); }
+  else { widthConfIdx = Math.min(2, Math.max(0, widthConfIdx+d)); }
+  document.getElementById('width-n').textContent = widthN;
+  document.getElementById('width-c').textContent = widthLevels[widthConfIdx]+'%';
+  renderWidth();
+}
+function renderWidth(){
+  const z = zTable[widthLevels[widthConfIdx]];
+  const margin = z*10/Math.sqrt(widthN);
+  const lo = 50-margin, hi = 50+margin;
+  const rangeMin=20, rangeMax=80;
+  function pct(v){ return (v-rangeMin)/(rangeMax-rangeMin)*100; }
+  document.getElementById('widthRange').style.left = pct(lo)+'%';
+  document.getElementById('widthRange').style.width = (pct(hi)-pct(lo))+'%';
+  document.getElementById('widthPoint').style.left = pct(50)+'%';
+  document.getElementById('widthResult').innerHTML =
+    '<span class="k">신뢰구간</span><div class="formula mono">'+lo.toFixed(2)+' ≤ 𝑚 ≤ '+hi.toFixed(2)+'<br>폭 = '+(2*margin).toFixed(2)+'</div>';
+}
+renderWidth();
+
+/* ---------------- STEP 5: quiz ---------------- */
+const quizVals = ['56.08~63.92','58.04~61.96','50.00~70.00','40.00~80.00'];
+const correctAnswer = '56.08~63.92';
+function buildQuiz(){
+  const el = document.getElementById('quizOpts');
+  el.innerHTML='';
+  quizVals.forEach(v=>{
+    const b = document.createElement('button');
+    b.className='qopt';
+    b.textContent = v;
+    b.onclick = ()=>checkQuiz(v,b);
+    el.appendChild(b);
+  });
+}
+function checkQuiz(v, btn){
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('quizFeedback');
+  if(v===correctAnswer){
+    btn.classList.add('correct');
+    fb.textContent = '정답이에요! 🎉 60 ± 1.96×2 = 56.08 ~ 63.92';
+    fb.style.color = 'var(--teal)';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
+    fb.style.color = 'var(--coral)';
+    document.querySelectorAll('.qopt').forEach(b=>{ if(b.textContent===correctAnswer) b.classList.add('correct'); });
+  }
+}
+buildQuiz();
+function toggleSolution(){ document.getElementById('solutionBox').classList.toggle('show'); }
+</script>
+</body>
+</html>
