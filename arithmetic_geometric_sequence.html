@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>등차수열과 등비수열</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b1f33; --ink-soft:#696f89; --paper:#f5f6fb; --card:#ffffff;
+    --line:#dde0ef;
+    --main:#3d4e9c; --main-soft:#dee2f5;
+    --accent:#e2583e; --accent-soft:#fbdfd7;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:22px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:28px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(30,40,80,.04);
+  }
+  .card h2{font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #212c63 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f3beac; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:16px; text-align:center;
+    color:#9c3016; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:92px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:80px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .seq-row{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; justify-content:center;}
+  .seq-box{
+    min-width:44px; padding:8px 6px; text-align:center; border-radius:10px;
+    background:var(--paper); border:2px solid var(--line); font-family:'Space Mono',monospace;
+    font-size:13px; font-weight:700; color:var(--ink-soft); position:relative;
+  }
+  .seq-box.hi{background:var(--main); border-color:var(--main); color:#fff;}
+  .seq-box .idx{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-size:9.5px; background:var(--accent); color:#fff; padding:1px 5px; border-radius:8px;}
+
+  .readout-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0;}
+  .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
+  .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .readout .num{font-size:15px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:90px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">III. 수열 · 1단원</div>
+    <h1>등차수열과 등비수열</h1>
+    <p>일정한 규칙으로 나열된 수들의 비밀을 슬라이더로 직접 확인해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1 : 수열과 일반항 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>📚 수를 줄 세우면 보이는 규칙</h2>
+      <p>1, 3, 5, 7, 9, ... 처럼 일정한 규칙에 따라 나열된 수의 줄을 <b>수열</b>이라 하고, 각 수를 <b>항</b>이라 해요. 제n항을 식으로 나타낸 것이 <b>일반항</b> a<sub>n</sub>이에요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> 일반항으로 항 찾기</h2>
+      <p class="sub">일반항이 a<sub>n</sub> = 2n−1 인 수열입니다. n을 바꾸며 어떤 항이 나오는지 확인해 보세요.</p>
+
+      <div class="ctrl-row">
+        <label>n (몇째항)</label>
+        <input type="range" id="introN" min="1" max="10" step="1" value="4">
+        <span class="val mono" id="introNVal">4</span>
+      </div>
+
+      <div class="seq-row" id="introRow"></div>
+      <div class="formula-box" id="introFormula">a₄ = 2×4−1 = 7</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 : 등차수열 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 등차수열: 일정하게 더하기</h2>
+      <p class="sub">첫째항 a와 공차 d를 바꾸면 수열 전체가 바뀌어요. a<sub>n+1</sub> = a<sub>n</sub> + d</p>
+      <div class="formula-box" id="apFormula">a_n = a + (n-1)d</div>
+
+      <div class="ctrl-row">
+        <label>첫째항 a</label>
+        <input type="range" id="apA" min="-10" max="10" step="1" value="2">
+        <span class="val mono" id="apAVal">2</span>
+      </div>
+      <div class="ctrl-row">
+        <label>공차 d</label>
+        <input type="range" id="apD" min="-5" max="5" step="1" value="3">
+        <span class="val mono" id="apDVal">3</span>
+      </div>
+      <div class="ctrl-row">
+        <label>n (몇째항)</label>
+        <input type="range" id="apN" min="1" max="10" step="1" value="5">
+        <span class="val mono" id="apNVal">5</span>
+      </div>
+
+      <div class="seq-row" id="apRow"></div>
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">제n항 a_n</div><div class="num" id="apAn">14</div></div>
+        <div class="readout"><div class="lab">공차 d</div><div class="num" id="apDisplay">3</div></div>
+        <div class="readout"><div class="lab">제10항</div><div class="num" id="ap10">29</div></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 : 등차중항 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 등차중항: 가운데 숫자 맞히기</h2>
+      <p class="sub">세 수 a, b, c가 이 순서로 등차수열을 이루면, b를 a와 c의 등차중항이라 해요.</p>
+      <div class="formula-box">b = (a+c)/2</div>
+
+      <div class="svg-wrap"><svg id="svgMid" viewBox="0 0 360 120"></svg></div>
+
+      <div class="ctrl-row">
+        <label>a</label>
+        <input type="range" id="midA" min="-10" max="10" step="1" value="3">
+        <span class="val mono" id="midAVal">3</span>
+      </div>
+      <div class="ctrl-row">
+        <label>c</label>
+        <input type="range" id="midC" min="-10" max="20" step="1" value="15">
+        <span class="val mono" id="midCVal">15</span>
+      </div>
+
+      <div class="verify-row">
+        <div class="verify-cell"><div class="lab">등차중항 b</div><div class="num" id="midB">9</div></div>
+        <div class="verify-cell" id="vc-left"><div class="lab">b − a</div><div class="num">6</div></div>
+        <div class="verify-cell" id="vc-right"><div class="lab">c − b</div><div class="num">6</div></div>
+      </div>
+      <div class="verify-badge ok" id="midBadge">✓ 두 간격이 같아요!</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 : 등비수열 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 등비수열: 일정하게 곱하기</h2>
+      <p class="sub">첫째항 a와 공비 r을 바꾸면 수열 전체가 바뀌어요. a<sub>n+1</sub> = r × a<sub>n</sub></p>
+      <div class="formula-box">a_n = a × r^(n-1)</div>
+
+      <div class="ctrl-row">
+        <label>첫째항 a</label>
+        <input type="range" id="gpA" min="1" max="5" step="0.5" value="2">
+        <span class="val mono" id="gpAVal">2.0</span>
+      </div>
+      <div class="ctrl-row">
+        <label>공비 r</label>
+        <input type="range" id="gpR" min="-2" max="2" step="0.1" value="2">
+        <span class="val mono" id="gpRVal">2.0</span>
+      </div>
+      <div class="ctrl-row">
+        <label>n (몇째항)</label>
+        <input type="range" id="gpN" min="1" max="8" step="1" value="4">
+        <span class="val mono" id="gpNVal">4</span>
+      </div>
+
+      <div class="seq-row" id="gpRow"></div>
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">제n항 a_n</div><div class="num" id="gpAn">16</div></div>
+      </div>
+
+      <p class="sub" style="margin-top:16px;">0이 아닌 세 수 a, b, c가 등비수열을 이루면 b² = ac (등비중항)</p>
+      <div class="ctrl-row">
+        <label>a (양수)</label>
+        <input type="range" id="gmA" min="1" max="20" step="1" value="3">
+        <span class="val mono" id="gmAVal">3</span>
+      </div>
+      <div class="ctrl-row">
+        <label>c (양수)</label>
+        <input type="range" id="gmC" min="1" max="20" step="1" value="12">
+        <span class="val mono" id="gmCVal">12</span>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell"><div class="lab">등비중항 b=√(ac)</div><div class="num" id="gmB">6.00</div></div>
+        <div class="verify-cell ok"><div class="lab">b²</div><div class="num" id="gmB2">36.00</div></div>
+        <div class="verify-cell ok"><div class="lab">a×c</div><div class="num" id="gmAC">36.00</div></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5 : QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">다섯 문제를 풀며 배운 내용을 점검해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div>최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" id="restartBtn" style="display:none;">처음부터 다시</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmt(v){
+    if(Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+    return v.toFixed(2);
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var i = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (i===current ? " active" : (i<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  // =========================================================
+  // STEP 1: 수열과 일반항
+  // =========================================================
+  function renderSeqRow(container, terms, hiIndex){
+    while(container.firstChild) container.removeChild(container.firstChild);
+    terms.forEach(function(t, i){
+      var box = document.createElement("div");
+      box.className = "seq-box" + (i===hiIndex ? " hi" : "");
+      var idx = document.createElement("span");
+      idx.className = "idx"; idx.textContent = (i+1);
+      box.appendChild(idx);
+      var txt = document.createElement("span");
+      txt.textContent = fmt(t);
+      box.appendChild(txt);
+      container.appendChild(box);
+    });
+  }
+
+  function updateIntro(){
+    var n = parseInt($("introN").value,10);
+    $("introNVal").textContent = n;
+    var terms = [];
+    for(var i=1;i<=Math.max(8,n);i++){ terms.push(2*i-1); }
+    terms = terms.slice(0, Math.max(8,n));
+    renderSeqRow($("introRow"), terms, n-1);
+    $("introFormula").innerHTML = "a<sub>"+n+"</sub> = 2×"+n+"−1 = " + (2*n-1);
+  }
+  $("introN").addEventListener("input", updateIntro);
+  updateIntro();
+
+  // =========================================================
+  // STEP 2: 등차수열
+  // =========================================================
+  function updateAP(){
+    var a = parseFloat($("apA").value), d = parseFloat($("apD").value), n = parseInt($("apN").value,10);
+    $("apAVal").textContent = fmt(a); $("apDVal").textContent = fmt(d); $("apNVal").textContent = n;
+
+    var terms = [];
+    var count = Math.max(8, n);
+    for(var i=1;i<=count;i++){ terms.push(a + (i-1)*d); }
+    renderSeqRow($("apRow"), terms, n-1);
+
+    var an = a + (n-1)*d;
+    $("apAn").textContent = fmt(an);
+    $("apDisplay").textContent = fmt(d);
+    $("ap10").textContent = fmt(a + 9*d);
+    $("apFormula").innerHTML = "a<sub>n</sub> = " + fmt(a) + " + (n-1)×(" + fmt(d) + ")";
+  }
+  ["apA","apD","apN"].forEach(function(id){ $(id).addEventListener("input", updateAP); });
+  updateAP();
+
+  // =========================================================
+  // STEP 3: 등차중항
+  // =========================================================
+  var svgMid = $("svgMid");
+  function updateMid(){
+    var a = parseFloat($("midA").value), c = parseFloat($("midC").value);
+    $("midAVal").textContent = fmt(a); $("midCVal").textContent = fmt(c);
+    var b = (a+c)/2;
+    $("midB").textContent = fmt(b);
+    var leftGap = b-a, rightGap = c-b;
+    $("vc-left").querySelector(".num").textContent = fmt(leftGap);
+    $("vc-right").querySelector(".num").textContent = fmt(rightGap);
+    $("vc-left").classList.add("ok"); $("vc-right").classList.add("ok");
+
+    while(svgMid.firstChild) svgMid.removeChild(svgMid.firstChild);
+    var lo = Math.min(a,b,c), hi = Math.max(a,b,c);
+    var pad = (hi-lo)*0.15 + 1;
+    var xmin = lo-pad, xmax = hi+pad;
+    function sx(v){ return 20 + (v-xmin)/(xmax-xmin)*320; }
+    var y = 60;
+    svgMid.appendChild(el("line",{x1:20,y1:y,x2:340,y2:y, stroke:"#dde0ef","stroke-width":2}));
+    [["a",a,"#3d4e9c"],["b",b,"#e2583e"],["c",c,"#3d4e9c"]].forEach(function(pr){
+      var name=pr[0], val=pr[1], color=pr[2];
+      var px = sx(val);
+      svgMid.appendChild(el("line",{x1:px,y1:y-10,x2:px,y2:y+10, stroke:color,"stroke-width":3}));
+      svgMid.appendChild(el("circle",{cx:px,cy:y,r:6,fill:color}));
+      var lbl=el("text",{x:px,y:y-18,"font-size":13,"font-weight":700,fill:color,"text-anchor":"middle"});
+      lbl.textContent = name+"="+fmt(val);
+      svgMid.appendChild(lbl);
+    });
+  }
+  ["midA","midC"].forEach(function(id){ $(id).addEventListener("input", updateMid); });
+  updateMid();
+
+  // =========================================================
+  // STEP 4: 등비수열 + 등비중항
+  // =========================================================
+  function updateGP(){
+    var a = parseFloat($("gpA").value), r = parseFloat($("gpR").value), n = parseInt($("gpN").value,10);
+    if(Math.abs(r) < 0.05) r = r<0 ? -0.05 : 0.05;
+    $("gpAVal").textContent = fmt(a); $("gpRVal").textContent = fmt(r); $("gpNVal").textContent = n;
+
+    var terms = [];
+    var count = Math.max(6, n);
+    for(var i=1;i<=count;i++){ terms.push(a * Math.pow(r, i-1)); }
+    renderSeqRow($("gpRow"), terms, n-1);
+
+    var an = a * Math.pow(r, n-1);
+    $("gpAn").textContent = fmt(an);
+  }
+  ["gpA","gpR","gpN"].forEach(function(id){ $(id).addEventListener("input", updateGP); });
+  updateGP();
+
+  function updateGM(){
+    var a = parseFloat($("gmA").value), c = parseFloat($("gmC").value);
+    $("gmAVal").textContent = a; $("gmCVal").textContent = c;
+    var b = Math.sqrt(a*c);
+    $("gmB").textContent = b.toFixed(2);
+    $("gmB2").textContent = (b*b).toFixed(2);
+    $("gmAC").textContent = (a*c).toFixed(2);
+  }
+  ["gmA","gmC"].forEach(function(id){ $(id).addEventListener("input", updateGM); });
+  updateGM();
+
+  // =========================================================
+  // STEP 5: QUIZ
+  // =========================================================
+  var questions = [
+    {
+      q: "제3항이 11이고 제10항이 25인 등차수열의 일반항 a_n은?",
+      opts: ["2n+5","3n+2","2n+7","n+8"],
+      correct: 0,
+      exp: "a+2d=11, a+9d=25를 연립하면 a=7, d=2이므로 a_n=7+(n-1)×2=2n+5 입니다."
+    },
+    {
+      q: "세 수 3, a, 15가 이 순서로 등차수열을 이룰 때, a의 값은?",
+      opts: ["6","9","12","18"],
+      correct: 1,
+      exp: "a는 3과 15의 등차중항이므로 a=(3+15)/2=9 입니다."
+    },
+    {
+      q: "제2항이 −8이고 제5항이 512인 등비수열의 공비 r은?",
+      opts: ["2","−2","4","−4"],
+      correct: 3,
+      exp: "ar=−8, ar⁴=512 이므로 r³=512÷(−8)=−64, r이 실수이므로 r=−4 입니다."
+    },
+    {
+      q: "네 수 3, a, 12, b가 이 순서로 등비수열을 이룰 때 (단, a, b는 양수), b의 값은?",
+      opts: ["12","18","24","36"],
+      correct: 2,
+      exp: "a²=3×12=36에서 a=6(양수), 12²=ab=6b 에서 b=24 입니다."
+    },
+    {
+      q: "수열 1, 1, 1, 1, ... 에 대한 설명으로 옳은 것은?",
+      opts: ["등차수열이지만 등비수열은 아니다","등비수열이지만 등차수열은 아니다","등차수열이면서 등비수열이다","등차수열도 등비수열도 아니다"],
+      correct: 2,
+      exp: "공차가 0인 등차수열이면서, 동시에 공비가 1인 등비수열입니다."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  questions.forEach(function(item, qi){
+    var block = document.createElement("div");
+    block.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    block.appendChild(qt);
+
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+
+    item.opts.forEach(function(optText, oi){
+      var btn = document.createElement("button");
+      btn.className = "quiz-opt";
+      btn.textContent = optText;
+      btn.addEventListener("click", function(){
+        var opts = block.querySelectorAll(".quiz-opt");
+        opts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          opts[item.correct].classList.add("correct");
+        }
+        exp.style.display = "block";
+        answered++;
+        if(answered === questions.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+          $("restartBtn").style.display = "block";
+        }
+      });
+      block.appendChild(btn);
+    });
+    block.appendChild(exp);
+    quizArea.appendChild(block);
+  });
+  $("restartBtn").addEventListener("click", function(){ location.reload(); });
+
+})();
+</script>
+</body>
+</html>
