@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>함수의 극한에 대한 성질</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b1a12; --ink-soft:#8a746a; --paper:#faf5f2; --card:#ffffff;
+    --line:#ecdfd8;
+    --main:#7c2d12; --main-soft:#f2dcd2;
+    --accent:#0891b2; --accent-soft:#d6f0f5;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:21px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:28px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(90,40,10,.05);
+  }
+  .card h2{font-size:16.5px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #3f1507 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #93d2e2; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:15.5px; text-align:center;
+    color:#0b5a6b; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:100px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:78px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:110px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:13px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .readout-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0;}
+  .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
+  .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .readout .num{font-size:15px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:120px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13.5px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:9px 8px; margin:7px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--accent); background:var(--accent-soft); color:#0b5a6b; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn:disabled{opacity:.4; cursor:default;}
+  .mini-btn.filled{background:var(--main); color:#fff;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+  .warn{font-size:12.5px; color:#8a3a1a; background:#fdeee3; border-left:3px solid var(--bad); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · I단원 2강</div>
+    <h1>함수의 극한에 대한 성질</h1>
+    <p>사칙연산 성질로 0/0, ∞/∞ 꼴 극한값을 직접 계산해 봐요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 사칙연산 성질 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>따로 구해서 합쳐도 될까?</h2>
+      <p>lim f(x)와 lim g(x)가 각각 존재할 때, lim{f(x)+g(x)}는 그냥 두 극한값을 더한 것과 같을까요? 슬라이더로 직접 확인해 보세요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> f(x)=x², g(x)=2x, x→1일 때</h2>
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s1X" min="0.5" max="1.5" step="0.001" value="0.8">
+        <span class="val mono" id="s1XVal">0.800</span>
+      </div>
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">f(x)=x²</div><div class="num" id="s1FVal">-</div></div>
+        <div class="readout"><div class="lab">g(x)=2x</div><div class="num" id="s1GVal">-</div></div>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s1CellSum"><div class="lab">lim f + lim g</div><div class="num" id="s1SumVal">-</div></div>
+        <div class="verify-cell" id="s1CellFG"><div class="lab">lim {f(x)+g(x)}</div><div class="num" id="s1FGVal">-</div></div>
+      </div>
+      <div class="verify-badge" id="s1Badge">-</div>
+      <div class="formula-box">
+        lim{f+g}=lim f+lim g, &nbsp; lim{f−g}=lim f−lim g <br>
+        lim(fg)=lim f×lim g, &nbsp; lim(f/g)=lim f / lim g <span class="small">(단, lim g≠0)</span>
+      </div>
+      <div class="note">이 성질은 lim f(x), lim g(x)가 모두 존재할 때만 성립해요. 분모의 극한이 0이면 나눗셈 성질은 바로 쓸 수 없어요 — 그래서 다음 단계가 필요해요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 0/0 꼴 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 0/0 꼴의 극한값 구하기</h2>
+      <p class="sub">분자·분모가 모두 0에 가까워지면, 인수분해나 유리화로 공통 인수를 없앤 뒤 극한을 구해요.</p>
+
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s2ChipA">인수분해형</div>
+        <div class="toggle-chip" id="s2ChipB">유리화형</div>
+      </div>
+
+      <div class="formula-box" id="s2Target">lim<sub>x→2</sub> (x²+x−6)/(x−2)</div>
+
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s2X" min="1" max="3" step="0.001" value="1.5">
+        <span class="val mono" id="s2XVal">1.500</span>
+      </div>
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">x</div><div class="num" id="s2XRead">-</div></div>
+        <div class="readout"><div class="lab">함숫값</div><div class="num" id="s2FRead">-</div></div>
+      </div>
+
+      <div id="s2Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s2Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s2ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: ∞/∞ 꼴 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> ∞/∞ 꼴과 ∞−∞ 꼴</h2>
+      <p class="sub">분모의 최고차항으로 나누거나, 무리식을 유리화해서 극한값을 구해요. x가 아주 커질 때의 변화를 슬라이더로 확인해 보세요.</p>
+
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s3ChipA">(3x²+5x−1)/(2x²+3)</div>
+        <div class="toggle-chip" id="s3ChipB">√(x²+4x) − x</div>
+      </div>
+
+      <div class="ctrl-row">
+        <label>x의 크기</label>
+        <input type="range" id="s3Mag" min="0" max="4" step="1" value="0">
+        <span class="val mono" id="s3MagVal">x=10</span>
+      </div>
+      <div class="readout-grid">
+        <div class="readout"><div class="lab">x</div><div class="num" id="s3XRead">-</div></div>
+        <div class="readout"><div class="lab">함숫값</div><div class="num" id="s3FRead">-</div></div>
+      </div>
+      <div class="formula-box" id="s3Formula">lim<sub>x→∞</sub> (3x²+5x−1)/(2x²+3) = 3/2</div>
+      <div class="warn">주의! ∞−∞ 꼴은 함부로 0으로 계산하면 안 돼요. ∞는 수가 아니라 '한없이 커지는 상태'를 나타내는 기호이기 때문에, 반드시 식을 변형한 뒤 극한값을 구해야 해요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 미정계수 + 대소관계 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 극한값을 이용하여 미정계수 구하기</h2>
+      <p class="sub">등식 lim<sub>x→1</sub> (2x²+ax−6)/(x−1) = b 가 성립하도록 하는 상수 a, b를 찾아볼까요?</p>
+      <div id="s4Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s4Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s4ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span> 극한의 대소 관계 (조임정리)</h2>
+      <p class="sub">모든 양의 실수 x에서 (3x²+x)/(2x²+1) ≤ f(x) ≤ (3x²+2x+1)/(2x²+1)일 때, x→∞일 때 f(x)의 극한을 알아봐요.</p>
+      <div class="ctrl-row">
+        <label>x의 크기</label>
+        <input type="range" id="s5Mag" min="0" max="4" step="1" value="2">
+        <span class="val mono" id="s5MagVal">x=100</span>
+      </div>
+      <div class="svg-wrap"><svg id="s5Svg" viewBox="0 0 280 140"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell ok"><div class="lab">아래 함수</div><div class="num" id="s5Low">-</div></div>
+        <div class="verify-cell ok"><div class="lab">위 함수</div><div class="num" id="s5High">-</div></div>
+      </div>
+      <div class="formula-box">두 함수 모두 3/2에 수렴 → 사잇값 f(x)도 조여져서 lim<sub>x→∞</sub> f(x) = 3/2</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">6</span> 확인 퀴즈</h2>
+      <p class="sub">극한의 성질과 계산법을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmt(v){
+    if(!isFinite(v)) return v>0 ? "∞" : "−∞";
+    return (Math.round(v*1000)/1000).toString();
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var i = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (i===current ? " active" : (i<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 ---------- */
+  function updateStep1(){
+    var x = parseFloat($("s1X").value);
+    $("s1XVal").textContent = x.toFixed(3);
+    var f = x*x, g = 2*x;
+    $("s1FVal").textContent = fmt(f);
+    $("s1GVal").textContent = fmt(g);
+    var sum = 1 + 2; // lim f=1, lim g=2 at x->1
+    var fg = f + g;
+    $("s1SumVal").textContent = "1 + 2 = 3";
+    $("s1FGVal").textContent = fmt(fg);
+    var close = Math.abs(x-1) < 0.03;
+    $("s1CellSum").classList.toggle("ok", close);
+    $("s1CellFG").classList.toggle("ok", close);
+    var badge = $("s1Badge");
+    if(close){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ x가 1에 가까워질수록 {f(x)+g(x)}도 3에 가까워져요 — 두 방법이 일치!";
+    } else {
+      badge.className = "verify-badge";
+      badge.textContent = "x를 1 가까이 움직여 두 값을 비교해 보세요";
+    }
+  }
+  $("s1X").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 2 : 0/0 꼴 ---------- */
+  var s2Mode = "A";
+  var s2Steps = {
+    A: {
+      target: "lim<sub>x→2</sub> (x²+x−6)/(x−2)",
+      a: 2,
+      f: function(x){ return (x*x+x-6)/(x-2); },
+      lines: [
+        "f(x) = (x²+x−6)/(x−2) 라 하면 x≠2일 때",
+        "f(x) = (x−2)(x+3)/(x−2)",
+        "= x+3 &nbsp; (공통 인수 (x−2) 약분)",
+        "x가 2가 아니면서 2에 가까워질 때, f(x)=x+3은 5에 가까워지므로",
+        "lim (x²+x−6)/(x−2) = 5"
+      ],
+      answer: 5
+    },
+    B: {
+      target: "lim<sub>x→1</sub> (√(x+3)−2)/(x−1)",
+      a: 1,
+      f: function(x){ return (Math.sqrt(x+3)-2)/(x-1); },
+      lines: [
+        "분자와 분모에 √(x+3)+2 를 곱하면",
+        "= {(√(x+3)−2)(√(x+3)+2)} / {(x−1)(√(x+3)+2)}",
+        "= (x+3−4) / {(x−1)(√(x+3)+2)} = (x−1)/{(x−1)(√(x+3)+2)}",
+        "= 1/(√(x+3)+2) &nbsp; (공통 인수 (x−1) 약분)",
+        "x가 1에 가까워질 때 1/(√(x+3)+2) → 1/4"
+      ],
+      answer: 0.25
+    }
+  };
+  var s2LineIdx = 0;
+  function updateStep2Readout(){
+    var def = s2Steps[s2Mode];
+    var x = parseFloat($("s2X").value);
+    $("s2XRead").textContent = x.toFixed(3);
+    $("s2FRead").textContent = fmt(def.f(x));
+  }
+  function resetStep2Lines(){
+    s2LineIdx = 0;
+    $("s2Lines").innerHTML = "";
+    $("s2Btn").disabled = false;
+    $("s2Btn").classList.remove("filled");
+    $("s2Btn").textContent = "다음 줄 보기";
+  }
+  function renderStep2Line(){
+    var def = s2Steps[s2Mode];
+    if(s2LineIdx >= def.lines.length){
+      $("s2Btn").disabled = true;
+      $("s2Btn").classList.add("filled");
+      $("s2Btn").textContent = "✓ 풀이 완료";
+      return;
+    }
+    var isLast = (s2LineIdx === def.lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast?" hl":"");
+    line.innerHTML = def.lines[s2LineIdx];
+    $("s2Lines").appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s2LineIdx++;
+    if(isLast){
+      $("s2Btn").disabled = true;
+      $("s2Btn").classList.add("filled");
+      $("s2Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  function switchStep2(mode){
+    s2Mode = mode;
+    $("s2ChipA").classList.toggle("on", mode==="A");
+    $("s2ChipB").classList.toggle("on", mode==="B");
+    $("s2Target").innerHTML = s2Steps[mode].target;
+    $("s2X").min = mode==="A" ? 1 : 0.2;
+    $("s2X").max = mode==="A" ? 3 : 1.8;
+    $("s2X").value = mode==="A" ? 1.5 : 0.7;
+    updateStep2Readout();
+    resetStep2Lines();
+  }
+  $("s2X").addEventListener("input", updateStep2Readout);
+  $("s2Btn").addEventListener("click", renderStep2Line);
+  $("s2ResetBtn").addEventListener("click", resetStep2Lines);
+  $("s2ChipA").addEventListener("click", function(){ switchStep2("A"); });
+  $("s2ChipB").addEventListener("click", function(){ switchStep2("B"); });
+  switchStep2("A");
+
+  /* ---------- STEP 3 : ∞/∞, ∞-∞ ---------- */
+  var s3UseA = true;
+  var s3Mags = [10, 100, 1000, 10000, 100000];
+  function updateStep3(){
+    var idx = parseInt($("s3Mag").value,10);
+    var x = s3Mags[idx];
+    $("s3MagVal").textContent = "x=" + x;
+    $("s3XRead").textContent = x;
+    var val;
+    if(s3UseA){
+      val = (3*x*x+5*x-1)/(2*x*x+3);
+      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> (3x²+5x−1)/(2x²+3) = 3/2";
+    } else {
+      val = Math.sqrt(x*x+4*x) - x;
+      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> {√(x²+4x) − x} = 2";
+    }
+    $("s3FRead").textContent = fmt(val);
+  }
+  $("s3Mag").addEventListener("input", updateStep3);
+  $("s3ChipA").addEventListener("click", function(){
+    s3UseA = true;
+    $("s3ChipA").classList.add("on"); $("s3ChipB").classList.remove("on");
+    updateStep3();
+  });
+  $("s3ChipB").addEventListener("click", function(){
+    s3UseA = false;
+    $("s3ChipB").classList.add("on"); $("s3ChipA").classList.remove("on");
+    updateStep3();
+  });
+  updateStep3();
+
+  /* ---------- STEP 4 : 미정계수 ---------- */
+  var s4Lines = [
+    "lim<sub>x→1</sub> (x−1) = 0 이고 극한값이 존재하므로",
+    "분자도 x→1일 때 0에 가까워져야 함: lim(2x²+ax−6) = 0",
+    "2+a−6 = 0 ⟹ a = 4",
+    "a=4를 대입하면 (2x²+4x−6)/(x−1) = 2(x−1)(x+3)/(x−1) = 2(x+3)",
+    "lim<sub>x→1</sub> 2(x+3) = 2×4 = 8 &nbsp; ⟹ &nbsp; a=4, b=8"
+  ];
+  var s4Idx = 0;
+  function resetStep4(){
+    s4Idx = 0;
+    $("s4Lines").innerHTML = "";
+    $("s4Btn").disabled = false;
+    $("s4Btn").classList.remove("filled");
+    $("s4Btn").textContent = "다음 줄 보기";
+  }
+  function renderStep4Line(){
+    if(s4Idx >= s4Lines.length){ return; }
+    var isLast = (s4Idx === s4Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast?" hl":"");
+    line.innerHTML = s4Lines[s4Idx];
+    $("s4Lines").appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s4Idx++;
+    if(isLast){
+      $("s4Btn").disabled = true;
+      $("s4Btn").classList.add("filled");
+      $("s4Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s4Btn").addEventListener("click", renderStep4Line);
+  $("s4ResetBtn").addEventListener("click", resetStep4);
+  resetStep4();
+
+  /* ---------- STEP 5(섹션4의 카드2) : 조임정리 ---------- */
+  var s5Mags = [10, 100, 1000, 10000, 100000];
+  function drawSqueeze(x){
+    var svg = $("s5Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var low = (3*x*x+x)/(2*x*x+1);
+    var high = (3*x*x+2*x+1)/(2*x*x+1);
+    var mid = (low+high)/2;
+    var cy = 100, scale = 300;
+    svg.appendChild(el("line",{x1:10,y1:cy-1.5*scale/10,x2:270,y2:cy-1.5*scale/10, stroke:"#c9b8ae","stroke-width":1,"stroke-dasharray":"4,3"}));
+    var ly = cy - low*40, hy = cy - high*40;
+    svg.appendChild(el("line",{x1:20,y1:ly,x2:260,y2:ly, stroke:"#7c2d12","stroke-width":2}));
+    svg.appendChild(el("line",{x1:20,y1:hy,x2:260,y2:hy, stroke:"#0891b2","stroke-width":2}));
+    svg.appendChild(el("circle",{cx:140, cy:(ly+hy)/2, r:5, fill:"#e8702a"}));
+    var lab = el("text",{x:140,y:130,"text-anchor":"middle","font-size":11, fill:"#8a746a"});
+    lab.textContent = "아래(빨강)=" + low.toFixed(4) + ", 위(파랑)=" + high.toFixed(4) + " — 간격이 점점 좁아져요";
+    svg.appendChild(lab);
+  }
+  function updateStep5(){
+    var idx = parseInt($("s5Mag").value,10);
+    var x = s5Mags[idx];
+    $("s5MagVal").textContent = "x=" + x;
+    var low = (3*x*x+x)/(2*x*x+1);
+    var high = (3*x*x+2*x+1)/(2*x*x+1);
+    $("s5Low").textContent = fmt(low);
+    $("s5High").textContent = fmt(high);
+    drawSqueeze(x);
+  }
+  $("s5Mag").addEventListener("input", updateStep5);
+  updateStep5();
+
+  /* ---------- STEP 5(실제) : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "lim(x→a) f(x)=L, lim(x→a) g(x)=M (L, M은 실수)일 때, lim(x→a){f(x)×g(x)}의 값은?",
+      opts: ["L+M", "L−M", "LM", "L/M"],
+      correct: 2,
+      exp: "극한의 성질에 따라 lim{f(x)g(x)} = lim f(x) × lim g(x) = LM이에요."
+    },
+    {
+      q: "lim(x→2) (x²+x−6)/(x−2) 을 구하는 가장 알맞은 방법은?",
+      opts: ["분모의 최고차항으로 나눈다", "분자를 인수분해하여 공통 인수를 약분한다", "그래프를 그려 어림짐작한다", "x=2를 그대로 대입한다"],
+      correct: 1,
+      exp: "x→2일 때 분자, 분모가 모두 0에 가까워지는 0/0 꼴이므로, 분자를 인수분해해 (x−2)를 약분한 후 극한값을 구해요."
+    },
+    {
+      q: "lim(x→∞) (3x²+5x−1)/(2x²+3) 을 구할 때 사용하는 방법은?",
+      opts: ["분자, 분모를 x²으로 나눈다", "양변에 x를 곱한다", "분모를 0으로 둔다", "그냥 계수만 더한다"],
+      correct: 0,
+      exp: "∞/∞ 꼴에서는 분모의 최고차항(x²)으로 분자, 분모를 나누어 lim 1/x=0을 이용해 극한값을 구해요. 답은 3/2예요."
+    },
+    {
+      q: "∞−∞ 꼴의 극한에 대한 설명으로 옳은 것은?",
+      opts: ["항상 0이다", "항상 ∞이다", "∞는 수가 아니므로 식을 변형하지 않고는 값을 알 수 없다", "항상 음수가 된다"],
+      correct: 2,
+      exp: "∞는 수가 아니라 한없이 커지는 상태를 나타내는 기호이므로 ∞−∞=0처럼 계산하면 안 돼요. 유리화 등으로 식을 변형한 후 극한값을 구해야 해요."
+    },
+    {
+      q: "모든 양의 실수 x에서 (3x²+x)/(2x²+1) ≤ f(x) ≤ (3x²+2x+1)/(2x²+1)이고 양 끝 함수가 모두 x→∞일 때 3/2에 수렴한다면, lim(x→∞) f(x)의 값은?",
+      opts: ["구할 수 없다", "0", "3/2", "∞"],
+      correct: 2,
+      exp: "극한의 대소 관계(조임정리)에 의해 f(x)가 두 함수 사이에 끼여 있고 양 끝이 같은 값에 수렴하면, f(x)도 그 값 3/2에 수렴해요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
