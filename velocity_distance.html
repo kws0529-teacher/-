@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>속도와 거리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2128; --ink-soft:#6b7280; --paper:#f5f6f8; --card:#ffffff;
+    --line:#e2e5ea;
+    --main:#0c4a6e; --main-soft:#d8e6ee;
+    --accent:#f59e0b; --accent-soft:#fdecd3;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:19px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:5px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:24px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(20,20,30,.05);
+  }
+  .card h2{font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+  .card h3{font-size:14.5px; margin:16px 0 4px; color:var(--main);}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #082f49 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f3c47c; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:14.5px; text-align:center;
+    color:#92400e; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:76px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:78px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff; word-break:break-word;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:90px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell.bad{border-color:var(--bad); background:#fcebeb;}
+  .verify-cell .lab{font-size:11px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--main); background:var(--main-soft); color:#073247; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--main); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅲ단원 5강</div>
+    <h1>속도와 거리</h1>
+    <p>속도를 적분하면 위치의 변화량, 속도의 절댓값을 적분하면 이동한 거리예요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 위치 = 출발 위치 + 속도의 정적분 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>위치 x(t) = x₀ + ∫₀ᵗ v(τ)dτ</h2>
+      <p>수직선 위를 움직이는 점 P가 시각 t=0일 때 위치 x₀에서 출발하여 속도 v(t)로 움직일 때, 시각 t에서의 위치는 출발 위치에 속도의 정적분(위치의 변화량)을 더해 구해요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> x₀=1에서 출발해 v(t)=4t−3 으로 움직이는 점 P</h2>
+      <p class="sub">시각 t를 움직여 점 P의 위치가 어떻게 변하는지 확인해요. 위치는 x(t)=1+∫₀ᵗ(4τ−3)dτ=1+2t²−3t 예요.</p>
+      <div class="ctrl-row">
+        <label>시각 t</label>
+        <input type="range" id="s1T" min="0" max="30" step="1" value="0">
+        <span class="val mono" id="s1TVal">0.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s1Svg" viewBox="0 0 280 90"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s1VCell"><div class="lab">속도 v(t)</div><div class="num" id="s1V">-</div></div>
+        <div class="verify-cell" id="s1XCell"><div class="lab">위치 x(t)</div><div class="num" id="s1X">-</div></div>
+      </div>
+      <div class="verify-badge" id="s1Badge">-</div>
+      <div class="formula-box">t=2일 때 위치 x(2)=1+2×2²−3×2=1+8−6=3
+        <span class="small">슬라이더를 t=2.0에 맞춰 직접 확인해 보세요</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 스스로 하기 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 스스로 하기</h2>
+      <p class="sub">위치의 변화량(변위)을 직접 계산해 보고, 답을 골라 확인해요.</p>
+
+      <h3>문제 A. 위치 구하기</h3>
+      <p>점 Q가 x₀=2에서 출발하여 속도 v(t)=t/2−1 로 움직일 때, t=4일 때 점 Q의 위치는?</p>
+      <div class="toggle-row">
+        <div class="toggle-chip" id="s2AA" data-v="0">0</div>
+        <div class="toggle-chip" id="s2AB" data-v="2">2</div>
+        <div class="toggle-chip" id="s2AC" data-v="4">4</div>
+        <div class="toggle-chip" id="s2AD" data-v="6">6</div>
+      </div>
+      <div class="verify-badge" id="s2ABadge">정답을 골라보세요.</div>
+
+      <h3>문제 B. 위치의 변화량 구하기</h3>
+      <p>점 R가 속도 v(t)=2t−5 로 움직일 때, t=2에서 t=3까지 점 R의 위치의 변화량(변위) ∫₂³v(t)dt 은?</p>
+      <div class="toggle-row">
+        <div class="toggle-chip" id="s2BA" data-v="-1">−1</div>
+        <div class="toggle-chip" id="s2BB" data-v="0">0</div>
+        <div class="toggle-chip" id="s2BC" data-v="1">1</div>
+        <div class="toggle-chip" id="s2BD" data-v="2">2</div>
+      </div>
+      <div class="verify-badge" id="s2BBadge">정답을 골라보세요.</div>
+      <div class="note">문제 B는 v(t)가 t=2.5를 기준으로 부호가 바뀌어요. 위치의 변화량(변위)은 0이지만, 점 R는 실제로는 멈추지 않고 방향을 바꿔 움직였으므로 이동한 거리는 0이 아니에요. 변위와 거리는 서로 다른 개념이에요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 예제 - 제동 열차 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 예제: 제동 열차가 정지할 때까지 이동한 거리</h2>
+      <p class="sub">달리던 열차가 제동을 건 후 t초 동안의 속도가 v(t)=14−2t(m/s)일 때, 열차가 정지할 때까지 걸린 시간과 그동안 이동한 거리를 구해요.</p>
+      <div class="ctrl-row">
+        <label>시각 t</label>
+        <input type="range" id="s3T" min="0" max="70" step="1" value="0">
+        <span class="val mono" id="s3TVal">0.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s3Svg" viewBox="0 0 280 150"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s3VCell"><div class="lab">속도 v(t)</div><div class="num" id="s3V">-</div></div>
+        <div class="verify-cell" id="s3SCell"><div class="lab">이동거리 s(t)</div><div class="num" id="s3S">-</div></div>
+      </div>
+      <div class="verify-badge" id="s3Badge">-</div>
+      <div id="s3Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s3Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s3ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 예제 - 공을 쏘아 올린 최고 높이 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 문제: 공을 쏘아 올린 최고 높이</h2>
+      <p class="sub">지면에서 4m 높이의 발사대에서 공을 쏘아 올렸을 때, t초 후 공의 속도가 v(t)=30−10t(m/s)일 때, 공이 최고 높이에 도달하는 시각과 그때의 높이를 구해요.</p>
+      <div class="ctrl-row">
+        <label>시각 t</label>
+        <input type="range" id="s4T" min="0" max="60" step="1" value="0">
+        <span class="val mono" id="s4TVal">0.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s4Svg" viewBox="0 0 280 150"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s4VCell"><div class="lab">속도 v(t)</div><div class="num" id="s4V">-</div></div>
+        <div class="verify-cell" id="s4XCell"><div class="lab">높이 x(t)</div><div class="num" id="s4X">-</div></div>
+      </div>
+      <div class="verify-badge" id="s4Badge">-</div>
+      <div class="note">최고 높이에서는 공이 순간적으로 멈추므로 속도 v=0 이에요. v=30−10t=0 ⟹ t=3일 때 최고 높이 x(3)=4+30×3−5×3²=4+90−45=49(m)에 도달해요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">속도와 거리를 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : x(t)=1+2t²-3t, v(t)=4t-3 ---------- */
+  function v1(t){ return 4*t-3; }
+  function x1(t){ return 1+2*t*t-3*t; }
+  /* over t in [0,3], x1 ranges: vertex at t=0.75 -> x=-0.125, endpoints
+     x(0)=1, x(3)=10. Use a track range wide enough to hold [-0.125,10]
+     with margin, mapped directly onto the horizontal strip (no 0-based
+     clipping of this off-center range). */
+  var S1_TRACK_MIN=-1, S1_TRACK_MAX=11;
+  function drawStep1(t){
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el("line",{x1:10,y1:45,x2:270,y2:45,stroke:"#d6dae0","stroke-width":1.5}));
+    var xt = x1(t);
+    var pxPos = 20 + (xt-S1_TRACK_MIN)/(S1_TRACK_MAX-S1_TRACK_MIN)*240;
+    pxPos = Math.max(14, Math.min(266, pxPos));
+    var vt = v1(t);
+    var color = vt>0.01 ? "#1f8a5c" : (vt< -0.01 ? "#c23b3b" : "#6b7280");
+    svg.appendChild(el("circle",{cx:pxPos, cy:45, r:7, fill:color}));
+    svg.appendChild(el("text",{x:pxPos, y:30, "font-size":10, fill:color, "text-anchor":"middle"})).textContent = "P";
+    svg.appendChild(el("text",{x:20, y:70, "font-size":9, fill:"#6b7280"})).textContent = "← 음의 방향";
+    svg.appendChild(el("text",{x:200, y:70, "font-size":9, fill:"#6b7280"})).textContent = "양의 방향 →";
+  }
+  function updateStep1(){
+    var t = parseInt($("s1T").value,10)/10;
+    $("s1TVal").textContent = t.toFixed(1);
+    drawStep1(t);
+    var vt = v1(t), xt = x1(t);
+    $("s1V").textContent = vt.toFixed(2);
+    $("s1X").textContent = xt.toFixed(2);
+    $("s1VCell").className = "verify-cell" + (vt>0.01?" ok":(vt<-0.01?" bad":""));
+    var badge = $("s1Badge");
+    if(Math.abs(vt)<0.05){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 속도 v=0 — 운동 방향이 바뀌는 순간이에요 (t=" + t.toFixed(2) + ")";
+    } else if(vt>0){
+      badge.className = "verify-badge ok";
+      badge.textContent = "점 P가 양의 방향으로 움직이고 있어요 (v>0)";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "점 P가 음의 방향으로 움직이고 있어요 (v<0)";
+    }
+  }
+  $("s1T").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 2 : 스스로 하기 ---------- */
+  function fSelfA(t){ return 2 + t*t/4 - t; } /* x0=2, v=t/2-1 -> x=2+t^2/4-t */
+  ["A","B","C","D"].forEach(function(key){
+    $("s2A"+key).addEventListener("click", function(){
+      ["A","B","C","D"].forEach(function(k){ $("s2A"+k).classList.toggle("on", k===key); });
+      var chosen = parseFloat($("s2A"+key).dataset.v);
+      var actual = fSelfA(4);
+      var badge = $("s2ABadge");
+      if(Math.abs(chosen-actual)<0.001){
+        badge.className = "verify-badge ok";
+        badge.textContent = "✓ 정답이에요! x(4)=2+4²/4−4=2+4−4=2";
+      } else {
+        badge.className = "verify-badge bad";
+        badge.textContent = "다시 생각해 보세요. x(t)=2+∫₀ᵗ(τ/2−1)dτ=2+t²/4−t 예요.";
+      }
+    });
+  });
+  function displacementB(){
+    /* ∫2^3 (2t-5) dt = [t^2-5t] from 2 to 3 = (9-15)-(4-10) = -6-(-6) = 0 */
+    return (9-15)-(4-10);
+  }
+  ["A","B","C","D"].forEach(function(key){
+    $("s2B"+key).addEventListener("click", function(){
+      ["A","B","C","D"].forEach(function(k){ $("s2B"+k).classList.toggle("on", k===key); });
+      var chosen = parseFloat($("s2B"+key).dataset.v);
+      var actual = displacementB();
+      var badge = $("s2BBadge");
+      if(Math.abs(chosen-actual)<0.001){
+        badge.className = "verify-badge ok";
+        badge.textContent = "✓ 정답이에요! ∫₂³(2t−5)dt=[t²−5t]₂³=(9−15)−(4−10)=0";
+      } else {
+        badge.className = "verify-badge bad";
+        badge.textContent = "다시 생각해 보세요. ∫₂³(2t−5)dt=[t²−5t]₂³ 을 직접 계산해 보세요.";
+      }
+    });
+  });
+
+  /* ---------- STEP 3 : 제동 열차 ---------- */
+  function v3(t){ return t<=7 ? 14-2*t : 0; }
+  function s3(t){ var tc = Math.min(t,7); return 14*tc - tc*tc; }
+  /* v ranges [0,14] over t in [0,7]; distance s ranges [0,49]; both
+     start at 0 so a 0-based scale is safe here (unlike the far-from-zero
+     cases noted in project memory). */
+  var S3_CX=30, S3_CY=135, S3_SX=(260-30)/7, S3_SY=(135-15)/14;
+  function drawStep3(t){
+    var svg = $("s3Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el("line",{x1:S3_CX,y1:S3_CY,x2:270,y2:S3_CY,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:S3_CX,y1:10,x2:S3_CX,y2:S3_CY,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("text",{x:S3_CX-6, y:18, "font-size":9, fill:"#6b7280", "text-anchor":"end"})).textContent = "v(m/s)";
+    svg.appendChild(el("text",{x:266, y:S3_CY+12, "font-size":9, fill:"#6b7280", "text-anchor":"end"})).textContent = "t(s)";
+    /* full v-t line from (0,14) to (7,0) */
+    var p0 = [S3_CX, S3_CY-14*S3_SY];
+    var p1 = [S3_CX+7*S3_SX, S3_CY];
+    svg.appendChild(el("line",{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1], stroke:"#1f2937","stroke-width":2}));
+    /* shaded area swept so far (distance traveled), a triangle/trapezoid from 0 to t */
+    var tClamped = Math.min(t,7);
+    if(tClamped>0.001){
+      var vAtT = 14-2*tClamped;
+      var pts = [[S3_CX,S3_CY],[S3_CX,S3_CY-14*S3_SY],[S3_CX+tClamped*S3_SX, S3_CY-vAtT*S3_SY],[S3_CX+tClamped*S3_SX,S3_CY]];
+      svg.appendChild(el("polygon",{points:pts.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#f59e0b", opacity:0.25}));
+    }
+    var vt = tClamped<=7 ? (14-2*tClamped) : 0;
+    var px = S3_CX+tClamped*S3_SX, py = S3_CY-vt*S3_SY;
+    svg.appendChild(el("circle",{cx:px, cy:py, r:5, fill: t>=7 ? "#c23b3b" : "#0c4a6e"}));
+  }
+  function updateStep3(){
+    var t = parseInt($("s3T").value,10)/10;
+    $("s3TVal").textContent = t.toFixed(1);
+    drawStep3(t);
+    var stopped = t>=7;
+    var vt = v3(t), st = s3(t);
+    $("s3V").textContent = vt.toFixed(1);
+    $("s3S").textContent = st.toFixed(1);
+    $("s3VCell").className = "verify-cell" + (stopped ? " ok" : "");
+    var badge = $("s3Badge");
+    if(stopped){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 열차가 완전히 정지했어요 (t=7, v=0, 이동거리 49m)";
+    } else {
+      badge.className = "verify-badge";
+      badge.textContent = "열차가 아직 감속하며 움직이고 있어요";
+    }
+  }
+  $("s3T").addEventListener("input", updateStep3);
+  updateStep3();
+
+  var s3Lines = [
+    "열차가 정지할 때 v(t)=0 이므로 14−2t=0에서 t=7",
+    "이동거리는 s=∫₀⁷v(t)dt=∫₀⁷(14−2t)dt",
+    "=[14t−t²]₀⁷=14×7−7²=98−49=49",
+    "따라서 열차는 제동 후 7초 만에 정지하고, 그동안 49m를 이동했다"
+  ];
+  var s3Step = 0;
+  function renderS3(){
+    var box = $("s3Lines");
+    if(s3Step >= s3Lines.length) return;
+    var isLast = (s3Step===s3Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s3Lines[s3Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s3Step++;
+    if(s3Step>=s3Lines.length){
+      $("s3Btn").disabled = true;
+      $("s3Btn").classList.add("filled");
+      $("s3Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s3Btn").addEventListener("click", renderS3);
+  $("s3ResetBtn").addEventListener("click", function(){
+    s3Step = 0;
+    $("s3Lines").innerHTML = "";
+    $("s3Btn").disabled = false;
+    $("s3Btn").classList.remove("filled");
+    $("s3Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 4 : 공을 쏘아 올린 최고 높이 ---------- */
+  function v4(t){ return 30-10*t; }
+  function x4(t){ return 4+30*t-5*t*t; }
+  /* over t in [0,6], x4 ranges [4,49] (min 4 at both endpoints by symmetry
+     about the vertex t=3, max 49 at t=3). This range sits far from 0, so
+     (per the project's known SVG-mapping pitfall) a 0-based scale would
+     clip it; instead solve cy/sy so [4,49] maps into the usable vertical
+     band of the viewBox, with the ground reference line drawn at the
+     launch height (4), not at 0. */
+  var S4_CX=20, S4_SX=(260-20)/6;
+  var S4_SY = (140-16)/(49-4);
+  var S4_CY = 16 + 49*S4_SY;
+  function s4py(xt){ return S4_CY - xt*S4_SY; }
+  function drawStep4(t){
+    var svg = $("s4Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el("line",{x1:S4_CX,y1:s4py(4),x2:270,y2:s4py(4),stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:S4_CX,y1:10,x2:S4_CX,y2:145,stroke:"#d6dae0","stroke-width":1}));
+    var pts = [];
+    for(var i=0;i<=60;i++){
+      var tt = i/10;
+      var xt = x4(tt);
+      pts.push([S4_CX+tt*S4_SX, s4py(xt)]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    var xt = x4(t);
+    var px = S4_CX+t*S4_SX, py = s4py(xt);
+    var atPeak = Math.abs(v4(t))<0.3;
+    svg.appendChild(el("circle",{cx:px, cy:py, r:5, fill: atPeak ? "#f59e0b" : "#0c4a6e"}));
+    /* mark true peak at t=3 */
+    svg.appendChild(el("circle",{cx:S4_CX+3*S4_SX, cy:s4py(49), r:3.5, fill:"#f59e0b", opacity:0.35}));
+  }
+  function updateStep4(){
+    var t = parseInt($("s4T").value,10)/10;
+    $("s4TVal").textContent = t.toFixed(1);
+    drawStep4(t);
+    var vt = v4(t), xt = x4(t);
+    $("s4V").textContent = vt.toFixed(1);
+    $("s4X").textContent = xt.toFixed(1);
+    var atPeak = Math.abs(vt)<0.3;
+    $("s4VCell").className = "verify-cell" + (atPeak ? " ok" : "");
+    $("s4XCell").className = "verify-cell" + (atPeak ? " ok" : "");
+    var badge = $("s4Badge");
+    if(atPeak){
+      badge.className = "verify-badge ok";
+      badge.textContent = "✓ 속도 v=0 — 최고 높이 49m에 도달했어요 (t=3)";
+    } else if(vt>0){
+      badge.className = "verify-badge";
+      badge.textContent = "공이 올라가고 있어요 (v>0)";
+    } else {
+      badge.className = "verify-badge bad";
+      badge.textContent = "공이 내려오고 있어요 (v<0)";
+    }
+  }
+  $("s4T").addEventListener("input", updateStep4);
+  updateStep4();
+
+  /* ---------- STEP 5 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "수직선 위를 움직이는 점 P의 시각 t=0에서의 위치가 x₀이고 속도가 v(t)일 때, 시각 t에서의 위치 x(t)를 나타내는 식은?",
+      opts: ["x₀+∫₀ᵗv(t)dt", "x₀×∫₀ᵗv(t)dt", "∫₀ᵗx₀v(t)dt", "v(t)의 평균값"],
+      correct: 0,
+      exp: "위치는 출발 위치에 속도의 정적분(위치의 변화량)을 더한 x(t)=x₀+∫₀ᵗv(t)dt 로 구해요."
+    },
+    {
+      q: "점 P가 시각 t=a에서 t=b까지 움직인 거리(이동거리) s를 구하는 식은?",
+      opts: ["∫ₐᵇv(t)dt", "∫ₐᵇ|v(t)|dt", "|∫ₐᵇv(t)dt|", "v(b)−v(a)"],
+      correct: 1,
+      exp: "속도의 부호가 바뀌어도 실제 이동한 거리는 항상 양수이므로 s=∫ₐᵇ|v(t)|dt로 구해요. 방향을 고려한 위치의 변화량(변위)과 구분해야 해요."
+    },
+    {
+      q: "점 P가 x₀=1에서 출발해 속도 v(t)=4t−3으로 움직일 때, t=1에서의 위치는?",
+      opts: ["0", "1", "−1", "2"],
+      correct: 0,
+      exp: "x(t)=1+∫₀ᵗ(4τ−3)dτ=1+2t²−3t 이므로 x(1)=1+2−3=0 이에요."
+    },
+    {
+      q: "제동 후 t초 동안의 속도가 v(t)=14−2t(m/s)인 열차가 정지할 때까지 이동한 거리는?",
+      opts: ["14m", "49m", "98m", "7m"],
+      correct: 1,
+      exp: "v=0이 되는 t=7까지 s=∫₀⁷(14−2t)dt=[14t−t²]₀⁷=98−49=49(m)예요."
+    },
+    {
+      q: "지면에서 4m 높이에서 쏘아 올린 공의 속도가 v(t)=30−10t(m/s)일 때, 공이 최고 높이에 도달하는 시각과 그때의 높이는?",
+      opts: ["t=2, 44m", "t=3, 49m", "t=3, 90m", "t=6, 4m"],
+      correct: 1,
+      exp: "최고 높이에서 v=30−10t=0이므로 t=3이고, 높이는 x(3)=4+90−45=49(m)예요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
