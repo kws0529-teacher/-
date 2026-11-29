@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>수열의 합</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132730; --ink-soft:#5e7b84; --paper:#f2f9fa; --card:#ffffff;
+    --line:#d7e9ec;
+    --main:#0e7490; --main-soft:#d9eef3;
+    --accent:#be185d; --accent-soft:#fbdce9;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:22px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:28px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(10,60,70,.04);
+  }
+  .card h2{font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #0b3a47 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #f0a8c6; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:16px; text-align:center;
+    color:#8a0d44; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:92px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:70px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .seq-row{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; justify-content:center;}
+  .seq-box{
+    min-width:40px; padding:7px 5px; text-align:center; border-radius:9px;
+    background:var(--paper); border:2px solid var(--line); font-family:'Space Mono',monospace;
+    font-size:12.5px; font-weight:700; color:var(--ink-soft);
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0;}
+  .toggle-chip{
+    flex:1; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:13.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .readout-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0;}
+  .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
+  .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .readout .num{font-size:15px; font-weight:700; font-family:'Space Mono',monospace;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:120px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+
+  .telescope-list{font-family:'Space Mono',monospace; font-size:13px; line-height:2; text-align:center; margin:12px 0; word-break:break-all;}
+  .telescope-list .cancel{color:#c7c7c7; text-decoration:line-through;}
+  .telescope-list .keep{color:var(--accent); font-weight:700;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">III. 수열 · 2단원</div>
+    <h1>수열의 합</h1>
+    <p>합의 기호 Σ와 여러 가지 수열의 합 공식을 직접 확인해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1 : 합의 기호 시그마 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>Σ 긴 덧셈을 한 글자로</h2>
+      <p>2+4+6+⋯+20처럼 긴 덧셈도 합의 기호 Σ를 쓰면 짧게 나타낼 수 있어요: <b>Σ(k=1→n) 2k</b></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> n을 바꾸며 합 확인하기</h2>
+      <p class="sub">아래 수열은 a<sub>k</sub> = 2k 입니다. n을 조절해 Σ(k=1→n) 2k 의 값을 확인해 보세요.</p>
+
+      <div class="ctrl-row">
+        <label>n</label>
+        <input type="range" id="s1N" min="2" max="12" step="1" value="10">
+        <span class="val mono" id="s1NVal">10</span>
+      </div>
+
+      <div class="seq-row" id="s1Row"></div>
+      <div class="formula-box" id="s1Formula">Σ(k=1→10) 2k = 2+4+⋯+20 = 110</div>
+      <p class="note">Σ(k=1→n) 2k = 2×Σk = 2×n(n+1)/2 = n(n+1) 공식으로도 똑같이 구할 수 있어요.</p>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 : Σ의 성질 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> Σ의 성질 검증하기</h2>
+      <p class="sub">수열 a<sub>k</sub>=k, b<sub>k</sub>=k² 에 대해 n과 상수 c를 바꾸며 Σ의 성질이 항상 성립하는지 확인해요.</p>
+
+      <div class="ctrl-row">
+        <label>n</label>
+        <input type="range" id="s2N" min="2" max="6" step="1" value="4">
+        <span class="val mono" id="s2NVal">4</span>
+      </div>
+      <div class="ctrl-row">
+        <label>상수 c</label>
+        <input type="range" id="s2C" min="-3" max="3" step="1" value="2">
+        <span class="val mono" id="s2CVal">2</span>
+      </div>
+
+      <div class="formula-box" id="s2Formula">Σ(a_k+b_k) = Σa_k + Σb_k</div>
+      <div class="verify-row">
+        <div class="verify-cell" id="vc-direct1"><div class="lab">직접 계산: Σ(a_k+b_k)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-split1"><div class="lab">분배: Σa_k+Σb_k</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell" id="vc-direct2"><div class="lab">직접 계산: Σ(c·a_k)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-split2"><div class="lab">분배: c·Σa_k</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="s2Badge">✓ 두 방법의 값이 모두 일치해요!</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 : 자연수의 거듭제곱의 합 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 자연수의 거듭제곱의 합</h2>
+      <p class="sub">1부터 n까지 자연수의 거듭제곱의 합을 공식으로 구할 수 있어요. 차수를 선택하고 n을 바꿔 보세요.</p>
+
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="chipP1">Σk</div>
+        <div class="toggle-chip" id="chipP2">Σk²</div>
+        <div class="toggle-chip" id="chipP3">Σk³</div>
+      </div>
+
+      <div class="svg-wrap"><svg id="svgPower" viewBox="0 0 360 180"></svg></div>
+
+      <div class="ctrl-row">
+        <label>n</label>
+        <input type="range" id="s3N" min="1" max="12" step="1" value="6">
+        <span class="val mono" id="s3NVal">6</span>
+      </div>
+
+      <div class="formula-box" id="s3Formula">Σk = n(n+1)/2</div>
+      <div class="verify-row">
+        <div class="verify-cell" id="vc-p-direct"><div class="lab">직접 더한 값</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-p-formula"><div class="lab">공식으로 구한 값</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="s3Badge">✓ 두 값이 일치해요!</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 : 망원급수 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 부분분수로 줄줄이 상쇄되는 합</h2>
+      <p class="sub">1/(k(k+1)) = 1/k − 1/(k+1) 로 바꾸면, 가운데 항들이 모두 사라져요 (망원급수).</p>
+      <div class="formula-box">1/(1×2) + 1/(2×3) + ⋯ + 1/(n(n+1)) = n/(n+1)</div>
+
+      <div class="ctrl-row">
+        <label>n</label>
+        <input type="range" id="s4N" min="1" max="15" step="1" value="4">
+        <span class="val mono" id="s4NVal">4</span>
+      </div>
+
+      <div class="telescope-list" id="s4List"></div>
+
+      <div class="verify-row">
+        <div class="verify-cell" id="vc-tel-direct"><div class="lab">직접 더한 값</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-tel-formula"><div class="lab">공식 n/(n+1)</div><div class="num">-</div></div>
+      </div>
+      <div class="verify-badge ok" id="s4Badge">✓ 두 값이 일치해요!</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5 : QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">다섯 문제를 풀며 배운 내용을 점검해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div>최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" id="restartBtn" style="display:none;">처음부터 다시</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var i = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (i===current ? " active" : (i<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  function renderSeqRow(container, terms){
+    while(container.firstChild) container.removeChild(container.firstChild);
+    terms.forEach(function(t){
+      var box = document.createElement("div");
+      box.className = "seq-box";
+      box.textContent = t;
+      container.appendChild(box);
+    });
+  }
+
+  // =========================================================
+  // STEP 1
+  // =========================================================
+  function updateS1(){
+    var n = parseInt($("s1N").value,10);
+    $("s1NVal").textContent = n;
+    var terms = [];
+    var sum = 0;
+    for(var k=1;k<=n;k++){ terms.push(2*k); sum += 2*k; }
+    renderSeqRow($("s1Row"), terms);
+    $("s1Formula").innerHTML = "Σ(k=1→"+n+") 2k = " + terms.join("+") + " = " + sum;
+  }
+  $("s1N").addEventListener("input", updateS1);
+  updateS1();
+
+  // =========================================================
+  // STEP 2
+  // =========================================================
+  function updateS2(){
+    var n = parseInt($("s2N").value,10), c = parseFloat($("s2C").value);
+    $("s2NVal").textContent = n; $("s2CVal").textContent = c;
+
+    var sumA=0, sumB=0, sumDirect1=0, sumDirect2=0;
+    for(var k=1;k<=n;k++){
+      var a=k, b=k*k;
+      sumA += a; sumB += b;
+      sumDirect1 += (a+b);
+      sumDirect2 += c*a;
+    }
+    var sumSplit1 = sumA+sumB;
+    var sumSplit2 = c*sumA;
+
+    $("vc-direct1").querySelector(".num").textContent = sumDirect1;
+    $("vc-split1").querySelector(".num").textContent = sumSplit1;
+    $("vc-direct2").querySelector(".num").textContent = sumDirect2;
+    $("vc-split2").querySelector(".num").textContent = sumSplit2;
+    ["vc-direct1","vc-split1","vc-direct2","vc-split2"].forEach(function(id){ $(id).classList.add("ok"); });
+  }
+  ["s2N","s2C"].forEach(function(id){ $(id).addEventListener("input", updateS2); });
+  updateS2();
+
+  // =========================================================
+  // STEP 3
+  // =========================================================
+  var powerMode = 1;
+  function setChip(p){
+    powerMode = p;
+    $("chipP1").classList.toggle("on", p===1);
+    $("chipP2").classList.toggle("on", p===2);
+    $("chipP3").classList.toggle("on", p===3);
+    updateS3();
+  }
+  $("chipP1").addEventListener("click", function(){ setChip(1); });
+  $("chipP2").addEventListener("click", function(){ setChip(2); });
+  $("chipP3").addEventListener("click", function(){ setChip(3); });
+
+  var svgPower = $("svgPower");
+  function updateS3(){
+    var n = parseInt($("s3N").value,10);
+    $("s3NVal").textContent = n;
+
+    var direct=0;
+    var vals=[];
+    for(var k=1;k<=n;k++){
+      var v = Math.pow(k, powerMode);
+      vals.push(v);
+      direct += v;
+    }
+    var formula;
+    var formulaText;
+    if(powerMode===1){ formula = n*(n+1)/2; formulaText="Σk = n(n+1)/2"; }
+    else if(powerMode===2){ formula = n*(n+1)*(2*n+1)/6; formulaText="Σk² = n(n+1)(2n+1)/6"; }
+    else { formula = Math.pow(n*(n+1)/2, 2); formulaText="Σk³ = {n(n+1)/2}²"; }
+
+    $("s3Formula").textContent = formulaText;
+    $("vc-p-direct").querySelector(".num").textContent = direct;
+    $("vc-p-formula").querySelector(".num").textContent = formula;
+    $("vc-p-direct").classList.add("ok"); $("vc-p-formula").classList.add("ok");
+
+    // bar chart
+    while(svgPower.firstChild) svgPower.removeChild(svgPower.firstChild);
+    var W=360,H=180,M=24;
+    var maxV = Math.max.apply(null, vals);
+    var barW = (W-2*M)/n;
+    vals.forEach(function(v,i){
+      var h = (H-2*M) * (v/maxV);
+      var x = M + i*barW;
+      var y = H-M-h;
+      svgPower.appendChild(el("rect",{x:x+1, y:y, width:Math.max(2,barW-3), height:h, fill:"#0e7490", opacity:0.55+0.45*(i/n)}));
+    });
+    svgPower.appendChild(el("line",{x1:M,y1:H-M,x2:W-M,y2:H-M, stroke:"#d7e9ec","stroke-width":1.5}));
+    var lbl = el("text",{x:W/2,y:16,"font-size":12,fill:"#5e7b84","text-anchor":"middle"});
+    lbl.textContent = "각 항의 값 (k^"+powerMode+") 막대";
+    svgPower.appendChild(lbl);
+  }
+  $("s3N").addEventListener("input", updateS3);
+  updateS3();
+
+  // =========================================================
+  // STEP 4
+  // =========================================================
+  function updateS4(){
+    var n = parseInt($("s4N").value,10);
+    $("s4NVal").textContent = n;
+
+    var direct = 0;
+    for(var k=1;k<=n;k++){ direct += 1/(k*(k+1)); }
+    var formula = n/(n+1);
+
+    $("vc-tel-direct").querySelector(".num").textContent = direct.toFixed(4);
+    $("vc-tel-formula").querySelector(".num").textContent = formula.toFixed(4);
+    $("vc-tel-direct").classList.add("ok"); $("vc-tel-formula").classList.add("ok");
+
+    var list = $("s4List");
+    list.innerHTML = "";
+    var shown = Math.min(n, 5);
+    var parts = [];
+    for(var i=1;i<=shown;i++){
+      parts.push("(1/"+i+" − 1/"+(i+1)+")");
+    }
+    if(n > shown){ parts.push("⋯"); parts.push("(1/"+n+" − 1/"+(n+1)+")"); }
+    list.textContent = parts.join(" + ") + " = 1/1 − 1/"+(n+1)+" = " + formula.toFixed(4);
+  }
+  $("s4N").addEventListener("input", updateS4);
+  updateS4();
+
+  // =========================================================
+  // STEP 5: QUIZ
+  // =========================================================
+  var questions = [
+    {
+      q: "Σ(k=1→20) (2k−1) 의 값은?",
+      opts: ["400","420","380","410"],
+      correct: 0,
+      exp: "1부터 20까지 홀수의 합이므로 1+3+⋯+39 = 20² = 400 입니다."
+    },
+    {
+      q: "1²+2²+3²+⋯+8² 의 값은?",
+      opts: ["180","200","204","210"],
+      correct: 2,
+      exp: "Σk² = n(n+1)(2n+1)/6 에서 n=8이면 8×9×17/6=204 입니다."
+    },
+    {
+      q: "1³+2³+3³+⋯+10³ 의 값은?",
+      opts: ["2800","3000","3600","3025"],
+      correct: 3,
+      exp: "Σk³ = {n(n+1)/2}² 에서 n=10이면 (10×11/2)²=55²=3025 입니다."
+    },
+    {
+      q: "1/(1×2)+1/(2×3)+⋯+1/(9×10) 의 값은?",
+      opts: ["1/10","9/10","10/9","1"],
+      correct: 1,
+      exp: "부분분수로 전개하면 1−1/10 = 9/10 입니다."
+    },
+    {
+      q: "Σ(k=1→n)a_k=10, Σ(k=1→n)b_k=15일 때, Σ(k=1→n)(2a_k−b_k)의 값은?",
+      opts: ["5","25","-5","35"],
+      correct: 0,
+      exp: "Σ(2a_k−b_k)=2Σa_k−Σb_k=2×10−15=5 입니다."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  questions.forEach(function(item, qi){
+    var block = document.createElement("div");
+    block.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    block.appendChild(qt);
+
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+
+    item.opts.forEach(function(optText, oi){
+      var btn = document.createElement("button");
+      btn.className = "quiz-opt";
+      btn.textContent = optText;
+      btn.addEventListener("click", function(){
+        var opts = block.querySelectorAll(".quiz-opt");
+        opts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          opts[item.correct].classList.add("correct");
+        }
+        exp.style.display = "block";
+        answered++;
+        if(answered === questions.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+          $("restartBtn").style.display = "block";
+        }
+      });
+      block.appendChild(btn);
+    });
+    block.appendChild(exp);
+    quizArea.appendChild(block);
+  });
+  $("restartBtn").addEventListener("click", function(){ location.reload(); });
+
+})();
+</script>
+</body>
+</html>
