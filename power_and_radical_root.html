@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>거듭제곱과 거듭제곱근 | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f2d3d;
+    --ink-soft:#5b6b7d;
+    --paper:#faf7f1;
+    --card:#ffffff;
+    --line:#e7e0d2;
+    --main:#2d4a7a;
+    --main-soft:#e7edf6;
+    --accent:#e0962b;
+    --accent-soft:#fbead0;
+    --good:#2e8b57;
+    --bad:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 90px;}
+  h1,h2,h3{font-family:'Gothic A1', sans-serif;}
+  .mono{font-family:'Space Mono', monospace;}
+  i{font-style:normal;}
+
+  header.top{text-align:center;padding:30px 10px 10px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);letter-spacing:.04em;font-size:.85rem;}
+  header.top h1{font-size:1.85rem;font-weight:900;margin:8px 0 10px;color:var(--ink);}
+  header.top p{color:var(--ink-soft);font-size:.98rem;max-width:46ch;margin:0 auto;}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin:20px 0 10px;flex-wrap:wrap;}
+  .progress .dot{width:30px;height:6px;border-radius:4px;background:var(--line);transition:background .2s;}
+  .progress .dot.done{background:var(--main);}
+  .progress .dot.now{background:var(--accent);}
+
+  section.step{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:26px 24px;
+    margin:18px 0;
+    box-shadow:0 10px 24px -18px rgba(31,45,61,.25);
+    display:none;
+  }
+  section.step.active{display:block;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--main-soft);color:var(--main);font-weight:700;font-size:.82rem;padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .step h2{font-size:1.35rem;font-weight:900;margin-bottom:10px;}
+  .step p.lead{color:var(--ink-soft);margin-bottom:16px;}
+
+  .box{background:var(--main-soft);border:1px solid #d7e1f0;border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .box.accent{background:var(--accent-soft);border-color:#f0d8a8;}
+  .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:10px 0;}
+
+  .cell-row{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0;}
+  .cell{
+    width:46px;height:46px;border-radius:12px;background:var(--main);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;
+    transition:transform .25s ease;
+  }
+  .cell.pop{animation:pop .4s ease;}
+  @keyframes pop{0%{transform:scale(0);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+  .split-btn{
+    margin-top:14px;background:var(--accent);color:#fff;border:none;border-radius:12px;
+    padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;
+  }
+  .split-btn:active{transform:scale(.97);}
+  .gen-readout{text-align:center;margin-top:10px;font-size:1.15rem;}
+  .gen-readout .mono{color:var(--main);font-weight:700;}
+
+  .law-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0;}
+  .law-card{background:var(--main-soft);border-radius:12px;padding:12px 14px;font-family:'Space Mono',monospace;font-size:.95rem;text-align:center;}
+
+  .control-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px 0;}
+  .n-btn{
+    width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);
+    font-family:'Space Mono',monospace;font-weight:700;font-size:1.05rem;cursor:pointer;
+  }
+  .n-btn.active{background:var(--main);border-color:var(--main);color:#fff;}
+
+  .graph-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 0;}
+  svg.graph{width:100%;max-width:380px;height:auto;touch-action:none;}
+  .a-slider-row{display:flex;align-items:center;gap:10px;width:100%;max-width:380px;}
+  .a-slider-row input[type=range]{flex:1;}
+  .a-readout{font-family:'Space Mono',monospace;min-width:66px;text-align:right;font-weight:700;color:var(--main);}
+
+  .result-card{text-align:center;padding:12px;border-radius:12px;background:var(--main-soft);margin-top:8px;font-size:1.05rem;}
+  .result-card.none{background:#f3e6e4;color:var(--bad);}
+  .result-card .val{font-family:'Space Mono',monospace;font-weight:700;color:var(--main);}
+
+  table.case-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem;}
+  table.case-table th,table.case-table td{border:1px solid var(--line);padding:9px 6px;text-align:center;}
+  table.case-table th{background:var(--main-soft);font-weight:700;}
+  table.case-table td.cell-ans{font-family:'Space Mono',monospace;font-weight:700;min-height:20px;}
+  table.case-table td.cell-ans.filled{background:#eefaf1;color:var(--good);}
+  table.case-table td.cell-ans.empty-mark{color:var(--ink-soft);font-weight:400;}
+
+  .mission-note{text-align:center;color:var(--ink-soft);font-size:.88rem;margin-top:6px;}
+
+  .prop-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;}
+  .prop-card .prop-formula{font-family:'Space Mono',monospace;text-align:center;font-size:1.05rem;color:var(--main);margin-bottom:10px;}
+  .prop-inputs{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+  .prop-inputs input{width:56px;padding:6px;border:1px solid var(--line);border-radius:8px;text-align:center;font-family:'Space Mono',monospace;}
+  .prop-check{text-align:center;font-weight:700;margin-top:6px;}
+  .prop-check.ok{color:var(--good);}
+  .prop-check.bad{color:var(--bad);}
+
+  .quiz-q{margin-bottom:22px;}
+  .quiz-q p.q-text{font-weight:700;margin-bottom:10px;}
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{
+    border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;background:#fff;
+    transition:background .15s, border-color .15s;
+  }
+  .quiz-opt:hover{border-color:var(--main);}
+  .quiz-opt.correct{background:#eefaf1;border-color:var(--good);color:var(--good);font-weight:700;}
+  .quiz-opt.wrong{background:#f8ecea;border-color:var(--bad);color:var(--bad);}
+  .quiz-score{text-align:center;font-size:1.1rem;font-weight:700;margin-top:10px;color:var(--main);}
+
+  .nav-row{display:flex;justify-content:space-between;max-width:900px;margin:0 auto;padding:0 20px;}
+  .nav-btn{
+    background:var(--main);color:#fff;border:none;border-radius:12px;padding:12px 22px;
+    font-family:'Gothic A1',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;
+  }
+  .nav-btn.secondary{background:#fff;color:var(--main);border:2px solid var(--main);}
+  .nav-btn:disabled{opacity:.35;cursor:default;}
+
+  footer.home{text-align:center;margin:30px 0 10px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+
+  @media (max-width:520px){
+    header.top h1{font-size:1.5rem;}
+    section.step{padding:20px 16px;border-radius:16px;}
+    .cell{width:38px;height:38px;font-size:1.05rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">대수 · I. 지수와 로그</div>
+    <h1>거듭제곱과 거듭제곱근</h1>
+    <p>세포가 분열하듯 커지는 거듭제곱, 그리고 그 반대를 묻는 거듭제곱근을 그래프로 직접 탐구해 봐요.</p>
+  </header>
+
+  <div class="progress" id="progressBar"></div>
+
+  <!-- STEP 1: 거듭제곱 복습 (세포분열) -->
+  <section class="step active" data-step="1">
+    <div class="step-badge">STEP 1 · 거듭제곱 다시 보기</div>
+    <h2>세포는 분열할 때마다 몇 배씩 늘어날까?</h2>
+    <p class="lead">아메바 같은 단세포 생물은 분열할 때마다 개체 수가 2배가 돼요. 버튼을 눌러 직접 분열시켜 보세요.</p>
+
+    <div class="cell-row" id="cellRow"></div>
+    <div style="text-align:center;">
+      <button class="split-btn" id="splitBtn">세포 분열시키기 🔬</button>
+    </div>
+    <div class="gen-readout">
+      분열 횟수 <span class="mono" id="genCount">0</span>번 → 세포 수
+      <span class="mono" id="cellFormula">2⁰ = 1</span>개
+    </div>
+
+    <div class="box" style="margin-top:20px;" id="reverseBox" hidden>
+      <b>거꾸로 생각해 보면?</b><br>
+      세포가 <span class="mono" id="reverseTarget">16</span>개가 되려면 몇 번 분열해야 할까요?
+      이렇게 "<i>n</i>제곱해서 특정 값이 되는 수를 거꾸로 찾는 것"이 바로 <b>거듭제곱근</b>이에요.
+    </div>
+
+    <div class="law-grid" style="margin-top:22px;">
+      <div class="law-card">𝑎ᵐ × 𝑎ⁿ = 𝑎ᵐ⁺ⁿ</div>
+      <div class="law-card">(𝑎ᵐ)ⁿ = 𝑎ᵐⁿ</div>
+      <div class="law-card">(𝑎𝑏)ⁿ = 𝑎ⁿ𝑏ⁿ</div>
+      <div class="law-card">𝑎ᵐ ÷ 𝑎ⁿ = 𝑎ᵐ⁻ⁿ (𝑚&gt;𝑛)</div>
+    </div>
+    <p class="mission-note">↑ 중학교에서 배운 지수법칙, 잊지 않았죠? 이번 단원에서는 이 지수를 거꾸로 뒤집어 볼 거예요.</p>
+  </section>
+
+  <!-- STEP 2: 거듭제곱근의 정의 -->
+  <section class="step" data-step="2">
+    <div class="step-badge">STEP 2 · 거듭제곱근이란</div>
+    <h2>𝑥ⁿ = 𝑎 를 만족하는 𝑥를 찾아라</h2>
+    <p class="lead">실수 <i>a</i>와 2 이상인 자연수 <i>n</i>에 대하여, <i>n</i>제곱하여 <i>a</i>가 되는 수 <i>x</i>를 <b>𝑎의 n제곱근</b>이라고 해요.</p>
+    <div class="box">
+      <div class="formula">𝑥ⁿ = 𝑎 의 실근 𝑥 &nbsp;⟺&nbsp; 𝑥는 𝑎의 𝑛제곱근</div>
+    </div>
+    <p>예를 들어 2³ = 8 이므로, 2는 8의 세제곱근이에요. 제곱근·세제곱근·네제곱근·… 을 통틀어 <b>거듭제곱근</b>이라고 불러요.</p>
+    <p style="margin-top:10px;">그런데 재미있는 사실이 있어요 — <span class="mono">𝑥ⁿ = 𝑎</span>의 실근은 바로 <b>함수 𝑦 = 𝑥ⁿ의 그래프와 직선 𝑦 = 𝑎가 만나는 점의 𝑥좌표</b>와 똑같아요! 다음 STEP에서 직접 그래프로 확인해 봐요.</p>
+  </section>
+
+  <!-- STEP 3: 그래프 탐구 -->
+  <section class="step" data-step="3">
+    <div class="step-badge">STEP 3 · 그래프로 탐구하기</div>
+    <h2>𝑦 = 𝑥ⁿ 과 𝑦 = 𝑎, 교점이 몇 개일까?</h2>
+    <p class="lead"><i>n</i>을 고르고 슬라이더로 <i>a</i>를 움직여, 실수인 <i>n</i>제곱근이 몇 개 나오는지 확인해 보세요.</p>
+
+    <div class="control-row" id="nBtnRow"></div>
+
+    <div class="graph-wrap">
+      <svg class="graph" id="graphSvg" viewBox="0 0 320 320"></svg>
+      <div class="a-slider-row">
+        <span class="mono" style="font-size:.85rem;">𝑎</span>
+        <input type="range" id="aSlider" min="-80" max="80" value="40" step="1">
+        <span class="a-readout" id="aReadout">4.0</span>
+      </div>
+    </div>
+
+    <div class="result-card" id="resultCard"></div>
+
+    <div class="box accent" style="margin-top:20px;">
+      <b>탐구 미션</b> — 아래 표의 6칸을 모두 채워 보세요. (<span class="mono" id="missionCount">0</span>/6)
+      <table class="case-table">
+        <thead><tr><th></th><th>𝑎 &gt; 0</th><th>𝑎 = 0</th><th>𝑎 &lt; 0</th></tr></thead>
+        <tbody>
+          <tr><th>𝑛 짝수</th>
+            <td class="cell-ans empty-mark" data-case="even-pos">?</td>
+            <td class="cell-ans empty-mark" data-case="even-zero">?</td>
+            <td class="cell-ans empty-mark" data-case="even-neg">?</td>
+          </tr>
+          <tr><th>𝑛 홀수</th>
+            <td class="cell-ans empty-mark" data-case="odd-pos">?</td>
+            <td class="cell-ans empty-mark" data-case="odd-zero">?</td>
+            <td class="cell-ans empty-mark" data-case="odd-neg">?</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STEP 4: 거듭제곱근의 성질 -->
+  <section class="step" data-step="4">
+    <div class="step-badge">STEP 4 · 거듭제곱근의 성질</div>
+    <h2>값을 넣어서 직접 확인해 보기</h2>
+    <p class="lead"><i>a&gt;0, b&gt;0</i>이고 <i>m, n</i>이 2 이상인 자연수일 때 성립하는 네 가지 성질이에요. 숫자를 바꿔보면서 양쪽이 항상 같은 값이 되는지 확인해 보세요.</p>
+
+    <div class="prop-card" id="prop1">
+      <div class="prop-formula">ⁿ√𝑎 × ⁿ√𝑏 = ⁿ√(𝑎𝑏)</div>
+      <div class="prop-inputs">
+        𝑛=<input type="number" class="p-n" value="3" min="2" max="6">
+        𝑎=<input type="number" class="p-a" value="8" min="1" max="200">
+        𝑏=<input type="number" class="p-b" value="27" min="1" max="200">
+      </div>
+      <div class="prop-check" data-prop="1"></div>
+    </div>
+
+    <div class="prop-card" id="prop2">
+      <div class="prop-formula">ⁿ√𝑎 ÷ ⁿ√𝑏 = ⁿ√(𝑎÷𝑏)</div>
+      <div class="prop-inputs">
+        𝑛=<input type="number" class="p-n" value="3" min="2" max="6">
+        𝑎=<input type="number" class="p-a" value="16" min="1" max="200">
+        𝑏=<input type="number" class="p-b" value="2" min="1" max="200">
+      </div>
+      <div class="prop-check" data-prop="2"></div>
+    </div>
+
+    <div class="prop-card" id="prop3">
+      <div class="prop-formula">(ⁿ√𝑎)ᵐ = ⁿ√(𝑎ᵐ)</div>
+      <div class="prop-inputs">
+        𝑛=<input type="number" class="p-n" value="4" min="2" max="6">
+        𝑚=<input type="number" class="p-m" value="2" min="2" max="4">
+        𝑎=<input type="number" class="p-a" value="25" min="1" max="200">
+      </div>
+      <div class="prop-check" data-prop="3"></div>
+    </div>
+
+    <div class="prop-card" id="prop4">
+      <div class="prop-formula">ᵐ√(ⁿ√𝑎) = ᵐⁿ√𝑎</div>
+      <div class="prop-inputs">
+        𝑚=<input type="number" class="p-m" value="2" min="2" max="4">
+        𝑛=<input type="number" class="p-n" value="3" min="2" max="4">
+        𝑎=<input type="number" class="p-a" value="64" min="1" max="500">
+      </div>
+      <div class="prop-check" data-prop="4"></div>
+    </div>
+  </section>
+
+  <!-- STEP 5: 자가진단 -->
+  <section class="step" data-step="5">
+    <div class="step-badge">STEP 5 · 자가진단</div>
+    <h2>얼마나 이해했는지 확인해 볼까요?</h2>
+    <div id="quizArea"></div>
+    <div class="quiz-score" id="quizScore" hidden></div>
+  </section>
+
+  <div class="nav-row">
+    <button class="nav-btn secondary" id="prevBtn">← 이전</button>
+    <button class="nav-btn" id="nextBtn">다음 →</button>
+  </div>
+
+  <footer class="home"><a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+const ITALIC_MAP = {a:'𝑎',b:'𝑏',c:'𝑐',d:'𝑑',e:'𝑒',f:'𝑓',g:'𝑔',h:'ℎ',i:'𝑖',j:'𝑗',k:'𝑘',l:'𝑙',m:'𝑚',n:'𝑛',o:'𝑜',p:'𝑝',q:'𝑞',r:'𝑟',s:'𝑠',t:'𝑡',u:'𝑢',v:'𝑣',w:'𝑤',x:'𝑥',y:'𝑦',z:'𝑧'};
+function toItalic(str){ return String(str).split('').map(ch => ITALIC_MAP[ch] || ch).join(''); }
+const SUP = {0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'};
+function rootLabel(n){ return (n===2? '' : SUP[n]||('^'+n)) + '√'; }
+
+/* ---------- STEP NAV ---------- */
+const TOTAL_STEPS = 5;
+let curStep = 1;
+function renderProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for(let i=1;i<=TOTAL_STEPS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i<curStep?' done':'') + (i===curStep?' now':'');
+    bar.appendChild(d);
+  }
+}
+function goStep(n){
+  if(n<1||n>TOTAL_STEPS) return;
+  curStep = n;
+  document.querySelectorAll('.step').forEach(s=>{
+    s.classList.toggle('active', Number(s.dataset.step)===curStep);
+  });
+  document.getElementById('prevBtn').disabled = curStep===1;
+  document.getElementById('nextBtn').textContent = curStep===TOTAL_STEPS? '처음으로 ↺' : '다음 →';
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('prevBtn').addEventListener('click', ()=>goStep(curStep-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(curStep===TOTAL_STEPS){ goStep(1); } else { goStep(curStep+1); }
+});
+renderProgress();
+
+/* ---------- STEP 1: 세포분열 ---------- */
+let gen = 0;
+function renderCells(){
+  const row = document.getElementById('cellRow');
+  row.innerHTML = '';
+  const count = Math.pow(2, gen);
+  const showCount = Math.min(count, 16);
+  for(let i=0;i<showCount;i++){
+    const c = document.createElement('div');
+    c.className = 'cell pop';
+    c.textContent = '●';
+    row.appendChild(c);
+  }
+  document.getElementById('genCount').textContent = gen;
+  document.getElementById('cellFormula').textContent = '2' + (SUP[gen]||('^'+gen)) + ' = ' + count;
+  if(gen>=4){
+    document.getElementById('reverseBox').hidden = false;
+    document.getElementById('reverseTarget').textContent = count;
+  }
+}
+document.getElementById('splitBtn').addEventListener('click', ()=>{
+  if(gen<6){ gen++; renderCells(); }
+  if(gen>=6){ document.getElementById('splitBtn').textContent = '충분히 늘어났어요! 🔬'; document.getElementById('splitBtn').disabled = true; }
+});
+renderCells();
+
+/* ---------- STEP 3: 그래프 탐구 ---------- */
+let curN = 2;
+const nBtnRow = document.getElementById('nBtnRow');
+[2,3,4,5,6].forEach(n=>{
+  const b = document.createElement('button');
+  b.className = 'n-btn' + (n===curN? ' active':'');
+  b.textContent = 'n=' + n;
+  b.addEventListener('click', ()=>{ curN = n; document.querySelectorAll('.n-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); drawGraph(); });
+  nBtnRow.appendChild(b);
+});
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const W = 320, H = 320, PAD = 28;
+const X_MIN=-2.3, X_MAX=2.3, Y_MIN=-6.5, Y_MAX=6.5;
+function sx(x){ return PAD + (x - X_MIN) / (X_MAX - X_MIN) * (W - 2*PAD); }
+function sy(y){ return H - PAD - (y - Y_MIN) / (Y_MAX - Y_MIN) * (H - 2*PAD); }
+
+const visited = new Set();
+
+function drawGraph(){
+  const svg = document.getElementById('graphSvg');
+  svg.innerHTML = '';
+  // axes
+  const axisX = document.createElementNS(SVG_NS,'line');
+  axisX.setAttribute('x1', sx(X_MIN)); axisX.setAttribute('x2', sx(X_MAX));
+  axisX.setAttribute('y1', sy(0)); axisX.setAttribute('y2', sy(0));
+  axisX.setAttribute('stroke', '#c9c2b2'); axisX.setAttribute('stroke-width','1.5');
+  svg.appendChild(axisX);
+  const axisY = document.createElementNS(SVG_NS,'line');
+  axisY.setAttribute('x1', sx(0)); axisY.setAttribute('x2', sx(0));
+  axisY.setAttribute('y1', sy(Y_MIN)); axisY.setAttribute('y2', sy(Y_MAX));
+  axisY.setAttribute('stroke', '#c9c2b2'); axisY.setAttribute('stroke-width','1.5');
+  svg.appendChild(axisY);
+
+  // curve y = x^n
+  let d = '';
+  for(let i=0;i<=200;i++){
+    const x = X_MIN + (X_MAX-X_MIN)*i/200;
+    let y = Math.pow(x, curN);
+    y = Math.max(Y_MIN-2, Math.min(Y_MAX+2, y));
+    d += (i===0? 'M':'L') + sx(x).toFixed(1) + ',' + sy(y).toFixed(1) + ' ';
+  }
+  const path = document.createElementNS(SVG_NS,'path');
+  path.setAttribute('d', d);
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke','#2d4a7a');
+  path.setAttribute('stroke-width','3');
+  svg.appendChild(path);
+
+  const a = Number(document.getElementById('aSlider').value) / 10;
+
+  // horizontal line y = a
+  const line = document.createElementNS(SVG_NS,'line');
+  line.setAttribute('x1', sx(X_MIN)); line.setAttribute('x2', sx(X_MAX));
+  line.setAttribute('y1', sy(a)); line.setAttribute('y2', sy(a));
+  line.setAttribute('stroke', '#e0962b'); line.setAttribute('stroke-width','2.5'); line.setAttribute('stroke-dasharray','6 4');
+  svg.appendChild(line);
+
+  // intersections
+  const n = curN;
+  let roots = [];
+  if(n % 2 === 0){
+    if(a > 0){ const r = Math.pow(a, 1/n); roots = [r, -r]; }
+    else if(a === 0){ roots = [0]; }
+    else { roots = []; }
+  } else {
+    const r = Math.sign(a) * Math.pow(Math.abs(a), 1/n);
+    roots = [r];
+  }
+  roots.forEach(r=>{
+    if(r < X_MIN-0.3 || r > X_MAX+0.3) return;
+    const dot = document.createElementNS(SVG_NS,'circle');
+    dot.setAttribute('cx', sx(r)); dot.setAttribute('cy', sy(a)); dot.setAttribute('r','6');
+    dot.setAttribute('fill','#c0392b'); dot.setAttribute('stroke','#fff'); dot.setAttribute('stroke-width','2');
+    svg.appendChild(dot);
+  });
+
+  document.getElementById('aReadout').textContent = a.toFixed(1);
+
+  const resultCard = document.getElementById('resultCard');
+  if(roots.length === 0){
+    resultCard.className = 'result-card none';
+    resultCard.innerHTML = '실수인 ' + n + '제곱근이 <b>없어요</b> (교점 없음)';
+  } else if(roots.length === 1){
+    resultCard.className = 'result-card';
+    resultCard.innerHTML = '실수인 ' + n + '제곱근 <b>1개</b>: <span class="val">' + roots[0].toFixed(2) + '</span>';
+  } else {
+    resultCard.className = 'result-card';
+    resultCard.innerHTML = '실수인 ' + n + '제곱근 <b>2개</b>: <span class="val">±' + Math.abs(roots[0]).toFixed(2) + '</span>';
+  }
+
+  // mission table update
+  const parity = n % 2 === 0 ? 'even' : 'odd';
+  const sign = a > 0.0001 ? 'pos' : (a < -0.0001 ? 'neg' : 'zero');
+  const key = parity + '-' + sign;
+  if(!visited.has(key)){
+    visited.add(key);
+    const cell = document.querySelector('[data-case="'+key+'"]');
+    if(cell){
+      cell.classList.remove('empty-mark');
+      cell.classList.add('cell-ans','filled','pop');
+      if(roots.length===0) cell.textContent = '없음';
+      else if(roots.length===1) cell.textContent = n===1? '' : rootLabel(n)+'𝑎';
+      else cell.textContent = '±' + rootLabel(n) + '𝑎';
+    }
+    document.getElementById('missionCount').textContent = visited.size;
+  }
+}
+document.getElementById('aSlider').addEventListener('input', drawGraph);
+drawGraph();
+
+/* ---------- STEP 4: 성질 검증 ---------- */
+function nthRoot(x, n){
+  if(x < 0 && n % 2 === 0) return NaN;
+  return Math.sign(x) * Math.pow(Math.abs(x), 1/n);
+}
+function checkProp(id){
+  const card = document.getElementById('prop'+id);
+  const n = Number(card.querySelector('.p-n') ? card.querySelector('.p-n').value : 0);
+  const a = Number(card.querySelector('.p-a').value);
+  let left, right, label;
+  if(id==='1' || id===1){
+    const b = Number(card.querySelector('.p-b').value);
+    left = nthRoot(a,n) * nthRoot(b,n);
+    right = nthRoot(a*b, n);
+  } else if(id==='2' || id===2){
+    const b = Number(card.querySelector('.p-b').value);
+    left = nthRoot(a,n) / nthRoot(b,n);
+    right = nthRoot(a/b, n);
+  } else if(id==='3' || id===3){
+    const m = Number(card.querySelector('.p-m').value);
+    left = Math.pow(nthRoot(a,n), m);
+    right = nthRoot(Math.pow(a,m), n);
+  } else {
+    const m = Number(card.querySelector('.p-m').value);
+    left = nthRoot(nthRoot(a,n), m);
+    right = nthRoot(a, m*n);
+  }
+  const check = card.querySelector('.prop-check');
+  if(isNaN(left) || isNaN(right)){
+    check.className='prop-check bad';
+    check.textContent = '실수 범위를 벗어났어요 (음수의 짝수제곱근 등)';
+    return;
+  }
+  const ok = Math.abs(left - right) < 0.01;
+  check.className = 'prop-check ' + (ok?'ok':'bad');
+  check.textContent = '좌변 = ' + left.toFixed(3) + '  /  우변 = ' + right.toFixed(3) + (ok? '  ✓ 성립!' : '  ✗ 값 확인 필요');
+}
+[1,2,3,4].forEach(id=>{
+  const card = document.getElementById('prop'+id);
+  card.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', ()=>checkProp(id));
+  });
+  checkProp(id);
+});
+
+/* ---------- STEP 5: 퀴즈 ---------- */
+const QUIZ = [
+  {
+    q: '다음 중 −8의 세제곱근 중에서 실수인 것은?',
+    opts: ['2', '−2', '없다', '±2'],
+    answer: 1,
+    explain: '(−2)³ = −8 이므로 −8의 세제곱근 중 실수인 것은 −2뿐이에요. (홀수제곱근은 항상 1개)'
+  },
+  {
+    q: '16의 네제곱근 중에서 실수인 것을 모두 고르면?',
+    opts: ['2뿐', '2, −2', '없다', '4'],
+    answer: 1,
+    explain: 'n=4(짝수)이고 a=16>0이므로 실수인 네제곱근은 2개, 즉 2와 −2예요.'
+  },
+  {
+    q: '−16의 네제곱근 중에서 실수인 것은?',
+    opts: ['2', '−2', '없다', '0'],
+    answer: 2,
+    explain: 'n=4(짝수)이고 a=−16<0이므로 실수인 네제곱근은 존재하지 않아요.'
+  },
+  {
+    q: '³√2 × ³√4 를 간단히 하면?',
+    opts: ['³√6', '³√8 = 2', '2³√2', '⁶√8'],
+    answer: 1,
+    explain: 'ⁿ√a × ⁿ√b = ⁿ√(ab) 이므로 ³√2 × ³√4 = ³√8 = 2 예요.'
+  },
+  {
+    q: '함수 𝑦 = 𝑥⁵의 그래프와 직선 𝑦 = 𝑎(𝑎는 임의의 실수)의 교점 개수는?',
+    opts: ['항상 0개', '항상 1개', 'a의 부호에 따라 0~2개', '항상 2개'],
+    answer: 1,
+    explain: 'n=5는 홀수이므로 그래프가 원점에 대하여 대칭인 S자 모양이라 a의 값에 관계없이 교점이 항상 1개예요.'
+  }
+];
+let score = 0, answered = 0;
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  area.innerHTML = '';
+  QUIZ.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'quiz-q';
+    const p = document.createElement('p');
+    p.className = 'q-text';
+    p.textContent = (qi+1) + '. ' + item.q;
+    block.appendChild(p);
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'quiz-opts';
+    item.opts.forEach((opt, oi)=>{
+      const od = document.createElement('div');
+      od.className = 'quiz-opt';
+      od.textContent = opt;
+      od.addEventListener('click', ()=>{
+        if(od.parentElement.dataset.done) return;
+        od.parentElement.dataset.done = '1';
+        answered++;
+        [...optsWrap.children].forEach((c,ci)=>{
+          if(ci===item.answer) c.classList.add('correct');
+          else if(ci===oi) c.classList.add('wrong');
+        });
+        if(oi===item.answer) score++;
+        const ex = document.createElement('p');
+        ex.style.marginTop='8px'; ex.style.color='#5b6b7d'; ex.style.fontSize='.88rem';
+        ex.textContent = item.explain;
+        block.appendChild(ex);
+        if(answered===QUIZ.length){
+          const sc = document.getElementById('quizScore');
+          sc.hidden = false;
+          sc.textContent = '총 ' + QUIZ.length + '문제 중 ' + score + '개 정답!';
+        }
+      });
+      optsWrap.appendChild(od);
+    });
+    block.appendChild(optsWrap);
+    area.appendChild(block);
+  });
+}
+renderQuiz();
+</script>
+</body>
+</html>
