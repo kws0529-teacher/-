@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>접선의 방정식</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2430; --ink-soft:#6c7788; --paper:#f4f6fa; --card:#ffffff;
+    --line:#dde3ee;
+    --main:#1e3a5f; --main-soft:#dce5f2;
+    --accent:#ca8a04; --accent-soft:#faf0d4;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:20px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:6px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:26px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(10,30,60,.05);
+  }
+  .card h2{font-size:16.5px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #0b1a2e 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #e8c874; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:15px; text-align:center;
+    color:#7a5602; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:100px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:78px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:90px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff; word-break:break-word;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:120px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell .lab{font-size:11.5px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14.5px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13.5px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--accent); background:var(--accent-soft); color:#7a5602; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅱ단원 3강</div>
+    <h1>접선의 방정식</h1>
+    <p>미분계수는 곧 접선의 기울기 — 이를 이용해 접선의 방정식을 완성해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 접선의 방정식 공식 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>접선의 방정식 = 기울기 f'(a) + 지나는 점 (a, f(a))</h2>
+      <p>함수 f(x)가 x=a에서 미분가능할 때, 곡선 y=f(x) 위의 점 (a, f(a))에서의 접선은 기울기가 f'(a)이고 그 점을 지나는 직선이므로, 방정식은 y−f(a)=f'(a)(x−a) 예요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> a를 움직이며 접선이 어떻게 바뀌는지 보기</h2>
+      <p class="sub">곡선 f(x)=x²−2x 위의 점 (a, f(a))에서의 접선을 그려 보세요.</p>
+      <div class="ctrl-row">
+        <label>a</label>
+        <input type="range" id="s1A" min="-5" max="35" step="1" value="20">
+        <span class="val mono" id="s1AVal">2.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s1Svg" viewBox="0 0 280 180"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell"><div class="lab">접점 (a, f(a))</div><div class="num" id="s1Point">-</div></div>
+        <div class="verify-cell"><div class="lab">기울기 f'(a)</div><div class="num" id="s1Slope">-</div></div>
+      </div>
+      <div class="formula-box" id="s1Eq">y = 2x − 4</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 곡선 위의 한 점에서의 접선 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 곡선 위의 한 점에서의 접선 구하기</h2>
+      <p class="sub">함수를 골라 주어진 점에서의 접선의 방정식을 단계별로 확인해 보세요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s2ChipA">y=2x²−x+1, (1,2)</div>
+        <div class="toggle-chip" id="s2ChipB">y=x³−x²+3, (−1,1)</div>
+      </div>
+      <div id="s2Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s2Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s2ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 기울기가 주어질 때 접점 구하기 -->
+  <section class="step" data-step="3">
+    <div class="card">
+      <h2><span class="num">3</span> 기울기가 주어지면 접점을 거꾸로 찾기</h2>
+      <p class="sub">곡선 y=x²+1에 접하고 기울기가 m인 직선의 방정식을 구해요. 접점의 좌표를 (a, a²+1)로 놓고 f'(a)=2a=m 을 풀면 돼요.</p>
+      <div class="ctrl-row">
+        <label>기울기 m</label>
+        <input type="range" id="s3M" min="-40" max="40" step="2" value="20">
+        <span class="val mono" id="s3MVal">2</span>
+      </div>
+      <div class="svg-wrap"><svg id="s3Svg" viewBox="0 0 280 170"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell"><div class="lab">2a = m → a</div><div class="num" id="s3AVal">-</div></div>
+        <div class="verify-cell"><div class="lab">접점 (a, a²+1)</div><div class="num" id="s3PointVal">-</div></div>
+      </div>
+      <div class="formula-box" id="s3Eq">y = 2x</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: 곡선 밖의 점에서 그은 접선 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 곡선 위에 있지 않은 점에서 그은 접선</h2>
+      <p class="sub">점 (−1, 0)에서 곡선 y=x²+3에 그은 접선의 방정식을 구해요. 접점을 (a, a²+3)으로 놓고, 접선이 점 (−1,0)을 지난다는 조건으로 a를 구해요.</p>
+      <div id="s4Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s4Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s4ResetBtn">처음부터</button>
+      </div>
+      <div class="svg-wrap"><svg id="s4Svg" viewBox="0 0 280 180"></svg></div>
+      <div class="note">이차방정식 a²+2a−3=0 의 두 실근 a=−3, a=1 각각이 서로 다른 접점이 되어, 접선이 두 개 나와요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: QUIZ -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 확인 퀴즈</h2>
+      <p class="sub">접선의 방정식을 구하는 세 가지 유형을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 5;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  function fmtNum(v){
+    var r = Math.round(v*100)/100;
+    return r.toString();
+  }
+  function signedTerm(coef, varName){
+    if(coef===0) return "";
+    var sign = coef>0 ? "+" : "−";
+    var abs = Math.abs(coef);
+    var absStr = (abs===1 && varName) ? "" : fmtNum(abs);
+    return sign+" "+absStr+varName;
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : 접선의 방정식 공식 ---------- */
+  function f1(x){ return x*x-2*x; }
+  function df1(x){ return 2*x-2; }
+  function drawStep1(a){
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=100, cy=140, sx=36, sy=20;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#ccd5e3","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#ccd5e3","stroke-width":1}));
+    var pts = [];
+    for(var i=-20;i<=60;i++){
+      var x = i/10;
+      var y = f1(x);
+      y = Math.max(-5, Math.min(8, y));
+      pts.push([cx+x*sx, cy - y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1e3a5f","stroke-width":2}));
+    var fa = f1(a), slope = df1(a);
+    var ax = cx+a*sx, ay = cy-Math.max(-5,Math.min(8,fa))*sy;
+    var t1x=-1.5, t2x=5;
+    var t1y = fa+slope*(t1x-a), t2y = fa+slope*(t2x-a);
+    svg.appendChild(el("line",{
+      x1:cx+t1x*sx, y1:cy-Math.max(-6,Math.min(9,t1y))*sy,
+      x2:cx+t2x*sx, y2:cy-Math.max(-6,Math.min(9,t2y))*sy,
+      stroke:"#ca8a04","stroke-width":2.2
+    }));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:5,fill:"#1e3a5f"}));
+  }
+  function updateStep1(){
+    var a = parseInt($("s1A").value,10)/10;
+    $("s1AVal").textContent = a.toFixed(1);
+    var fa = f1(a), slope = df1(a);
+    $("s1Point").textContent = "("+a.toFixed(1)+", "+fmtNum(fa)+")";
+    $("s1Slope").textContent = fmtNum(slope);
+    var b = fa - slope*a; // y = slope*x + b
+    var eq;
+    if(Math.abs(b)<1e-9){ eq = "y = "+fmtNum(slope)+"x"; }
+    else { eq = "y = "+fmtNum(slope)+"x "+(b>0?"+ ":"− ")+fmtNum(Math.abs(b)); }
+    $("s1Eq").textContent = eq;
+    drawStep1(a);
+  }
+  $("s1A").addEventListener("input", updateStep1);
+  updateStep1();
+
+  /* ---------- STEP 2 : 곡선 위의 한 점에서의 접선 ---------- */
+  var s2Defs = {
+    A: {
+      lines: [
+        "f(x)=2x²−x+1 이라 하면 f'(x)=4x−1",
+        "점 (1,2)에서의 접선의 기울기는 f'(1)=4×1−1=3",
+        "따라서 접선의 방정식은 y−2=3(x−1)",
+        "즉 y = 3x − 1"
+      ]
+    },
+    B: {
+      lines: [
+        "f(x)=x³−x²+3 이라 하면 f'(x)=3x²−2x",
+        "점 (−1,1)에서의 접선의 기울기는 f'(−1)=3×1−2×(−1)=5",
+        "따라서 접선의 방정식은 y−1=5(x+1)",
+        "즉 y = 5x + 6"
+      ]
+    }
+  };
+  var s2Mode = "A";
+  var s2Step = 0;
+  function renderS2(){
+    var box = $("s2Lines");
+    var lines = s2Defs[s2Mode].lines;
+    if(s2Step >= lines.length) return;
+    var isLast = (s2Step===lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = lines[s2Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s2Step++;
+    if(s2Step>=lines.length){
+      $("s2Btn").disabled = true;
+      $("s2Btn").classList.add("filled");
+      $("s2Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  function resetS2(){
+    s2Step = 0;
+    $("s2Lines").innerHTML = "";
+    $("s2Btn").disabled = false;
+    $("s2Btn").classList.remove("filled");
+    $("s2Btn").textContent = "다음 줄 보기";
+  }
+  $("s2Btn").addEventListener("click", renderS2);
+  $("s2ResetBtn").addEventListener("click", resetS2);
+  [["s2ChipA","A"],["s2ChipB","B"]].forEach(function(pair){
+    $(pair[0]).addEventListener("click", function(){
+      s2Mode = pair[1];
+      ["s2ChipA","s2ChipB"].forEach(function(id){ $(id).classList.toggle("on", id===pair[0]); });
+      resetS2();
+    });
+  });
+
+  /* ---------- STEP 3 : 기울기가 주어질 때 접점 구하기 ---------- */
+  function f3(x){ return x*x+1; }
+  function drawStep3(a){
+    var svg = $("s3Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var cx=100, cy=150, sx=30, sy=16;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#ccd5e3","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#ccd5e3","stroke-width":1}));
+    var pts = [];
+    for(var i=-60;i<=60;i++){
+      var x = i/10;
+      var y = f3(x);
+      y = Math.max(-2, Math.min(10, y));
+      pts.push([cx+x*sx, cy - y*sy]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1e3a5f","stroke-width":2}));
+    var fa=f3(a), slope=2*a;
+    var ax=cx+a*sx, ay=cy-Math.max(-2,Math.min(10,fa))*sy;
+    var t1x=-6, t2x=6;
+    var t1y = fa+slope*(t1x-a), t2y = fa+slope*(t2x-a);
+    svg.appendChild(el("line",{
+      x1:cx+t1x*sx, y1:cy-Math.max(-3,Math.min(11,t1y))*sy,
+      x2:cx+t2x*sx, y2:cy-Math.max(-3,Math.min(11,t2y))*sy,
+      stroke:"#ca8a04","stroke-width":2.2
+    }));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:5,fill:"#1e3a5f"}));
+  }
+  function updateStep3(){
+    var m = parseInt($("s3M").value,10)/10;
+    $("s3MVal").textContent = fmtNum(m);
+    var a = m/2;
+    $("s3AVal").textContent = fmtNum(a);
+    var fa = f3(a);
+    $("s3PointVal").textContent = "("+fmtNum(a)+", "+fmtNum(fa)+")";
+    var b = fa - m*a;
+    var eq;
+    if(Math.abs(b)<1e-9){ eq = "y = "+fmtNum(m)+"x"; }
+    else { eq = "y = "+fmtNum(m)+"x "+(b>0?"+ ":"− ")+fmtNum(Math.abs(b)); }
+    $("s3Eq").textContent = eq;
+    drawStep3(a);
+  }
+  $("s3M").addEventListener("input", updateStep3);
+  updateStep3();
+
+  /* ---------- STEP 4 : 곡선 밖의 점에서 그은 접선 ---------- */
+  var s4Lines = [
+    "f(x)=x²+3 이라 하면 f'(x)=2x",
+    "접점의 좌표를 (a, a²+3)이라 하면 접선의 기울기는 f'(a)=2a",
+    "접선의 방정식: y−(a²+3)=2a(x−a), 즉 y=2ax−a²+3",
+    "이 접선이 점 (−1,0)을 지나므로 0=−2a−a²+3",
+    "정리하면 a²+2a−3=0, 즉 (a+3)(a−1)=0 → a=−3 또는 a=1",
+    "따라서 구하는 접선의 방정식은 y=−6x−6 또는 y=2x+2"
+  ];
+  var s4Step = 0;
+  function drawStep4(showTangents){
+    var svg = $("s4Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // y-range across curve (3..28 for x in [-5,5]) and both tangent lines
+    // (at a=-3,m=-6,b=-6: y(-5.5)=27, y(3.5)=-27; at a=1,m=2,b=2: y(-5.5)=-9, y(3.5)=9)
+    // spans roughly [-27, 28]; map that fully inside the viewBox with margin.
+    var cx=140, cy=92, sx=23.5, sy=2.85;
+    function py(y){ return cy - y*sy; }
+    svg.appendChild(el("line",{x1:10,y1:py(0),x2:270,y2:py(0),stroke:"#ccd5e3","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:6,x2:cx,y2:174,stroke:"#ccd5e3","stroke-width":1}));
+    var pts = [];
+    for(var i=-55;i<=55;i++){
+      var x = i/10;
+      var y = x*x+3;
+      pts.push([cx+x*sx, py(y)]);
+    }
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1e3a5f","stroke-width":2}));
+    var px=cx-1*sx, pointY=py(0);
+    svg.appendChild(el("circle",{cx:px,cy:pointY,r:5,fill:"#c23b3b"}));
+    svg.appendChild(el("text",{x:px-6,y:pointY-10,"font-size":10,fill:"#c23b3b","text-anchor":"end"})).textContent="(−1,0)";
+    if(showTangents){
+      [[-3,-6,-6],[1,2,2]].forEach(function(t){
+        var a=t[0], m=t[1], b=t[2];
+        var x1=-5.3,x2=3.3;
+        var y1=m*x1+b, y2=m*x2+b;
+        svg.appendChild(el("line",{
+          x1:cx+x1*sx, y1:py(y1),
+          x2:cx+x2*sx, y2:py(y2),
+          stroke:"#ca8a04","stroke-width":2
+        }));
+        var tax=cx+a*sx, tay=py(a*a+3);
+        svg.appendChild(el("circle",{cx:tax,cy:tay,r:4.5,fill:"#0d9488"}));
+      });
+    }
+  }
+  function renderS4(){
+    var box = $("s4Lines");
+    if(s4Step >= s4Lines.length) return;
+    var isLast = (s4Step===s4Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s4Lines[s4Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s4Step++;
+    if(isLast){
+      $("s4Btn").disabled = true;
+      $("s4Btn").classList.add("filled");
+      $("s4Btn").textContent = "✓ 풀이 완료";
+      drawStep4(true);
+    }
+  }
+  $("s4Btn").addEventListener("click", renderS4);
+  $("s4ResetBtn").addEventListener("click", function(){
+    s4Step = 0;
+    $("s4Lines").innerHTML = "";
+    $("s4Btn").disabled = false;
+    $("s4Btn").classList.remove("filled");
+    $("s4Btn").textContent = "다음 줄 보기";
+    drawStep4(false);
+  });
+  drawStep4(false);
+
+  /* ---------- STEP 5 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "함수 f(x)가 x=a에서 미분가능할 때, 곡선 y=f(x) 위의 점 (a, f(a))에서의 접선의 방정식은?",
+      opts: ["y=f'(a)x", "y−a=f'(a)(x−f(a))", "y−f(a)=f'(a)(x−a)", "y=f(a)(x−a)"],
+      correct: 2,
+      exp: "기울기가 f'(a)이고 점 (a, f(a))를 지나는 직선의 방정식은 y−f(a)=f'(a)(x−a)예요."
+    },
+    {
+      q: "곡선 y=x²−2x 위의 점 (2,0)에서의 접선의 기울기는?",
+      opts: ["0", "2", "4", "−2"],
+      correct: 1,
+      exp: "f'(x)=2x−2이므로 f'(2)=2×2−2=2예요."
+    },
+    {
+      q: "곡선 y=x²+1에 접하고 기울기가 m인 직선을 구할 때, 접점의 x좌표 a는 어떤 식을 풀어 구하는가?",
+      opts: ["a²+1=m", "2a=m", "a=m", "a²=m"],
+      correct: 1,
+      exp: "f(x)=x²+1이면 f'(x)=2x이므로, 접점에서의 기울기 f'(a)=2a가 m과 같다는 식 2a=m을 풀어요."
+    },
+    {
+      q: "점 (−1,0)에서 곡선 y=x²+3에 그은 접선을 구할 때 세운 방정식 a²+2a−3=0의 해는?",
+      opts: ["a=1만 존재", "a=−3만 존재", "a=−3 또는 a=1", "실근이 없다"],
+      correct: 2,
+      exp: "(a+3)(a−1)=0이므로 a=−3 또는 a=1이고, 이 두 값이 서로 다른 접점이 되어 접선이 두 개 나와요."
+    },
+    {
+      q: "곡선 밖의 한 점에서 곡선에 접선을 그을 때 접점의 좌표를 (a, f(a))로 놓는 이유는?",
+      opts: ["계산을 간단히 하기 위해 임의로 정한 것이다", "접점을 모르기 때문에 미지수로 놓고 조건을 이용해 구하기 위해서이다", "항상 a=0이기 때문이다", "점이 곡선 위에 있지 않으면 접선을 그을 수 없기 때문이다"],
+      correct: 1,
+      exp: "곡선 밖의 점에서는 접점이 어디인지 바로 알 수 없으므로, 접점을 (a, f(a))로 놓고 '접선이 주어진 점을 지난다'는 조건을 이용해 a의 값을 구해요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
