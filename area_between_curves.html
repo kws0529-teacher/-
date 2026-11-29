@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>넓이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2128; --ink-soft:#6b7280; --paper:#f5f6f8; --card:#ffffff;
+    --line:#e2e5ea;
+    --main:#065f46; --main-soft:#d8ece5;
+    --accent:#d946ef; --accent-soft:#f9e3fb;
+    --good:#1f8a5c; --bad:#c23b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif; line-height:1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,h2,h3,.head-font{font-family:'Gothic A1',sans-serif;}
+  .mono{font-family:'Space Mono',monospace;}
+  .wrap{max-width:760px; margin:0 auto; padding:18px 16px 60px;}
+
+  header.top{text-align:center; padding:22px 10px 18px;}
+  header.top .tag{
+    display:inline-block; font-size:12.5px; font-weight:700; color:var(--main);
+    background:var(--main-soft); padding:4px 12px; border-radius:20px; margin-bottom:10px;
+  }
+  header.top h1{font-size:19px; font-weight:900; margin:0 0 6px;}
+  header.top p{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  .progress{display:flex; gap:5px; justify-content:center; margin:18px 0 4px;}
+  .progress .dot{width:24px; height:5px; border-radius:3px; background:var(--line); transition:background .25s;}
+  .progress .dot.active{background:var(--main);}
+  .progress .dot.done{background:var(--accent);}
+
+  .step{display:none; animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 18px; margin:14px 0; box-shadow:0 2px 10px rgba(20,20,30,.05);
+  }
+  .card h2{font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%; background:var(--main); color:#fff;
+    font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .card p{font-size:14.5px; margin:8px 0;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--main) 0%, #021a13 100%);
+    color:#fff; border-radius:18px; padding:20px 18px; margin:14px 0;
+  }
+  .hero h2{color:#fff; font-size:17px; margin:0 0 8px;}
+  .hero p{font-size:14px; opacity:.95; margin:6px 0;}
+
+  .formula-box{
+    background:var(--accent-soft); border:1px solid #ea9cf3; border-radius:12px;
+    padding:12px 14px; margin:10px 0; font-size:14.5px; text-align:center;
+    color:#7e1587; font-weight:700;
+  }
+  .formula-box .small{font-size:12.5px; font-weight:500; color:var(--ink-soft); display:block; margin-top:4px;}
+
+  svg{display:block; width:100%; height:auto;}
+  .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
+
+  .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
+  .ctrl-row label{font-size:13.5px; font-weight:700; width:76px; flex-shrink:0;}
+  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row .val{
+    width:70px; flex-shrink:0; text-align:right; font-size:13px; font-weight:700;
+    color:var(--main); font-family:'Space Mono',monospace;
+  }
+
+  .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
+  .toggle-chip{
+    flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
+    border:2px solid var(--line); font-size:12.5px; font-weight:700; cursor:pointer;
+    user-select:none; color:var(--ink-soft); background:#fff; word-break:break-word;
+  }
+  .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
+
+  .verify-row{display:flex; gap:8px; margin:12px 0; flex-wrap:wrap;}
+  .verify-cell{
+    flex:1; min-width:100px; background:var(--paper); border:2px solid var(--line); border-radius:10px;
+    padding:10px 6px; text-align:center; transition:all .3s;
+  }
+  .verify-cell.ok{border-color:var(--good); background:#e9f7ef;}
+  .verify-cell.bad{border-color:var(--bad); background:#fcebeb;}
+  .verify-cell .lab{font-size:11px; color:var(--ink-soft);}
+  .verify-cell .num{font-size:14px; font-weight:700; font-family:'Space Mono',monospace;}
+  .verify-badge{text-align:center; font-size:13.5px; font-weight:700; margin-top:6px;}
+  .verify-badge.ok{color:var(--good);}
+  .verify-badge.bad{color:var(--bad);}
+
+  .proof-line{
+    font-family:'Space Mono',monospace; font-size:13px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:10px 8px; margin:8px 0; opacity:0; transform:translateY(6px);
+    transition:all .4s;
+  }
+  .proof-line.show{opacity:1; transform:translateY(0);}
+  .proof-line.hl{border-color:var(--main); background:var(--main-soft); color:#033a2a; font-weight:700;}
+
+  .step-btn-row{display:flex; gap:10px; margin:12px 0;}
+  .mini-btn{
+    flex:1; padding:11px; border-radius:10px; border:2px solid var(--main); background:#fff;
+    color:var(--main); font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Gothic A1',sans-serif;
+  }
+  .mini-btn.filled{background:var(--main); color:#fff;}
+  .mini-btn:disabled{cursor:default; opacity:.75;}
+
+  .nav-row{display:flex; gap:10px; margin-top:18px;}
+  .nav-btn{flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:'Gothic A1',sans-serif;}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.prev{background:var(--line); color:var(--ink-soft);}
+  .nav-btn.next{background:var(--main); color:#fff;}
+  .nav-btn:disabled{opacity:.4; cursor:default;}
+
+  .quiz-q{margin:18px 0;}
+  .quiz-q .qtext{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .quiz-opt{
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:7px 0;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; font-size:14px;
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--ink);
+  }
+  .quiz-opt.correct{border-color:var(--good); background:#e9f7ef; color:var(--good); font-weight:700;}
+  .quiz-opt.wrong{border-color:var(--bad); background:#fcebeb; color:var(--bad);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-exp{font-size:13px; color:var(--ink-soft); margin-top:6px; display:none; padding:8px 10px; background:var(--paper); border-radius:8px;}
+  .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
+  .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
+
+  .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="tag">미적분Ⅰ · Ⅲ단원 4강</div>
+    <h1>넓이</h1>
+    <p>정적분으로 곡선과 x축, 두 곡선 사이의 넓이를 구해요</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 1: 곡선과 x축 사이의 넓이 -->
+  <section class="step active" data-step="1">
+    <div class="hero">
+      <h2>S = ∫ₐᵇ |f(x)| dx</h2>
+      <p>곡선 y=f(x)와 x축 및 두 직선 x=a, x=b로 둘러싸인 도형의 넓이 S는 f(x)의 부호에 관계없이 항상 절댓값을 취한 정적분으로 구해요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span> 예제2: y=x²−2x와 x축으로 둘러싸인 넓이</h2>
+      <p class="sub">곡선과 x축의 교점을 먼저 구하고, 그 구간에서 f(x)의 부호를 확인해요.</p>
+      <div class="svg-wrap"><svg id="s1Svg" viewBox="0 0 280 140"></svg></div>
+      <div id="s1Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s1Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s1ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" disabled>이전</button>
+      <button class="nav-btn next" data-go="2">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: 양수와 음수를 모두 가질 때 -->
+  <section class="step" data-step="2">
+    <div class="card">
+      <h2><span class="num">2</span> 예제3: f(x)가 양수와 음수를 모두 가질 때</h2>
+      <p class="sub">곡선 y=x²+3x와 x축 및 두 직선 x=−2, x=1로 둘러싸인 도형의 넓이를 구해요. 구간을 나누어 각각 적분해요.</p>
+      <div class="svg-wrap"><svg id="s2Svg" viewBox="0 0 280 150"></svg></div>
+      <div id="s2Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s2Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s2ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="1">이전</button>
+      <button class="nav-btn next" data-go="3">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: 두 곡선 사이의 넓이 -->
+  <section class="step" data-step="3">
+    <div class="hero">
+      <h2>두 곡선 사이의 넓이: S = ∫ₐᵇ |f(x)−g(x)| dx</h2>
+      <p>두 곡선 y=f(x), y=g(x)와 두 직선 x=a, x=b로 둘러싸인 도형의 넓이는 두 함수의 차를 절댓값으로 취해 적분하면 돼요.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span> 예제4: 두 곡선으로 둘러싸인 넓이</h2>
+      <p class="sub">두 곡선 y=x²−2x, y=−x²+6x−6으로 둘러싸인 도형의 넓이를 구해요.</p>
+      <div class="svg-wrap"><svg id="s3Svg" viewBox="0 0 280 150"></svg></div>
+      <div id="s3Lines"></div>
+      <div class="step-btn-row">
+        <button class="mini-btn" id="s3Btn">다음 줄 보기</button>
+        <button class="mini-btn" id="s3ResetBtn">처음부터</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="2">이전</button>
+      <button class="nav-btn next" data-go="4">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: interactive 체감 -->
+  <section class="step" data-step="4">
+    <div class="card">
+      <h2><span class="num">4</span> 두 곡선 사이의 넓이 체감하기</h2>
+      <p class="sub">곡선 y=x²와 직선 y=2x로 둘러싸인 도형을 관찰해요. x를 움직여 두 함수의 차 |f(x)−g(x)|가 어떻게 변하는지 확인해 보세요.</p>
+      <div class="ctrl-row">
+        <label>x</label>
+        <input type="range" id="s4X" min="0" max="20" step="1" value="10">
+        <span class="val mono" id="s4XVal">1.0</span>
+      </div>
+      <div class="svg-wrap"><svg id="s4Svg" viewBox="0 0 280 140"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s4Cell"><div class="lab">|x²−2x|</div><div class="num" id="s4Diff">-</div></div>
+      </div>
+      <div class="verify-badge ok">∫₀² |x²−2x| dx = 4/3 (전체 둘러싸인 넓이)</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="3">이전</button>
+      <button class="nav-btn next" data-go="5">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: 스스로 하기 -->
+  <section class="step" data-step="5">
+    <div class="card">
+      <h2><span class="num">5</span> 스스로 하기</h2>
+      <p class="sub">곡선 y=x²+4x와 x축 및 두 직선 x=−1, x=2로 둘러싸인 도형의 넓이를 구해 보세요. 아래에서 답을 골라 확인해요.</p>
+      <div class="svg-wrap"><svg id="s5Svg" viewBox="0 0 280 150"></svg></div>
+      <div class="toggle-row">
+        <div class="toggle-chip" id="s5A">11</div>
+        <div class="toggle-chip" id="s5B">32/3</div>
+        <div class="toggle-chip" id="s5C">37/3</div>
+        <div class="toggle-chip" id="s5D">14/3</div>
+      </div>
+      <div class="verify-badge" id="s5Badge">정답을 골라보세요.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="4">이전</button>
+      <button class="nav-btn next" data-go="6">다음</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: QUIZ -->
+  <section class="step" data-step="6">
+    <div class="card">
+      <h2><span class="num">6</span> 확인 퀴즈</h2>
+      <p class="sub">넓이 단원을 잘 이해했는지 확인해 보세요.</p>
+      <div id="quizArea"></div>
+      <div class="score-box" id="scoreBox" style="display:none;">
+        <div class="lab">최종 점수</div>
+        <div class="big"><span id="scoreNum">0</span> / 5</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn prev" data-go="5">이전</button>
+      <button class="nav-btn next" disabled>완료</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 6;
+  var current = 1;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  var progWrap = $("progress");
+  for(var i=1;i<=TOTAL_STEPS;i++){
+    var d = document.createElement("div");
+    d.className = "dot"; d.dataset.i = i;
+    progWrap.appendChild(d);
+  }
+  function renderProgress(){
+    progWrap.querySelectorAll(".dot").forEach(function(dot){
+      var idx = parseInt(dot.dataset.i,10);
+      dot.className = "dot" + (idx===current ? " active" : (idx<current ? " done" : ""));
+    });
+  }
+  function goStep(n){
+    if(n<1 || n>TOTAL_STEPS) return;
+    current = n;
+    document.querySelectorAll(".step").forEach(function(s){
+      s.classList.toggle("active", parseInt(s.dataset.step,10)===n);
+    });
+    renderProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ goStep(parseInt(btn.dataset.go,10)); });
+  });
+  renderProgress();
+
+  /* ---------- STEP 1 : 예제2 y=x^2-2x ---------- */
+  function f1(x){ return x*x-2*x; }
+  function drawStep1(){
+    var svg = $("s1Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // domain x in [-0.5, 2.5]; f ranges about [-1, 2.25]; fit cleanly
+    var cx=60, cy=40, sx=70, sy=36;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:130,stroke:"#d6dae0","stroke-width":1}));
+    var pts=[], shade=[];
+    for(var i=-5;i<=25;i++){
+      var x=i/10;
+      var y=f1(x);
+      pts.push([cx+x*sx, cy-y*sy]);
+      if(x>=0 && x<=2) shade.push([cx+x*sx, cy-y*sy]);
+    }
+    var shadePoly = [[cx+0*sx,cy]].concat(shade).concat([[cx+2*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shadePoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.18}));
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    svg.appendChild(el("circle",{cx:cx, cy:cy, r:3, fill:"#d946ef"}));
+    svg.appendChild(el("circle",{cx:cx+2*sx, cy:cy, r:3, fill:"#d946ef"}));
+    svg.appendChild(el("text",{x:cx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="0";
+    svg.appendChild(el("text",{x:cx+2*sx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="2";
+  }
+  drawStep1();
+  var s1Lines = [
+    "곡선 y=x²−2x와 x축의 교점의 x좌표는 x²−2x=0에서 x(x−2)=0, 즉 x=0 또는 x=2",
+    "닫힌구간 [0,2]에서 x²−2x≤0",
+    "따라서 구하는 넓이는 ∫₀²|x²−2x|dx = ∫₀²(−x²+2x)dx = [−(1/3)x³+x²]₀² = 4/3"
+  ];
+  var s1Step = 0;
+  function renderS1(){
+    var box = $("s1Lines");
+    if(s1Step >= s1Lines.length) return;
+    var isLast = (s1Step===s1Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s1Lines[s1Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s1Step++;
+    if(s1Step>=s1Lines.length){
+      $("s1Btn").disabled = true;
+      $("s1Btn").classList.add("filled");
+      $("s1Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s1Btn").addEventListener("click", renderS1);
+  $("s1ResetBtn").addEventListener("click", function(){
+    s1Step = 0;
+    $("s1Lines").innerHTML = "";
+    $("s1Btn").disabled = false;
+    $("s1Btn").classList.remove("filled");
+    $("s1Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 2 : 예제3 y=x^2+3x ---------- */
+  function f2(x){ return x*x+3*x; }
+  function drawStep2(){
+    var svg = $("s2Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // domain x in [-2.3,1.3]; f ranges about [-2.25, 4.69]; fit cleanly
+    var cx=90, cy=40, sx=55, sy=16;
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:140,stroke:"#d6dae0","stroke-width":1}));
+    var pts=[], shadeNeg=[], shadePos=[];
+    for(var i=-23;i<=13;i++){
+      var x=i/10;
+      var y=f2(x);
+      pts.push([cx+x*sx, cy-y*sy]);
+      if(x>=-2 && x<=0) shadeNeg.push([cx+x*sx, cy-y*sy]);
+      if(x>=0 && x<=1) shadePos.push([cx+x*sx, cy-y*sy]);
+    }
+    var shadeNegPoly = [[cx+(-2)*sx,cy]].concat(shadeNeg).concat([[cx+0*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shadeNegPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.18}));
+    var shadePosPoly = [[cx+0*sx,cy]].concat(shadePos).concat([[cx+1*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shadePosPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.18}));
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    [-2,0,1].forEach(function(xv){
+      svg.appendChild(el("circle",{cx:cx+xv*sx, cy:cy, r:3, fill:"#1f2937"}));
+      svg.appendChild(el("text",{x:cx+xv*sx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent=xv;
+    });
+  }
+  drawStep2();
+  var s2Lines = [
+    "곡선 y=x²+3x와 x축의 교점의 x좌표는 x²+3x=0에서 x(x+3)=0, 즉 x=−3 또는 x=0",
+    "닫힌구간 [−2,0]에서 y≤0, 닫힌구간 [0,1]에서 y≥0",
+    "따라서 구하는 넓이는 ∫₋₂¹|x²+3x|dx = ∫₋₂⁰(−x²−3x)dx + ∫₀¹(x²+3x)dx",
+    "= [−(1/3)x³−(3/2)x²]₋₂⁰ + [(1/3)x³+(3/2)x²]₀¹ = 31/6"
+  ];
+  var s2Step = 0;
+  function renderS2(){
+    var box = $("s2Lines");
+    if(s2Step >= s2Lines.length) return;
+    var isLast = (s2Step===s2Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s2Lines[s2Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s2Step++;
+    if(s2Step>=s2Lines.length){
+      $("s2Btn").disabled = true;
+      $("s2Btn").classList.add("filled");
+      $("s2Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s2Btn").addEventListener("click", renderS2);
+  $("s2ResetBtn").addEventListener("click", function(){
+    s2Step = 0;
+    $("s2Lines").innerHTML = "";
+    $("s2Btn").disabled = false;
+    $("s2Btn").classList.remove("filled");
+    $("s2Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 3 : 예제4 두 곡선 ---------- */
+  function fA(x){ return x*x-2*x; }
+  function fB(x){ return -x*x+6*x-6; }
+  function drawStep3(){
+    var svg = $("s3Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // domain x in [0,4]; fA ranges [-1,8], fB ranges [-6,2]; combined range about [-6,8]
+    var cx=20, cy=100, sx=60, sy=10;
+    svg.appendChild(el("line",{x1:cx,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:140,stroke:"#d6dae0","stroke-width":1}));
+    var ptsA=[], ptsB=[], shade=[];
+    for(var i=0;i<=40;i++){
+      var x=i/10;
+      ptsA.push([cx+x*sx, cy-fA(x)*sy]);
+      ptsB.push([cx+x*sx, cy-fB(x)*sy]);
+      if(x>=1 && x<=3) shade.push([cx+x*sx, cy-fA(x)*sy]);
+    }
+    var shadeBack = [];
+    for(var i=30;i>=10;i--){
+      var x=i/10;
+      shadeBack.push([cx+x*sx, cy-fB(x)*sy]);
+    }
+    var shadePoly = shade.concat(shadeBack);
+    svg.appendChild(el("polygon",{points:shadePoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.2}));
+    svg.appendChild(el("path",{d:"M"+ptsA.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#065f46","stroke-width":2}));
+    svg.appendChild(el("path",{d:"M"+ptsB.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    svg.appendChild(el("circle",{cx:cx+1*sx, cy:cy-fA(1)*sy, r:3, fill:"#d946ef"}));
+    svg.appendChild(el("circle",{cx:cx+3*sx, cy:cy-fA(3)*sy, r:3, fill:"#d946ef"}));
+  }
+  drawStep3();
+  var s3Lines = [
+    "두 곡선의 교점의 x좌표는 x²−2x=−x²+6x−6에서 2x²−8x+6=0, 2(x−1)(x−3)=0",
+    "즉 x=1 또는 x=3",
+    "닫힌구간 [1,3]에서 −x²+6x−6 ≥ x²−2x",
+    "따라서 구하는 넓이는 ∫₁³{(−x²+6x−6)−(x²−2x)}dx = ∫₁³(−2x²+8x−6)dx",
+    "= [−(2/3)x³+4x²−6x]₁³ = 8/3"
+  ];
+  var s3Step = 0;
+  function renderS3(){
+    var box = $("s3Lines");
+    if(s3Step >= s3Lines.length) return;
+    var isLast = (s3Step===s3Lines.length-1);
+    var line = document.createElement("div");
+    line.className = "proof-line" + (isLast ? " hl" : "");
+    line.textContent = s3Lines[s3Step];
+    box.appendChild(line);
+    setTimeout(function(){ line.classList.add("show"); }, 30);
+    s3Step++;
+    if(s3Step>=s3Lines.length){
+      $("s3Btn").disabled = true;
+      $("s3Btn").classList.add("filled");
+      $("s3Btn").textContent = "✓ 풀이 완료";
+    }
+  }
+  $("s3Btn").addEventListener("click", renderS3);
+  $("s3ResetBtn").addEventListener("click", function(){
+    s3Step = 0;
+    $("s3Lines").innerHTML = "";
+    $("s3Btn").disabled = false;
+    $("s3Btn").classList.remove("filled");
+    $("s3Btn").textContent = "다음 줄 보기";
+  });
+
+  /* ---------- STEP 4 : interactive 체감 y=x^2, y=2x ---------- */
+  function g4(x){ return x*x; }
+  function h4(x){ return 2*x; }
+  function drawStep4(xVal){
+    var svg = $("s4Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // domain x in [0,2]; g ranges [0,4], h ranges [0,4]
+    var cx=20, cy=120, sx=110, sy=26;
+    svg.appendChild(el("line",{x1:cx,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    var ptsG=[], ptsH=[];
+    for(var i=0;i<=20;i++){
+      var x=i/10;
+      ptsG.push([cx+x*sx, cy-g4(x)*sy]);
+      ptsH.push([cx+x*sx, cy-h4(x)*sy]);
+    }
+    var shadePoly = ptsH.concat(ptsG.slice().reverse());
+    svg.appendChild(el("polygon",{points:shadePoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.15}));
+    svg.appendChild(el("path",{d:"M"+ptsG.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    svg.appendChild(el("path",{d:"M"+ptsH.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#d946ef","stroke-width":2}));
+    var gy = g4(xVal), hy = h4(xVal);
+    var px = cx+xVal*sx;
+    svg.appendChild(el("line",{x1:px,y1:cy-gy*sy,x2:px,y2:cy-hy*sy,stroke:"#065f46","stroke-width":2,"stroke-dasharray":"3,2"}));
+    svg.appendChild(el("circle",{cx:px, cy:cy-gy*sy, r:4, fill:"#1f2937"}));
+    svg.appendChild(el("circle",{cx:px, cy:cy-hy*sy, r:4, fill:"#d946ef"}));
+  }
+  function updateStep4(){
+    var x = parseInt($("s4X").value,10)/10;
+    $("s4XVal").textContent = x.toFixed(1);
+    drawStep4(x);
+    var diff = Math.abs(g4(x)-h4(x));
+    $("s4Diff").textContent = diff.toFixed(2);
+    $("s4Cell").className = "verify-cell" + (diff<0.05 ? " ok" : "");
+  }
+  $("s4X").addEventListener("input", updateStep4);
+  updateStep4();
+
+  /* ---------- STEP 5 : 스스로 하기 ---------- */
+  function f5(x){ return x*x+4*x; }
+  function drawStep5(){
+    var svg = $("s5Svg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // domain x in [-1,2]; f ranges [-3,12]; fit cleanly
+    var cx=40, cy=135, sx=70, sy=10.5;
+    svg.appendChild(el("line",{x1:cx,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    var pts=[], shadeNeg=[], shadePos=[];
+    for(var i=-10;i<=20;i++){
+      var x=i/10;
+      var y=f5(x);
+      pts.push([cx+x*sx, cy-y*sy]);
+      if(x>=-1 && x<=0) shadeNeg.push([cx+x*sx, cy-y*sy]);
+      if(x>=0 && x<=2) shadePos.push([cx+x*sx, cy-y*sy]);
+    }
+    var shadeNegPoly = [[cx+(-1)*sx,cy]].concat(shadeNeg).concat([[cx+0*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shadeNegPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.18}));
+    var shadePosPoly = [[cx+0*sx,cy]].concat(shadePos).concat([[cx+2*sx,cy]]);
+    svg.appendChild(el("polygon",{points:shadePosPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.18}));
+    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    [-1,0,2].forEach(function(xv){
+      svg.appendChild(el("text",{x:cx+xv*sx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent=xv;
+    });
+  }
+  drawStep5();
+  ["A","B","C","D"].forEach(function(key){
+    $("s5"+key).addEventListener("click", function(){
+      ["A","B","C","D"].forEach(function(k){ $("s5"+k).classList.remove("on"); });
+      $("s5"+key).classList.add("on");
+      var badge = $("s5Badge");
+      if(key==="C"){
+        badge.className = "verify-badge ok";
+        badge.textContent = "✓ 정답이에요! ∫₋₁⁰(−x²−4x)dx+∫₀²(x²+4x)dx = 5/3+32/3 = 37/3";
+      } else {
+        badge.className = "verify-badge bad";
+        badge.textContent = "다시 생각해 보세요. x=−1과 x=0 사이, x=0과 x=2 사이로 나누어 계산해요.";
+      }
+    });
+  });
+
+  /* ---------- STEP 6 : QUIZ ---------- */
+  var quizData = [
+    {
+      q: "곡선 y=f(x)와 x축 및 두 직선 x=a, x=b로 둘러싸인 도형의 넓이 S를 구하는 식은?",
+      opts: ["∫ₐᵇf(x)dx", "∫ₐᵇ|f(x)|dx", "[f(x)]ₐᵇ", "f(b)−f(a)"],
+      correct: 1,
+      exp: "f(x)의 부호에 관계없이 넓이는 S=∫ₐᵇ|f(x)|dx로 구해요."
+    },
+    {
+      q: "곡선 y=x²−2x와 x축으로 둘러싸인 도형의 넓이는?",
+      opts: ["1", "4/3", "2", "8/3"],
+      correct: 1,
+      exp: "교점은 x=0,2이고 [0,2]에서 x²−2x≤0이므로 ∫₀²|x²−2x|dx=∫₀²(−x²+2x)dx=4/3이에요."
+    },
+    {
+      q: "f(x)가 어떤 구간에서 양수와 음수를 모두 가질 때, 넓이를 구하는 바른 방법은?",
+      opts: [
+        "전체 구간을 한 번에 적분한다",
+        "f(x)의 부호가 바뀌는 지점을 기준으로 구간을 나누어 각각 절댓값을 취해 더한다",
+        "f(x)의 최댓값만 이용한다",
+        "넓이를 구할 수 없다"
+      ],
+      correct: 1,
+      exp: "부호가 바뀌는 x축과의 교점을 기준으로 구간을 나누고, 각 구간에서 |f(x)|를 적분해 더해야 해요."
+    },
+    {
+      q: "두 곡선 y=f(x), y=g(x)와 두 직선 x=a, x=b로 둘러싸인 도형의 넓이는?",
+      opts: ["∫ₐᵇ{f(x)+g(x)}dx", "∫ₐᵇ|f(x)−g(x)|dx", "∫ₐᵇf(x)dx×∫ₐᵇg(x)dx", "f(b)−g(a)"],
+      correct: 1,
+      exp: "두 곡선 사이의 넓이는 S=∫ₐᵇ|f(x)−g(x)|dx로 구해요."
+    },
+    {
+      q: "두 곡선 y=x²−2x, y=−x²+6x−6으로 둘러싸인 도형의 넓이는?",
+      opts: ["4/3", "8/3", "31/6", "2"],
+      correct: 1,
+      exp: "교점은 x=1,3이고 [1,3]에서 −x²+6x−6≥x²−2x이므로 ∫₁³(−2x²+8x−6)dx=8/3이에요."
+    }
+  ];
+  var score = 0, answered = 0;
+  var quizArea = $("quizArea");
+  quizData.forEach(function(item, qi){
+    var qdiv = document.createElement("div");
+    qdiv.className = "quiz-q";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.textContent = (qi+1) + ". " + item.q;
+    qdiv.appendChild(qt);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        var allOpts = qdiv.querySelectorAll(".quiz-opt");
+        allOpts.forEach(function(o){ o.disabled = true; });
+        if(oi === item.correct){
+          b.classList.add("correct");
+          score++;
+        } else {
+          b.classList.add("wrong");
+          allOpts[item.correct].classList.add("correct");
+        }
+        var exp = qdiv.querySelector(".quiz-exp");
+        exp.style.display = "block";
+        answered++;
+        if(answered === quizData.length){
+          $("scoreBox").style.display = "block";
+          $("scoreNum").textContent = score;
+        }
+      });
+      qdiv.appendChild(b);
+    });
+    var exp = document.createElement("div");
+    exp.className = "quiz-exp";
+    exp.textContent = item.exp;
+    qdiv.appendChild(exp);
+    quizArea.appendChild(qdiv);
+  });
+
+})();
+</script>
+</body>
+</html>
