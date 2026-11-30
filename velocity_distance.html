@@ -189,10 +189,10 @@
   <section class="step" data-step="2">
     <div class="card">
       <h2><span class="num">2</span> 스스로 하기</h2>
-      <p class="sub">위치의 변화량(변위)을 직접 계산해 보고, 답을 골라 확인해요.</p>
+      <p class="sub">좌표가 −2인 점에서 출발하여 수직선 위를 움직이는 점 P의 시각 t에서의 속도가 v(t)=5−2t일 때(단, t≥0), 직접 계산해 보고 답을 골라 확인해요.</p>
 
-      <h3>문제 A. 위치 구하기</h3>
-      <p>점 Q가 x₀=2에서 출발하여 속도 v(t)=t/2−1 로 움직일 때, t=4일 때 점 Q의 위치는?</p>
+      <h3>(1) t=4에서 점 P의 위치</h3>
+      <p>t=0에서 점 P의 위치가 x=−2이므로 t=4에서의 위치는?</p>
       <div class="toggle-row">
         <div class="toggle-chip" id="s2AA" data-v="0">0</div>
         <div class="toggle-chip" id="s2AB" data-v="2">2</div>
@@ -201,8 +201,8 @@
       </div>
       <div class="verify-badge" id="s2ABadge">정답을 골라보세요.</div>
 
-      <h3>문제 B. 위치의 변화량 구하기</h3>
-      <p>점 R가 속도 v(t)=2t−5 로 움직일 때, t=2에서 t=3까지 점 R의 위치의 변화량(변위) ∫₂³v(t)dt 은?</p>
+      <h3>(2) t=2에서 t=3까지 점 P의 위치의 변화량</h3>
+      <p>위치의 변화량 ∫₂³(5−2t)dt 의 값은?</p>
       <div class="toggle-row">
         <div class="toggle-chip" id="s2BA" data-v="-1">−1</div>
         <div class="toggle-chip" id="s2BB" data-v="0">0</div>
@@ -210,7 +210,7 @@
         <div class="toggle-chip" id="s2BD" data-v="2">2</div>
       </div>
       <div class="verify-badge" id="s2BBadge">정답을 골라보세요.</div>
-      <div class="note">문제 B는 v(t)가 t=2.5를 기준으로 부호가 바뀌어요. 위치의 변화량(변위)은 0이지만, 점 R는 실제로는 멈추지 않고 방향을 바꿔 움직였으므로 이동한 거리는 0이 아니에요. 변위와 거리는 서로 다른 개념이에요.</div>
+      <div class="note">(2)에서 v(t)=5−2t는 t=2.5를 기준으로 부호가 바뀌어요. 위치의 변화량(변위)은 0이지만, 점 P는 실제로는 멈추지 않고 방향을 바꿔 움직였으므로 이동한 거리는 0이 아니에요. 변위와 거리는 서로 다른 개념이에요.</div>
     </div>
 
     <div class="nav-row">
@@ -349,7 +349,7 @@
     pxPos = Math.max(14, Math.min(266, pxPos));
     var vt = v1(t);
     var color = vt>0.01 ? "#1f8a5c" : (vt< -0.01 ? "#c23b3b" : "#6b7280");
-    svg.appendChild(el("circle",{cx:pxPos, cy:45, r:7, fill:color}));
+    svg.appendChild(el("circle",{cx:pxPos, cy:45, r:4.5, fill:color}));
     svg.appendChild(el("text",{x:pxPos, y:30, "font-size":10, fill:color, "text-anchor":"middle"})).textContent = "P";
     svg.appendChild(el("text",{x:20, y:70, "font-size":9, fill:"#6b7280"})).textContent = "← 음의 방향";
     svg.appendChild(el("text",{x:200, y:70, "font-size":9, fill:"#6b7280"})).textContent = "양의 방향 →";
@@ -378,7 +378,7 @@
   updateStep1();
 
   /* ---------- STEP 2 : 스스로 하기 ---------- */
-  function fSelfA(t){ return 2 + t*t/4 - t; } /* x0=2, v=t/2-1 -> x=2+t^2/4-t */
+  function fSelfA(t){ return -2 + 5*t - t*t; } /* x0=-2, v=5-2t -> x=-2+5t-t^2 (textbook 스스로 하기) */
   ["A","B","C","D"].forEach(function(key){
     $("s2A"+key).addEventListener("click", function(){
       ["A","B","C","D"].forEach(function(k){ $("s2A"+k).classList.toggle("on", k===key); });
@@ -387,16 +387,16 @@
       var badge = $("s2ABadge");
       if(Math.abs(chosen-actual)<0.001){
         badge.className = "verify-badge ok";
-        badge.textContent = "✓ 정답이에요! x(4)=2+4²/4−4=2+4−4=2";
+        badge.textContent = "✓ 정답이에요! x(4)=−2+∫₀⁴(5−2t)dt=−2+[5t−t²]₀⁴=−2+4=2";
       } else {
         badge.className = "verify-badge bad";
-        badge.textContent = "다시 생각해 보세요. x(t)=2+∫₀ᵗ(τ/2−1)dτ=2+t²/4−t 예요.";
+        badge.textContent = "다시 생각해 보세요. x(t)=−2+∫₀ᵗ(5−2τ)dτ=−2+5t−t² 예요.";
       }
     });
   });
   function displacementB(){
-    /* ∫2^3 (2t-5) dt = [t^2-5t] from 2 to 3 = (9-15)-(4-10) = -6-(-6) = 0 */
-    return (9-15)-(4-10);
+    /* ∫2^3 (5-2t) dt = [5t-t^2] from 2 to 3 = (15-9)-(10-4) = 6-6 = 0 */
+    return (15-9)-(10-4);
   }
   ["A","B","C","D"].forEach(function(key){
     $("s2B"+key).addEventListener("click", function(){
@@ -406,10 +406,10 @@
       var badge = $("s2BBadge");
       if(Math.abs(chosen-actual)<0.001){
         badge.className = "verify-badge ok";
-        badge.textContent = "✓ 정답이에요! ∫₂³(2t−5)dt=[t²−5t]₂³=(9−15)−(4−10)=0";
+        badge.textContent = "✓ 정답이에요! ∫₂³(5−2t)dt=[5t−t²]₂³=(15−9)−(10−4)=0";
       } else {
         badge.className = "verify-badge bad";
-        badge.textContent = "다시 생각해 보세요. ∫₂³(2t−5)dt=[t²−5t]₂³ 을 직접 계산해 보세요.";
+        badge.textContent = "다시 생각해 보세요. ∫₂³(5−2t)dt=[5t−t²]₂³ 을 직접 계산해 보세요.";
       }
     });
   });
@@ -441,7 +441,7 @@
     }
     var vt = tClamped<=7 ? (14-2*tClamped) : 0;
     var px = S3_CX+tClamped*S3_SX, py = S3_CY-vt*S3_SY;
-    svg.appendChild(el("circle",{cx:px, cy:py, r:5, fill: t>=7 ? "#c23b3b" : "#0c4a6e"}));
+    svg.appendChild(el("circle",{cx:px, cy:py, r:3.5, fill: t>=7 ? "#c23b3b" : "#0c4a6e"}));
   }
   function updateStep3(){
     var t = parseInt($("s3T").value,10)/10;
@@ -524,9 +524,9 @@
     var xt = x4(t);
     var px = S4_CX+t*S4_SX, py = s4py(xt);
     var atPeak = Math.abs(v4(t))<0.3;
-    svg.appendChild(el("circle",{cx:px, cy:py, r:5, fill: atPeak ? "#f59e0b" : "#0c4a6e"}));
+    svg.appendChild(el("circle",{cx:px, cy:py, r:3.5, fill: atPeak ? "#f59e0b" : "#0c4a6e"}));
     /* mark true peak at t=3 */
-    svg.appendChild(el("circle",{cx:S4_CX+3*S4_SX, cy:s4py(49), r:3.5, fill:"#f59e0b", opacity:0.35}));
+    svg.appendChild(el("circle",{cx:S4_CX+3*S4_SX, cy:s4py(49), r:2.5, fill:"#f59e0b", opacity:0.45}));
   }
   function updateStep4(){
     var t = parseInt($("s4T").value,10)/10;
