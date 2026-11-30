@@ -342,7 +342,7 @@
       x2:cx+t2x*sx, y2:cy-Math.max(-6,Math.min(9,t2y))*sy,
       stroke:"#ca8a04","stroke-width":2.2
     }));
-    svg.appendChild(el("circle",{cx:ax,cy:ay,r:5,fill:"#1e3a5f"}));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:3.3,fill:"#1e3a5f"}));
   }
   function updateStep1(){
     var a = parseInt($("s1A").value,10)/10;
@@ -440,7 +440,7 @@
       x2:cx+t2x*sx, y2:cy-Math.max(-3,Math.min(11,t2y))*sy,
       stroke:"#ca8a04","stroke-width":2.2
     }));
-    svg.appendChild(el("circle",{cx:ax,cy:ay,r:5,fill:"#1e3a5f"}));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:3.3,fill:"#1e3a5f"}));
   }
   function updateStep3(){
     var m = parseInt($("s3M").value,10)/10;
@@ -487,7 +487,7 @@
     }
     svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1e3a5f","stroke-width":2}));
     var px=cx-1*sx, pointY=py(0);
-    svg.appendChild(el("circle",{cx:px,cy:pointY,r:5,fill:"#c23b3b"}));
+    svg.appendChild(el("circle",{cx:px,cy:pointY,r:3.3,fill:"#c23b3b"}));
     svg.appendChild(el("text",{x:px-6,y:pointY-10,"font-size":10,fill:"#c23b3b","text-anchor":"end"})).textContent="(−1,0)";
     if(showTangents){
       [[-3,-6,-6],[1,2,2]].forEach(function(t){
@@ -500,7 +500,7 @@
           stroke:"#ca8a04","stroke-width":2
         }));
         var tax=cx+a*sx, tay=py(a*a+3);
-        svg.appendChild(el("circle",{cx:tax,cy:tay,r:4.5,fill:"#0d9488"}));
+        svg.appendChild(el("circle",{cx:tax,cy:tay,r:3.2,fill:"#0d9488"}));
       });
     }
   }

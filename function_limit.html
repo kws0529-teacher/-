@@ -372,7 +372,7 @@
     var xr = xval/100*1.2;
     var yv = s2UseF ? (1/(xr*xr)) : (-1/Math.abs(xr));
     var yClamped = Math.max(-6, Math.min(6, yv));
-    svg.appendChild(el("circle",{cx:cx+xval*2.4, cy:cy-yClamped*sy, r:5, fill:"#e8702a"}));
+    svg.appendChild(el("circle",{cx:cx+xval*2.4, cy:cy-yClamped*sy, r:3.3, fill:"#e8702a"}));
     var lab = el("text", {x:140, y:150, "text-anchor":"middle", "font-size":11, fill:"#6b7a8a"});
     lab.textContent = "x=" + xr.toFixed(3) + "일 때 " + (s2UseF?"f(x)":"g(x)") + " = " + fmt(yv);
     svg.appendChild(lab);
@@ -452,8 +452,8 @@
     var xL = def.a - eps, xR = def.a + eps;
     var yL = Math.max(-3.4, Math.min(3.4, def.left(xL)));
     var yR = Math.max(-3.4, Math.min(3.4, def.right(xR)));
-    svg.appendChild(el("circle",{cx:cx+(xL-def.a)*scale, cy:cy-yL*scale*0.4, r:5, fill:"#1d4e89"}));
-    svg.appendChild(el("circle",{cx:cx+(xR-def.a)*scale, cy:cy-yR*scale*0.4, r:5, fill:"#e8702a"}));
+    svg.appendChild(el("circle",{cx:cx+(xL-def.a)*scale, cy:cy-yL*scale*0.4, r:3.3, fill:"#1d4e89"}));
+    svg.appendChild(el("circle",{cx:cx+(xR-def.a)*scale, cy:cy-yR*scale*0.4, r:3.3, fill:"#e8702a"}));
     var lab = el("text",{x:140,y:150,"text-anchor":"middle","font-size":10.5, fill:"#6b7a8a"});
     lab.textContent = "a=" + def.a + " (파란색=좌극한 접근, 주황색=우극한 접근)";
     svg.appendChild(lab);

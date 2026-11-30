@@ -323,8 +323,8 @@
     // AB horizontal line at y=3
     var y3 = cy - 3*sy;
     svg.appendChild(el("line",{x1:cx,y1:y3,x2:cx+2*sx,y2:y3,stroke:"#9aa8a6","stroke-width":1.3,"stroke-dasharray":"4,3"}));
-    svg.appendChild(el("circle",{cx:cx,cy:y3,r:4.5,fill:"#0f766e"}));
-    svg.appendChild(el("circle",{cx:cx+2*sx,cy:y3,r:4.5,fill:"#0f766e"}));
+    svg.appendChild(el("circle",{cx:cx,cy:y3,r:3.2,fill:"#0f766e"}));
+    svg.appendChild(el("circle",{cx:cx+2*sx,cy:y3,r:3.2,fill:"#0f766e"}));
     svg.appendChild(el("text",{x:cx-4,y:y3+15,"font-size":10,fill:"#0f766e","text-anchor":"end"})).textContent="A";
     svg.appendChild(el("text",{x:cx+2*sx+4,y:y3+15,"font-size":10,fill:"#0f766e"})).textContent="B";
     // tangent at c
@@ -333,7 +333,7 @@
     var t1x=c-0.8, t2x=c+0.8;
     var t1y=fc+slope*(t1x-c), t2y=fc+slope*(t2x-c);
     svg.appendChild(el("line",{x1:cx+t1x*sx, y1:cy-t1y*sy, x2:cx+t2x*sx, y2:cy-t2y*sy, stroke:"#db2777","stroke-width":2.2}));
-    svg.appendChild(el("circle",{cx:tcx,cy:tcy,r:5,fill:"#db2777"}));
+    svg.appendChild(el("circle",{cx:tcx,cy:tcy,r:3.3,fill:"#db2777"}));
   }
   function updateStep1(){
     var c = parseInt($("s1C").value,10)/10;
@@ -404,8 +404,8 @@
     var a=1, b=3, fa=f3(a), fb=f3(b);
     var ax=cx+a*sx, ay=cy-fa*sy, bx=cx+b*sx, by=cy-fb*sy;
     svg.appendChild(el("line",{x1:ax,y1:ay,x2:bx,y2:by,stroke:"#9aa8a6","stroke-width":1.3,"stroke-dasharray":"4,3"}));
-    svg.appendChild(el("circle",{cx:ax,cy:ay,r:4.5,fill:"#0f766e"}));
-    svg.appendChild(el("circle",{cx:bx,cy:by,r:4.5,fill:"#0f766e"}));
+    svg.appendChild(el("circle",{cx:ax,cy:ay,r:3.2,fill:"#0f766e"}));
+    svg.appendChild(el("circle",{cx:bx,cy:by,r:3.2,fill:"#0f766e"}));
     svg.appendChild(el("text",{x:ax-4,y:ay-8,"font-size":10,fill:"#0f766e","text-anchor":"end"})).textContent="A";
     svg.appendChild(el("text",{x:bx+4,y:by-8,"font-size":10,fill:"#0f766e"})).textContent="B";
     var fc=f3(c), slope=df3(c);
@@ -413,7 +413,7 @@
     var t1x=c-0.7, t2x=c+0.7;
     var t1y=fc+slope*(t1x-c), t2y=fc+slope*(t2x-c);
     svg.appendChild(el("line",{x1:cx+t1x*sx, y1:cy-t1y*sy, x2:cx+t2x*sx, y2:cy-t2y*sy, stroke:"#db2777","stroke-width":2.2}));
-    svg.appendChild(el("circle",{cx:tcx,cy:tcy,r:5,fill:"#db2777"}));
+    svg.appendChild(el("circle",{cx:tcx,cy:tcy,r:3.3,fill:"#db2777"}));
   }
   function updateStep3(){
     var c = parseInt($("s3C").value,10)/10;
