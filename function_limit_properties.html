@@ -144,6 +144,11 @@
 
   .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
   .warn{font-size:12.5px; color:#8a3a1a; background:#fdeee3; border-left:3px solid var(--bad); padding:8px 12px; border-radius:6px; margin:10px 0;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{white-space:nowrap;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px; margin-left:1px;}
 </style>
 </head>
 <body>
@@ -236,8 +241,8 @@
       <p class="sub">분모의 최고차항으로 나누거나, 무리식을 유리화해서 극한값을 구해요. x가 아주 커질 때의 변화를 슬라이더로 확인해 보세요.</p>
 
       <div class="toggle-row">
-        <div class="toggle-chip on" id="s3ChipA">(3x²+5x−1)/(2x²+3)</div>
-        <div class="toggle-chip" id="s3ChipB">√(x²+4x) − x</div>
+        <div class="toggle-chip on" id="s3ChipA"><span class="fr"><span>3x²+5x−1</span><span>2x²+3</span></span></div>
+        <div class="toggle-chip" id="s3ChipB"><span class="rt">√<span class="rr">x²+4x</span></span> − x</div>
       </div>
 
       <div class="ctrl-row">
@@ -249,7 +254,7 @@
         <div class="readout"><div class="lab">x</div><div class="num" id="s3XRead">-</div></div>
         <div class="readout"><div class="lab">함숫값</div><div class="num" id="s3FRead">-</div></div>
       </div>
-      <div class="formula-box" id="s3Formula">lim<sub>x→∞</sub> (3x²+5x−1)/(2x²+3) = 3/2</div>
+      <div class="formula-box" id="s3Formula">lim<sub>x→∞</sub> <span class="fr"><span>3x²+5x−1</span><span>2x²+3</span></span> = <span class="fr"><span>3</span><span>2</span></span></div>
       <div class="warn">주의! ∞−∞ 꼴은 함부로 0으로 계산하면 안 돼요. ∞는 수가 아니라 '한없이 커지는 상태'를 나타내는 기호이기 때문에, 반드시 식을 변형한 뒤 극한값을 구해야 해요.</div>
     </div>
 
@@ -386,28 +391,28 @@
   var s2Mode = "A";
   var s2Steps = {
     A: {
-      target: "lim<sub>x→2</sub> (x²+x−6)/(x−2)",
+      target: 'lim<sub>x→2</sub> <span class="fr"><span>x²+x−6</span><span>x−2</span></span>',
       a: 2,
       f: function(x){ return (x*x+x-6)/(x-2); },
       lines: [
-        "f(x) = (x²+x−6)/(x−2) 라 하면 x≠2일 때",
-        "f(x) = (x−2)(x+3)/(x−2)",
+        'f(x) = <span class="fr"><span>x²+x−6</span><span>x−2</span></span> 라 하면 x≠2일 때',
+        'f(x) = <span class="fr"><span>(x−2)(x+3)</span><span>x−2</span></span>',
         "= x+3 &nbsp; (공통 인수 (x−2) 약분)",
         "x가 2가 아니면서 2에 가까워질 때, f(x)=x+3은 5에 가까워지므로",
-        "lim (x²+x−6)/(x−2) = 5"
+        'lim <span class="fr"><span>x²+x−6</span><span>x−2</span></span> = 5'
       ],
       answer: 5
     },
     B: {
-      target: "lim<sub>x→1</sub> (√(x+3)−2)/(x−1)",
+      target: 'lim<sub>x→1</sub> <span class="fr"><span><span class="rt">√<span class="rr">x+3</span></span>−2</span><span>x−1</span></span>',
       a: 1,
       f: function(x){ return (Math.sqrt(x+3)-2)/(x-1); },
       lines: [
-        "분자와 분모에 √(x+3)+2 를 곱하면",
-        "= {(√(x+3)−2)(√(x+3)+2)} / {(x−1)(√(x+3)+2)}",
-        "= (x+3−4) / {(x−1)(√(x+3)+2)} = (x−1)/{(x−1)(√(x+3)+2)}",
-        "= 1/(√(x+3)+2) &nbsp; (공통 인수 (x−1) 약분)",
-        "x가 1에 가까워질 때 1/(√(x+3)+2) → 1/4"
+        '분자와 분모에 <span class="rt">√<span class="rr">x+3</span></span>+2 를 곱하면',
+        '= <span class="fr"><span>(<span class="rt">√<span class="rr">x+3</span></span>−2)(<span class="rt">√<span class="rr">x+3</span></span>+2)</span><span>(x−1)(<span class="rt">√<span class="rr">x+3</span></span>+2)</span></span>',
+        '= <span class="fr"><span>x+3−4</span><span>(x−1)(<span class="rt">√<span class="rr">x+3</span></span>+2)</span></span> = <span class="fr"><span>x−1</span><span>(x−1)(<span class="rt">√<span class="rr">x+3</span></span>+2)</span></span>',
+        '= <span class="fr"><span>1</span><span><span class="rt">√<span class="rr">x+3</span></span>+2</span></span> &nbsp; (공통 인수 (x−1) 약분)',
+        'x가 1에 가까워질 때 <span class="fr"><span>1</span><span><span class="rt">√<span class="rr">x+3</span></span>+2</span></span> → <span class="fr"><span>1</span><span>4</span></span>'
       ],
       answer: 0.25
     }
@@ -417,6 +422,7 @@
     var def = s2Steps[s2Mode];
     var x = parseFloat($("s2X").value);
     $("s2XRead").textContent = x.toFixed(3);
+    $("s2XVal").textContent = x.toFixed(3);
     $("s2FRead").textContent = fmt(def.f(x));
   }
   function resetStep2Lines(){
@@ -476,10 +482,10 @@
     var val;
     if(s3UseA){
       val = (3*x*x+5*x-1)/(2*x*x+3);
-      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> (3x²+5x−1)/(2x²+3) = 3/2";
+      $("s3Formula").innerHTML = 'lim<sub>x→∞</sub> <span class="fr"><span>3x²+5x−1</span><span>2x²+3</span></span> = <span class="fr"><span>3</span><span>2</span></span>';
     } else {
       val = Math.sqrt(x*x+4*x) - x;
-      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> {√(x²+4x) − x} = 2";
+      $("s3Formula").innerHTML = 'lim<sub>x→∞</sub> {<span class="rt">√<span class="rr">x²+4x</span></span> − x} = 2';
     }
     $("s3FRead").textContent = fmt(val);
   }
@@ -501,7 +507,7 @@
     "lim<sub>x→1</sub> (x−1) = 0 이고 극한값이 존재하므로",
     "분자도 x→1일 때 0에 가까워져야 함: lim(2x²+ax−6) = 0",
     "2+a−6 = 0 ⟹ a = 4",
-    "a=4를 대입하면 (2x²+4x−6)/(x−1) = 2(x−1)(x+3)/(x−1) = 2(x+3)",
+    'a=4를 대입하면 <span class="fr"><span>2x²+4x−6</span><span>x−1</span></span> = <span class="fr"><span>2(x−1)(x+3)</span><span>x−1</span></span> = 2(x+3)',
     "lim<sub>x→1</sub> 2(x+3) = 2×4 = 8 &nbsp; ⟹ &nbsp; a=4, b=8"
   ];
   var s4Idx = 0;
@@ -544,7 +550,7 @@
     var ly = cy - low*40, hy = cy - high*40;
     svg.appendChild(el("line",{x1:20,y1:ly,x2:260,y2:ly, stroke:"#7c2d12","stroke-width":2}));
     svg.appendChild(el("line",{x1:20,y1:hy,x2:260,y2:hy, stroke:"#0891b2","stroke-width":2}));
-    svg.appendChild(el("circle",{cx:140, cy:(ly+hy)/2, r:5, fill:"#e8702a"}));
+    svg.appendChild(el("circle",{cx:140, cy:(ly+hy)/2, r:3.3, fill:"#e8702a"}));
     var lab = el("text",{x:140,y:130,"text-anchor":"middle","font-size":11, fill:"#8a746a"});
     lab.textContent = "아래(빨강)=" + low.toFixed(4) + ", 위(파랑)=" + high.toFixed(4) + " — 간격이 점점 좁아져요";
     svg.appendChild(lab);
