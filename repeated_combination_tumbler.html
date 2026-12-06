@@ -64,6 +64,9 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   /* tumbler */
@@ -230,7 +233,7 @@
 
       <div class="def-box">
         <span class="k">공식</span>
-        <div class="formula mono"><span class="notation"><span class="nc">n</span>H<span class="rc">r</span></span> = <span class="notation"><span class="nc">n+r-1</span>C<span class="rc">r</span></span></div>
+        <div class="formula mono"><span class="notation"><span class="nc">n</span>H<span class="rc">r</span></span> = <span class="notation"><span class="nc">n+r−1</span>C<span class="rc">r</span></span></div>
       </div>
       <p style="font-size:.85rem; color:var(--sub);">조합의 수 <span class="notation mono"><span class="nc">n</span>C<span class="rc">r</span></span>에서는 0 ≤ <i>r</i> ≤ <i>n</i>이어야 하지만, 중복조합의 수 <span class="notation mono"><span class="nc">n</span>H<span class="rc">r</span></span>에서는 중복하여 택할 수 있으므로 <i>r</i> &gt; <i>n</i>일 수도 있어요.</p>
 
@@ -327,8 +330,8 @@
         <b>풀이</b>
         <ol>
           <li>서로 다른 4가지 맛에서 중복을 허용하여 3개를 택하는 중복조합이에요.</li>
-          <li><span class="notation"><span class="nc">4</span>H<span class="rc">3</span></span> = <span class="notation"><span class="nc">4+3-1</span>C<span class="rc">3</span></span> = <span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span></li>
-          <li><span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span> = 6!/(3!×3!) = 20</li>
+          <li><span class="notation"><span class="nc">4</span>H<span class="rc">3</span></span> = <span class="notation"><span class="nc">4+3−1</span>C<span class="rc">3</span></span> = <span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span></li>
+          <li><span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span> = <span class=fr><span>6!</span><span>3!×3!</span></span> = 20</li>
           <li>따라서 <b>20가지</b>예요.</li>
         </ol>
       </div>
@@ -351,7 +354,7 @@
       <h2>오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
         <li>서로 다른 <i>n</i>개에서 <b>중복을 허용</b>하여 <i>r</i>개를 택하는 것을 <b>중복조합</b>이라 한다.</li>
-        <li>중복조합의 수는 <span class="notation mono"><span class="nc">n</span>H<span class="rc">r</span></span> = <span class="notation mono"><span class="nc">n+r-1</span>C<span class="rc">r</span></span></li>
+        <li>중복조합의 수는 <span class="notation mono"><span class="nc">n</span>H<span class="rc">r</span></span> = <span class="notation mono"><span class="nc">n+r−1</span>C<span class="rc">r</span></span></li>
         <li>○(고른 것)와 ┃(문자 사이 경계)로 바꾸면 같은 것이 있는 순열 문제가 된다.</li>
         <li>방정식의 음이 아닌 정수해 개수도 중복조합으로 구할 수 있다. 자연수해는 치환으로 바꿔서 푼다.</li>
       </ul>
@@ -513,7 +516,7 @@ function updateLetterView(){
   const n = flavors.length;
   const total = combo(n+rTotal-1, rTotal);
   document.getElementById('letterFormula').innerHTML =
-    notate(n,'H',rTotal) + ' = (' +rTotal+'+'+(n-1)+')!/('+rTotal+'!×'+(n-1)+'!) = ' + notate(n+rTotal-1,'C',rTotal) + ' = ' + total;
+    notate(n,'H',rTotal) + ' = <span class=fr><span>('+rTotal+'+'+(n-1)+')!</span><span>'+rTotal+'!×'+(n-1)+'!</span></span> = ' + notate(n+rTotal-1,'C',rTotal) + ' = ' + total;
 }
 renderLetterBoard();
 
