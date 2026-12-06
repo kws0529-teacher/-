@@ -71,6 +71,12 @@
   svg{display:block; width:100%; height:auto;}
   .svg-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin:12px 0;}
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .ctrl-row input[type=range]{min-width:0;}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
+
   .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
   .toggle-chip{
     flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
@@ -152,12 +158,12 @@
 
     <div class="card">
       <h2><span class="num">1</span> 미분하여 3x²이 되는 함수는?</h2>
-      <p class="sub">x³, x³+1, x³−2, x³−2/3 는 모두 미분하면 3x²이 돼요. 아래에서 함수를 골라 직접 미분해 확인해 보세요.</p>
+      <p class="sub">x³, x³+1, x³−2, x³−<span class="fr"><span>2</span><span>3</span></span> 는 모두 미분하면 3x²이 돼요. 아래에서 함수를 골라 직접 미분해 확인해 보세요.</p>
       <div class="toggle-row">
         <div class="toggle-chip on" id="s1ChipA">x³</div>
         <div class="toggle-chip" id="s1ChipB">x³+1</div>
         <div class="toggle-chip" id="s1ChipC">x³−2</div>
-        <div class="toggle-chip" id="s1ChipD">x³−2/3</div>
+        <div class="toggle-chip" id="s1ChipD">x³−<span class="fr"><span>2</span><span>3</span></span></div>
       </div>
       <div class="verify-row">
         <div class="verify-cell ok"><div class="lab">F(x)를 미분하면</div><div class="num" id="s1Deriv">3x²</div></div>
@@ -181,7 +187,7 @@
         <span class="small">F'(x)=f(x)일 때, C는 적분상수</span>
       </div>
       <h2 style="margin-top:16px;"><span class="num">3</span> xⁿ의 부정적분 공식 확인하기</h2>
-      <p class="sub">n이 양의 정수일 때 ∫xⁿdx = (1/(n+1))·xⁿ⁺¹+C 예요. 아래 토글로 n을 바꿔 공식과 직접 미분한 값을 비교해 보세요.</p>
+      <p class="sub">n이 양의 정수일 때 ∫xⁿdx = <span class="fr"><span>1</span><span>n+1</span></span>xⁿ⁺¹+C 예요. 아래 토글로 n을 바꿔 공식과 직접 미분한 값을 비교해 보세요.</p>
       <div class="toggle-row">
         <div class="toggle-chip on" id="s2ChipA">x²</div>
         <div class="toggle-chip" id="s2ChipB">x³</div>
@@ -328,7 +334,7 @@
     A: { label:"x³", text:"3x²" },
     B: { label:"x³+1", text:"3x²" },
     C: { label:"x³−2", text:"3x²" },
-    D: { label:"x³−2/3", text:"3x²" }
+    D: { label:"x³−<span class='fr'><span>2</span><span>3</span></span>", text:"3x²" }
   };
   ["A","B","C","D"].forEach(function(key){
     $("s1Chip"+key).addEventListener("click", function(){
@@ -339,15 +345,15 @@
 
   /* ---------- STEP 2 : xⁿ 공식 ---------- */
   var s2Defs = {
-    A: { n:2, label:"x²", formula:"(1/3)x³+C" },
-    B: { n:3, label:"x³", formula:"(1/4)x⁴+C" },
-    C: { n:6, label:"x⁶", formula:"(1/7)x⁷+C" },
-    D: { n:7, label:"x⁷", formula:"(1/8)x⁸+C" }
+    A: { n:2, label:"x²", formula:"<span class='fr'><span>1</span><span>3</span></span>x³+C" },
+    B: { n:3, label:"x³", formula:"<span class='fr'><span>1</span><span>4</span></span>x⁴+C" },
+    C: { n:6, label:"x⁶", formula:"<span class='fr'><span>1</span><span>7</span></span>x⁷+C" },
+    D: { n:7, label:"x⁷", formula:"<span class='fr'><span>1</span><span>8</span></span>x⁸+C" }
   };
   function updateStep2(key){
     var def = s2Defs[key];
-    $("s2Formula").textContent = "∫" + def.label + "dx = " + def.formula;
-    $("s2Badge").textContent = "✓ 차수는 1만큼 커지고(x^" + (def.n+1) + "), 계수는 커진 차수(" + (def.n+1) + ")의 역수가 돼요";
+    $("s2Formula").innerHTML = "∫" + def.label + "dx = " + def.formula;
+    $("s2Badge").innerHTML = "✓ 차수는 1만큼 커지고(x<sup>" + (def.n+1) + "</sup>), 계수는 커진 차수(" + (def.n+1) + ")의 역수가 돼요";
   }
   ["A","B","C","D"].forEach(function(key){
     $("s2Chip"+key).addEventListener("click", function(){
@@ -360,7 +366,7 @@
   /* ---------- STEP 3 : 예제1-(1) ---------- */
   var s3Lines = [
     "∫(6x²−3)dx = 6∫x²dx − 3∫dx",
-    "= 6×(1/3)x³ − 3×x + C",
+    "= 6×<span class='fr'><span>1</span><span>3</span></span>x³ − 3×x + C",
     "= 2x³ − 3x + C (단, C는 적분상수)"
   ];
   var s3Step = 0;
@@ -370,7 +376,7 @@
     var isLast = (s3Step===s3Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s3Lines[s3Step];
+    line.innerHTML = s3Lines[s3Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s3Step++;
@@ -393,7 +399,7 @@
   var s4Lines = [
     "∫(3x−2)(x+2)dx = ∫(3x²+4x−4)dx",
     "= 3∫x²dx + 4∫xdx − 4∫dx",
-    "= 3×(1/3)x³ + 4×(1/2)x² − 4x + C",
+    "= 3×<span class='fr'><span>1</span><span>3</span></span>x³ + 4×<span class='fr'><span>1</span><span>2</span></span>x² − 4x + C",
     "= x³ + 2x² − 4x + C (단, C는 적분상수)"
   ];
   var s4Step = 0;
@@ -403,7 +409,7 @@
     var isLast = (s4Step===s4Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s4Lines[s4Step];
+    line.innerHTML = s4Lines[s4Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s4Step++;
@@ -471,7 +477,7 @@
     var badge = $("s5Badge2");
     if(Math.abs(val-1)<0.001){
       badge.className = "verify-badge ok";
-      badge.textContent = "✓ f(−1)=1 조건을 만족해요! f(x)=x³+2x²−2x" + (C>=0?"+"+C:C);
+      badge.textContent = "✓ f(−1)=1 조건을 만족해요! f(x)=x³+2x²−2x" + (C>=0?"+"+C:"−"+Math.abs(C));
     } else {
       badge.className = "verify-badge bad";
       badge.textContent = "f(−1)=1이 되지 않아요. 다른 C를 골라보세요.";
@@ -495,15 +501,15 @@
     },
     {
       q: "n이 양의 정수일 때, ∫xⁿdx의 값은?",
-      opts: ["nxⁿ⁻¹+C", "(1/n)xⁿ⁺¹+C", "(1/(n+1))xⁿ⁺¹+C", "xⁿ⁺¹+C"],
+      opts: ["nxⁿ⁻¹+C", "<span class='fr'><span>1</span><span>n</span></span>xⁿ⁺¹+C", "<span class='fr'><span>1</span><span>n+1</span></span>xⁿ⁺¹+C", "xⁿ⁺¹+C"],
       correct: 2,
-      exp: "∫xⁿdx=1/(n+1)·xⁿ⁺¹+C (단, C는 적분상수)예요. 차수는 1만큼 커지고 계수는 커진 차수의 역수가 돼요."
+      exp: "∫xⁿdx=<span class='fr'><span>1</span><span>n+1</span></span>xⁿ⁺¹+C (단, C는 적분상수)예요. 차수는 1만큼 커지고 계수는 커진 차수의 역수가 돼요."
     },
     {
       q: "∫(6x²−3)dx 를 구한 것으로 옳은 것은?",
       opts: ["2x³−3x+C", "2x³+3x+C", "6x³−3x+C", "2x²−3x+C"],
       correct: 0,
-      exp: "∫(6x²−3)dx=6∫x²dx−3∫dx=6×(1/3)x³−3x+C=2x³−3x+C 예요."
+      exp: "∫(6x²−3)dx=6∫x²dx−3∫dx=6×<span class='fr'><span>1</span><span>3</span></span>x³−3x+C=2x³−3x+C 예요."
     },
     {
       q: "f'(x)=9x²−2x+5, f(1)=3을 만족시키는 함수 f(x)는?",
@@ -525,12 +531,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -554,7 +560,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
