@@ -48,6 +48,12 @@
 
   .box{background:var(--main-soft);border:1px solid #ddcdef;border-radius:14px;padding:16px 18px;margin:14px 0;}
   .box.accent{background:var(--accent-soft);border-color:#bde7df;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{white-space:nowrap;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px; margin-left:1px;}
+  sup .fr{font-size:.8em;}
   .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
 
   .dialogue{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
@@ -116,7 +122,7 @@
 
     <p class="lead">x와 y를 서로 바꾸면 (관례상 x를 입력, y를 출력으로) 역함수를 얻어요:</p>
     <div class="box">
-      <div class="formula">𝑦 = 𝑎ˣ &nbsp;의 역함수&nbsp; ⟹ &nbsp;𝑦 = log_𝑎 𝑥 &nbsp;(𝑎 &gt; 0, 𝑎 ≠ 1)</div>
+      <div class="formula">𝑦 = 𝑎ˣ &nbsp;의 역함수&nbsp; ⟹ &nbsp;𝑦 = log<sub>𝑎</sub>𝑥 &nbsp;(𝑎 &gt; 0, 𝑎 ≠ 1)</div>
     </div>
     <p>이 함수를 <i>a</i>를 밑으로 하는 <b>로그함수</b>라고 해요. 정의역은 양의 실수 전체, 치역은 실수 전체예요 — 지수함수와 정반대죠!</p>
   </section>
@@ -124,7 +130,7 @@
   <!-- STEP 2: 그래프와 대칭 -->
   <section class="step" data-step="2">
     <div class="step-badge">STEP 2 · 그래프와 대칭 탐구</div>
-    <h2>y=log_a x 그래프, 그리고 y=aˣ와의 관계</h2>
+    <h2>y=log<sub>a</sub>x 그래프, 그리고 y=aˣ와의 관계</h2>
     <p class="lead">밑 <i>a</i>를 움직이고, 지수함수·직선 y=x를 함께 보면서 두 그래프가 대칭임을 확인해 보세요.</p>
 
     <div class="slider-row">
@@ -145,7 +151,7 @@
     <div style="text-align:center;" id="propTags"></div>
 
     <div class="box" style="margin-top:16px;">
-      <b>로그함수 y=log_a x (a&gt;0, a≠1)의 성질</b><br>
+      <b>로그함수 y=log<sub>a</sub>x (a&gt;0, a≠1)의 성질</b><br>
       ① 정의역은 양의 실수 전체, 치역은 실수 전체<br>
       ② 일대일함수<br>
       ③ a&gt;1이면 증가, 0&lt;a&lt;1이면 감소<br>
@@ -156,7 +162,7 @@
   <!-- STEP 3: 평행이동 -->
   <section class="step" data-step="3">
     <div class="step-badge">STEP 3 · 그래프의 평행이동</div>
-    <h2>y = log₂(x-p) + q 는 어떻게 움직일까?</h2>
+    <h2>y = log₂(x−p) + q 는 어떻게 움직일까?</h2>
     <p class="lead"><i>p</i>, <i>q</i>를 조절해서 그래프와 점근선이 어떻게 이동하는지 확인해 보세요. (밑 a=2로 고정)</p>
 
     <div class="slider-row">
@@ -238,22 +244,45 @@ function drawAxes(svg){
   axisY.setAttribute('stroke', '#d6cde3'); axisY.setAttribute('stroke-width','1.5');
   svg.appendChild(axisY);
 }
-function addPath(svg, fn, color, width, dash){
-  let d = '';
-  for(let i=0;i<=300;i++){
-    const x = X_MIN + (X_MAX-X_MIN)*i/300;
-    let y = fn(x);
-    if(!isFinite(y) || isNaN(y)) { d += ''; continue; }
-    y = Math.max(Y_MIN-3, Math.min(Y_MAX+3, y));
-    d += (d===''? 'M':'L') + sx(x).toFixed(1) + ',' + sy(y).toFixed(1) + ' ';
+function plotPaths(fn, lo, hi, sing){
+  // 균일 표본 + 점근선(sing) 오른쪽에 조밀한 표본을 추가하고, 보이는 범위[lo,hi]를 벗어나는 지점은 교점을 보간해 경로를 끊는다(클램프 없음)
+  const xs = [];
+  const N = 1600;
+  for(let i=0;i<=N;i++) xs.push(X_MIN + (X_MAX-X_MIN)*i/N);
+  if(sing !== undefined){
+    for(let k=0;k<=120;k++) xs.push(sing + Math.pow(10, -6 + 6.3*k/120));
   }
+  xs.sort((a,b)=>a-b);
+  const segs = []; let cur = []; let prev = null;
+  function flush(){ if(cur.length>1) segs.push(cur); cur = []; }
+  for(const x of xs){
+    if(x < X_MIN || x > X_MAX){ continue; }
+    const y = fn(x);
+    if(!isFinite(y)){ flush(); prev = null; continue; }
+    const inside = (y>=lo && y<=hi);
+    if(inside){
+      if(prev && !prev.inside){
+        const yb = prev.y>hi ? hi : lo; const t = (yb-prev.y)/(y-prev.y);
+        cur.push([prev.x + t*(x-prev.x), yb]);
+      }
+      cur.push([x,y]);
+    } else if(prev && prev.inside){
+      const yb = y>hi ? hi : lo; const t = (yb-prev.y)/(y-prev.y);
+      cur.push([prev.x + t*(x-prev.x), yb]);
+      flush();
+    }
+    prev = {x:x, y:y, inside:inside};
+  }
+  flush();
+  return segs.map(s => 'M' + s.map(p => sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' L')).join(' ');
+}
+function addPath(svg, fn, color, width, dash, sing){
   const path = document.createElementNS(SVG_NS,'path');
-  path.setAttribute('d', d);
+  path.setAttribute('d', plotPaths(fn, Y_MIN-1.2, Y_MAX+1.2, sing));
   path.setAttribute('fill','none'); path.setAttribute('stroke', color); path.setAttribute('stroke-width', width);
   if(dash) path.setAttribute('stroke-dasharray', dash);
   svg.appendChild(path);
 }
-
 /* ---------- STEP 2 ---------- */
 const aSlider = document.getElementById('aSlider');
 let showExp = true, showLine = true;
@@ -268,12 +297,12 @@ function drawMainGraph(){
   document.getElementById('aReadout').textContent = a.toFixed(2);
 
   if(showLine) addPath(svg, x => x, '#c9bede', 1.5, '3 3');
-  if(showExp) addPath(svg, x => Math.pow(a,x), '#2f9e8f', 2.2, '5 3');
-  addPath(svg, x => (x>0 ? Math.log(x)/Math.log(a) : NaN), '#6b3fa0', 3, null);
+  if(showExp) addPath(svg, x => Math.pow(a,x), '#2f9e8f', 2, '5 3');
+  addPath(svg, x => (x>0 ? Math.log(x)/Math.log(a) : NaN), '#6b3fa0', 2.6, null, 0);
 
   // point (1,0)
   const dot = document.createElementNS(SVG_NS,'circle');
-  dot.setAttribute('cx', sx(1)); dot.setAttribute('cy', sy(0)); dot.setAttribute('r','5');
+  dot.setAttribute('cx', sx(1)); dot.setAttribute('cy', sy(0)); dot.setAttribute('r','3.5');
   dot.setAttribute('fill','#e0772e');
   svg.appendChild(dot);
 
@@ -299,8 +328,8 @@ function drawShiftGraph(){
   document.getElementById('pReadout').textContent = p;
   document.getElementById('qReadout').textContent = q;
 
-  addPath(svg, x => (x>0 ? Math.log2(x) : NaN), '#d6cde3', 2, '4 3');
-  addPath(svg, x => ((x-p)>0 ? Math.log2(x-p)+q : NaN), '#6b3fa0', 3, null);
+  addPath(svg, x => (x>0 ? Math.log2(x) : NaN), '#d6cde3', 2, '4 3', 0);
+  addPath(svg, x => ((x-p)>0 ? Math.log2(x-p)+q : NaN), '#6b3fa0', 2.6, null, p);
 
   const asym = document.createElementNS(SVG_NS,'line');
   asym.setAttribute('x1', sx(p)); asym.setAttribute('x2', sx(p));
@@ -317,11 +346,11 @@ qSlider.addEventListener('input', drawShiftGraph);
 
 /* ---------- STEP 4: 퀴즈 ---------- */
 const QUIZ = [
-  { q: '로그함수 y=log_a x 는 어떤 함수의 역함수인가?', opts: ['y=x²', 'y=aˣ', 'y=√x', 'y=1/x'], answer: 1, explain: '로그함수 y=log_a x는 지수함수 y=aˣ의 역함수예요.' },
-  { q: '로그함수 y=log_a x 의 정의역은?', opts: ['실수 전체', '양의 실수 전체', '0이 아닌 실수', '정수 전체'], answer: 1, explain: '로그함수의 정의역은 양의 실수 전체의 집합이에요 (진수조건 x>0).' },
-  { q: '로그함수 y=log_a x 의 그래프가 항상 지나는 점은?', opts: ['(0,1)', '(1,0)', '(0,0)', '(1,1)'], answer: 1, explain: 'a의 값에 관계없이 log_a 1 = 0 이므로 그래프는 항상 (1,0)을 지나요.' },
-  { q: '함수 y=log₃(x+2)-1 의 점근선은?', opts: ['x=2', 'x=-2', 'y=-1', 'y=1'], answer: 1, explain: 'y=log₃x의 점근선 x=0이 x축 방향으로 -2만큼 이동하므로 점근선은 x=-2예요.' },
-  { q: '지수함수 y=aˣ와 로그함수 y=log_a x의 그래프는 어떤 직선에 대하여 대칭인가?', opts: ['x축', 'y축', 'y=x', 'y=-x'], answer: 2, explain: '서로 역함수 관계인 두 함수의 그래프는 직선 y=x에 대하여 대칭이에요.' }
+  { q: '로그함수 y=log<sub>a</sub>x 는 어떤 함수의 역함수인가?', opts: ['y=x²', 'y=aˣ', 'y=<span class=rt>√<span class=rr>x</span></span>', 'y=<span class=fr><span>1</span><span>x</span></span>'], answer: 1, explain: '로그함수 y=log<sub>a</sub>x는 지수함수 y=aˣ의 역함수예요.' },
+  { q: '로그함수 y=log<sub>a</sub>x 의 정의역은?', opts: ['실수 전체', '양의 실수 전체', '0이 아닌 실수', '정수 전체'], answer: 1, explain: '로그함수의 정의역은 양의 실수 전체의 집합이에요 (진수조건 x>0).' },
+  { q: '로그함수 y=log<sub>a</sub>x 의 그래프가 항상 지나는 점은?', opts: ['(0,1)', '(1,0)', '(0,0)', '(1,1)'], answer: 1, explain: 'a의 값에 관계없이 log<sub>a</sub> 1 = 0 이므로 그래프는 항상 (1,0)을 지나요.' },
+  { q: '함수 y=log₃(x+2)−1 의 점근선은?', opts: ['x=2', 'x=−2', 'y=−1', 'y=1'], answer: 1, explain: 'y=log₃x의 점근선 x=0이 x축 방향으로 −2만큼 이동하므로 점근선은 x=−2예요.' },
+  { q: '지수함수 y=aˣ와 로그함수 y=log<sub>a</sub>x의 그래프는 어떤 직선에 대하여 대칭인가?', opts: ['x축', 'y축', 'y=x', 'y=−x'], answer: 2, explain: '서로 역함수 관계인 두 함수의 그래프는 직선 y=x에 대하여 대칭이에요.' }
 ];
 let score = 0, answered = 0;
 function renderQuiz(){
@@ -332,14 +361,14 @@ function renderQuiz(){
     block.className = 'quiz-q';
     const p = document.createElement('p');
     p.className = 'q-text';
-    p.textContent = (qi+1) + '. ' + item.q;
+    p.innerHTML = (qi+1) + '. ' + item.q;
     block.appendChild(p);
     const optsWrap = document.createElement('div');
     optsWrap.className = 'quiz-opts';
     item.opts.forEach((opt, oi)=>{
       const od = document.createElement('div');
       od.className = 'quiz-opt';
-      od.textContent = opt;
+      od.innerHTML = opt;
       od.addEventListener('click', ()=>{
         if(optsWrap.dataset.done) return;
         optsWrap.dataset.done = '1';
@@ -351,7 +380,7 @@ function renderQuiz(){
         if(oi===item.answer) score++;
         const ex = document.createElement('p');
         ex.style.marginTop='8px'; ex.style.color='#6c6079'; ex.style.fontSize='.88rem';
-        ex.textContent = item.explain;
+        ex.innerHTML = item.explain;
         block.appendChild(ex);
         if(answered===QUIZ.length){
           const sc = document.getElementById('quizScore');
