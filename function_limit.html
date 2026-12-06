@@ -73,7 +73,8 @@
 
   .ctrl-row{display:flex; align-items:center; gap:10px; margin:10px 0;}
   .ctrl-row label{font-size:13.5px; font-weight:700; width:98px; flex-shrink:0;}
-  .ctrl-row input[type=range]{flex:1; accent-color:var(--main);}
+  .ctrl-row input[type=range]{flex:1; min-width:0; accent-color:var(--main);}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
   .ctrl-row .val{
     width:76px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
     color:var(--main); font-family:'Space Mono',monospace;
@@ -125,6 +126,9 @@
   .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
   .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
 </style>
 </head>
@@ -148,7 +152,7 @@
 
     <div class="card">
       <h2><span class="num">1</span> x가 1에 한없이 가까워질 때</h2>
-      <p class="sub">슬라이더로 x를 1에 가깝게 움직여 보세요. f(x)=x+1과, x=1에서는 정의되지 않는 g(x)=(x²−1)/(x−1)이 똑같이 2에 다가가는 걸 확인할 수 있어요.</p>
+      <p class="sub">슬라이더로 x를 1에 가깝게 움직여 보세요. f(x)=x+1과, x=1에서는 정의되지 않는 g(x)=<span class="fr"><span>x²−1</span><span>x−1</span></span>이 똑같이 2에 다가가는 걸 확인할 수 있어요.</p>
 
       <div class="ctrl-row">
         <label>x</label>
@@ -158,11 +162,11 @@
 
       <div class="verify-row">
         <div class="verify-cell" id="s1CellF"><div class="lab">f(x) = x+1</div><div class="num" id="s1FVal">-</div></div>
-        <div class="verify-cell" id="s1CellG"><div class="lab">g(x) = (x²−1)/(x−1)</div><div class="num" id="s1GVal">-</div></div>
+        <div class="verify-cell" id="s1CellG"><div class="lab">g(x) = <span class="fr"><span>x²−1</span><span>x−1</span></span></div><div class="num" id="s1GVal">-</div></div>
       </div>
       <div class="verify-badge" id="s1Badge">x를 1 가까이 움직여 보세요</div>
-      <div class="formula-box">lim<sub>x→1</sub> (x+1) = lim<sub>x→1</sub> (x²−1)/(x−1) = 2</div>
-      <div class="note">g(x)는 x=1에서 정의되지 않지만, x≠1인 모든 x에서 g(x)=(x−1)(x+1)/(x−1)=x+1이므로 x가 1이 아니면서 1에 다가갈 때는 f(x)와 똑같이 2에 다가가요.</div>
+      <div class="formula-box">lim<sub>x→1</sub> (x+1) = lim<sub>x→1</sub> <span class="fr"><span>x²−1</span><span>x−1</span></span> = 2</div>
+      <div class="note">g(x)는 x=1에서 정의되지 않지만, x≠1인 모든 x에서 g(x)=<span class="fr"><span>(x−1)(x+1)</span><span>x−1</span></span>=x+1이므로 x가 1이 아니면서 1에 다가갈 때는 f(x)와 똑같이 2에 다가가요.</div>
     </div>
 
     <div class="nav-row">
@@ -178,8 +182,8 @@
       <p class="sub">x가 0에 한없이 가까워질 때 함수의 값이 어느 값으로도 수렴하지 않고 한없이 커지거나 작아지면, 함수는 <b>발산</b>한다고 해요.</p>
 
       <div class="toggle-row">
-        <div class="toggle-chip on" id="s2ChipF">f(x)=1/x² <span class="small">(+∞)</span></div>
-        <div class="toggle-chip" id="s2ChipG">g(x)=−1/|x| <span class="small">(−∞)</span></div>
+        <div class="toggle-chip on" id="s2ChipF">f(x)=<span class="fr"><span>1</span><span>x²</span></span> <span class="small">(+∞)</span></div>
+        <div class="toggle-chip" id="s2ChipG">g(x)=−<span class="fr"><span>1</span><span>|x|</span></span> <span class="small">(−∞)</span></div>
       </div>
 
       <div class="ctrl-row">
@@ -188,7 +192,7 @@
         <span class="val mono" id="s2XVal">0.300</span>
       </div>
       <div class="svg-wrap"><svg id="s2Svg" viewBox="0 0 280 160"></svg></div>
-      <div class="formula-box" id="s2Formula">lim<sub>x→0</sub> 1/x² = ∞</div>
+      <div class="formula-box" id="s2Formula">lim<sub>x→0</sub> <span class="fr"><span>1</span><span>x²</span></span> = ∞</div>
       <div class="note">∞은 수가 아니라 한없이 커지는 상태를 나타내는 기호예요. 슬라이더를 0 쪽으로 움직일수록 그래프의 점이 하늘 끝까지(또는 땅끝까지) 치솟아요.</div>
     </div>
 
@@ -215,12 +219,12 @@
 
       <div class="readout-grid">
         <div class="readout"><div class="lab">x</div><div class="num" id="s3XVal">1</div></div>
-        <div class="readout"><div class="lab">1/x</div><div class="num" id="s3InvVal">1</div></div>
+        <div class="readout"><div class="lab"><span class="fr"><span>1</span><span>x</span></span></div><div class="num" id="s3InvVal">1</div></div>
         <div class="readout"><div class="lab">x²</div><div class="num" id="s3SqVal">1</div></div>
-        <div class="readout"><div class="lab">1/x + 1</div><div class="num" id="s3ShiftVal">2</div></div>
+        <div class="readout"><div class="lab"><span class="fr"><span>1</span><span>x</span></span> + 1</div><div class="num" id="s3ShiftVal">2</div></div>
       </div>
-      <div class="formula-box" id="s3Formula">lim<sub>x→∞</sub> 1/x = 0, &nbsp; lim<sub>x→∞</sub> x² = ∞</div>
-      <div class="note">x의 크기가 아무리 커져도 1/x와 1/x+1은 어떤 값(0, 1)에 한없이 가까워지지만(수렴), x²은 한없이 커져요(발산). 부호를 바꿔 x→−∞일 때도 비교해 보세요.</div>
+      <div class="formula-box" id="s3Formula">lim<sub>x→∞</sub> <span class="fr"><span>1</span><span>x</span></span> = 0, &nbsp; lim<sub>x→∞</sub> x² = ∞</div>
+      <div class="note">x의 크기가 아무리 커져도 <span class="fr"><span>1</span><span>x</span></span>와 <span class="fr"><span>1</span><span>x</span></span>+1은 어떤 값(0, 1)에 한없이 가까워지지만(수렴), x²은 한없이 커져요(발산). 부호를 바꿔 x→−∞일 때도 비교해 보세요.</div>
     </div>
 
     <div class="nav-row">
@@ -237,7 +241,7 @@
 
       <div class="toggle-row">
         <div class="toggle-chip on" id="s4Chip0">f(x)={x+1(x≥0), −x(x&lt;0)}</div>
-        <div class="toggle-chip" id="s4Chip1">f(x)=|x|/x</div>
+        <div class="toggle-chip" id="s4Chip1">f(x)=<span class="fr"><span>|x|</span><span>x</span></span></div>
         <div class="toggle-chip" id="s4Chip2">f(x)={x²(x≥1), 2x−1(x&lt;1)}</div>
       </div>
 
@@ -356,23 +360,28 @@
     var cx=140, cy=80, sx=26, sy=10;
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#c7d2de","stroke-width":1}));
     svg.appendChild(el("line",{x1:cx,y1:6,x2:cx,y2:154,stroke:"#c7d2de","stroke-width":1}));
-    var pts = [];
-    for(var px=-50;px<=50;px++){
-      if(px===0) continue;
-      var xr = px/100*1.2;
-      var yv = s2UseF ? (1/(xr*xr)) : (-1/Math.abs(xr));
-      yv = Math.max(-6, Math.min(6, yv));
-      pts.push([cx+px*2.4, cy - yv*sy]);
+    var YM = 6;
+    var edge = s2UseF ? 1/Math.sqrt(YM) : 1/YM;   // |f(x)| = YM 이 되는 |x| (화면 위/아래 경계)
+    function branch(sign){
+      var pts = [], N = 40, xmax = 0.6;
+      for(var k=0;k<=N;k++){
+        var ax = edge + (xmax-edge)*k/N, xx = sign*ax;
+        var yy = s2UseF ? (1/(xx*xx)) : (-1/Math.abs(xx));
+        pts.push((cx+xx*200).toFixed(1)+","+(cy-yy*sy).toFixed(1));
+      }
+      return "M"+pts.join(" L");
     }
-    var mid = Math.floor(pts.length/2);
-    var d1 = "M" + pts.slice(0,mid).map(function(p){return p[0]+","+p[1];}).join(" L");
-    var d2 = "M" + pts.slice(mid).map(function(p){return p[0]+","+p[1];}).join(" L");
-    svg.appendChild(el("path",{d:d1, fill:"none", stroke:"#1d4e89", "stroke-width":2}));
-    svg.appendChild(el("path",{d:d2, fill:"none", stroke:"#1d4e89", "stroke-width":2}));
+    svg.appendChild(el("path",{d:branch(-1), fill:"none", stroke:"#1d4e89", "stroke-width":2}));
+    svg.appendChild(el("path",{d:branch(1), fill:"none", stroke:"#1d4e89", "stroke-width":2}));
     var xr = xval/100*1.2;
     var yv = s2UseF ? (1/(xr*xr)) : (-1/Math.abs(xr));
     var yClamped = Math.max(-6, Math.min(6, yv));
     svg.appendChild(el("circle",{cx:cx+xval*2.4, cy:cy-yClamped*sy, r:3.3, fill:"#e8702a"}));
+    if(Math.abs(yv) > YM){
+      var ar = el("text",{x:cx+xval*2.4+(xval>0?-7:7), y:cy-yClamped*sy+(yv>0?4:2), "text-anchor":(xval>0?"end":"start"), "font-size":11, fill:"#e8702a", "font-weight":700});
+      ar.textContent = yv>0 ? "↑ 화면 위로" : "↓ 화면 아래로";
+      svg.appendChild(ar);
+    }
     var lab = el("text", {x:140, y:150, "text-anchor":"middle", "font-size":11, fill:"#6b7a8a"});
     lab.textContent = "x=" + xr.toFixed(3) + "일 때 " + (s2UseF?"f(x)":"g(x)") + " = " + fmt(yv);
     svg.appendChild(lab);
@@ -384,9 +393,9 @@
     $("s2XVal").textContent = xr.toFixed(3);
     drawS2(xval);
     if(s2UseF){
-      $("s2Formula").innerHTML = "lim<sub>x→0</sub> 1/x² = ∞";
+      $("s2Formula").innerHTML = "lim<sub>x→0</sub> <span class='fr'><span>1</span><span>x²</span></span> = ∞";
     } else {
-      $("s2Formula").innerHTML = "lim<sub>x→0</sub> (−1/|x|) = −∞";
+      $("s2Formula").innerHTML = "lim<sub>x→0</sub> (−<span class='fr'><span>1</span><span>|x|</span></span>) = −∞";
     }
   }
   $("s2X").addEventListener("input", updateStep2);
@@ -415,9 +424,9 @@
     $("s3SqVal").textContent = fmt(x*x);
     $("s3ShiftVal").textContent = fmt(1/x + 1);
     if(s3Positive){
-      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> 1/x = 0, &nbsp; lim<sub>x→∞</sub> x² = ∞";
+      $("s3Formula").innerHTML = "lim<sub>x→∞</sub> <span class='fr'><span>1</span><span>x</span></span> = 0, &nbsp; lim<sub>x→∞</sub> x² = ∞";
     } else {
-      $("s3Formula").innerHTML = "lim<sub>x→−∞</sub> 1/x = 0, &nbsp; lim<sub>x→−∞</sub> x² = ∞";
+      $("s3Formula").innerHTML = "lim<sub>x→−∞</sub> <span class='fr'><span>1</span><span>x</span></span> = 0, &nbsp; lim<sub>x→−∞</sub> x² = ∞";
     }
   }
   $("s3Mag").addEventListener("input", updateStep3);
@@ -431,9 +440,9 @@
   /* ---------- STEP 4 : 좌극한 우극한 ---------- */
   var s4Mode = 0;
   var s4Defs = [
-    { a:0, label:"f(x)={x+1 (x≥0), −x (x<0)}", left:function(x){return -x;}, right:function(x){return x+1;}, trueLeft:0, trueRight:1 },
-    { a:0, label:"f(x)=|x|/x", left:function(x){return -1;}, right:function(x){return 1;}, trueLeft:-1, trueRight:1 },
-    { a:1, label:"f(x)={x² (x≥1), 2x−1 (x<1)}", left:function(x){return 2*x-1;}, right:function(x){return x*x;}, trueLeft:1, trueRight:1 }
+    { a:0, label:"f(x)={x+1 (x≥0), −x (x<0)}", left:function(x){return -x;}, right:function(x){return x+1;}, trueLeft:0, trueRight:1, fa:1, ys:12 },
+    { a:0, label:"f(x)=|x|/x", left:function(x){return -1;}, right:function(x){return 1;}, trueLeft:-1, trueRight:1, fa:null, ys:12 },
+    { a:1, label:"f(x)={x² (x≥1), 2x−1 (x<1)}", left:function(x){return 2*x-1;}, right:function(x){return x*x;}, trueLeft:1, trueRight:1, fa:1, ys:8 }
   ];
   function drawS4(def, eps){
     var svg = $("s4Svg");
@@ -442,18 +451,19 @@
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#c7d2de","stroke-width":1}));
     svg.appendChild(el("line",{x1:cx,y1:6,x2:cx,y2:154,stroke:"#c7d2de","stroke-width":1}));
     var ptsL = [], ptsR = [];
-    for(var i=-60;i<=0;i++){ var xx = def.a + i/30; ptsL.push([cx+(xx-def.a)*scale, cy-def.left(xx)*scale*0.4]); }
-    for(var i=0;i<=60;i++){ var xx = def.a + i/30; ptsR.push([cx+(xx-def.a)*scale, cy-def.right(xx)*scale*0.4]); }
-    function clampY(p){ return [p[0], Math.max(6,Math.min(154,p[1]))]; }
-    ptsL = ptsL.map(clampY); ptsR = ptsR.map(clampY);
+    for(var i=-60;i<=0;i++){ var xx = def.a + i/30; ptsL.push([cx+(xx-def.a)*scale, cy-def.left(xx)*def.ys]); }
+    for(var i=0;i<=60;i++){ var xx = def.a + i/30; ptsR.push([cx+(xx-def.a)*scale, cy-def.right(xx)*def.ys]); }
     svg.appendChild(el("path",{d:"M"+ptsL.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1d4e89","stroke-width":2}));
     svg.appendChild(el("path",{d:"M"+ptsR.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#e8702a","stroke-width":2}));
     svg.appendChild(el("line",{x1:cx, y1:6, x2:cx, y2:154, stroke:"#9aa7b4","stroke-width":1,"stroke-dasharray":"3,3"}));
+    function yPix(v){ return cy - v*def.ys; }
+    var openAt = [def.trueLeft]; if(def.trueRight!==def.trueLeft) openAt.push(def.trueRight);
+    openAt.forEach(function(v){ svg.appendChild(el("circle",{cx:cx, cy:yPix(v), r:3, fill:"#fff", stroke:"#6b7a8a","stroke-width":1.5})); });
+    if(def.fa!==null) svg.appendChild(el("circle",{cx:cx, cy:yPix(def.fa), r:3, fill:"#6b7a8a"}));
     var xL = def.a - eps, xR = def.a + eps;
-    var yL = Math.max(-3.4, Math.min(3.4, def.left(xL)));
-    var yR = Math.max(-3.4, Math.min(3.4, def.right(xR)));
-    svg.appendChild(el("circle",{cx:cx+(xL-def.a)*scale, cy:cy-yL*scale*0.4, r:3.3, fill:"#1d4e89"}));
-    svg.appendChild(el("circle",{cx:cx+(xR-def.a)*scale, cy:cy-yR*scale*0.4, r:3.3, fill:"#e8702a"}));
+    var yL = def.left(xL), yR = def.right(xR);
+    svg.appendChild(el("circle",{cx:cx+(xL-def.a)*scale, cy:cy-yL*def.ys, r:3.3, fill:"#1d4e89"}));
+    svg.appendChild(el("circle",{cx:cx+(xR-def.a)*scale, cy:cy-yR*def.ys, r:3.3, fill:"#e8702a"}));
     var lab = el("text",{x:140,y:150,"text-anchor":"middle","font-size":10.5, fill:"#6b7a8a"});
     lab.textContent = "a=" + def.a + " (파란색=좌극한 접근, 주황색=우극한 접근)";
     svg.appendChild(lab);
@@ -498,16 +508,16 @@
       q: "x의 값이 a가 아니면서 a에 한없이 가까워질 때 f(x)의 값이 일정한 값 L에 한없이 가까워지면 무엇이라 하는가?",
       opts: ["f(x)는 L에서 불연속이다", "f(x)는 L에 수렴한다", "f(x)는 발산한다", "f(x)는 a에서 정의되지 않는다"],
       correct: 1,
-      exp: "함수 f(x)가 L에 한없이 가까워지는 것을 'f(x)는 L에 수렴한다'고 하고, 기호로 lim(x→a) f(x)=L로 나타내요."
+      exp: "함수 f(x)가 L에 한없이 가까워지는 것을 'f(x)는 L에 수렴한다'고 하고, 기호로 lim<sub>x→a</sub> f(x)=L로 나타내요."
     },
     {
-      q: "lim(x→0) 1/x² = ∞ 의 의미로 옳은 것은?",
+      q: "lim<sub>x→0</sub> <span class='fr'><span>1</span><span>x²</span></span> = ∞ 의 의미로 옳은 것은?",
       opts: ["x=0에서 함수값이 정확히 무한대라는 뜻이다", "x가 0에 가까워질수록 함수의 값이 한없이 커진다는 뜻이다", "x=0에서 함수가 정의된다는 뜻이다", "함수가 0에 수렴한다는 뜻이다"],
       correct: 1,
-      exp: "∞는 수가 아니라 '한없이 커지는 상태'를 나타내는 기호예요. x가 0에 가까워질수록 1/x²의 값이 한없이 커지는 것을 뜻해요."
+      exp: "∞는 수가 아니라 '한없이 커지는 상태'를 나타내는 기호예요. x가 0에 가까워질수록 <span class='fr'><span>1</span><span>x²</span></span>의 값이 한없이 커지는 것을 뜻해요."
     },
     {
-      q: "함수 f(x)=|x|/x에 대하여 x=0에서의 좌극한과 우극한을 바르게 구한 것은?",
+      q: "함수 f(x)=<span class='fr'><span>|x|</span><span>x</span></span>에 대하여 x=0에서의 좌극한과 우극한을 바르게 구한 것은?",
       opts: ["좌극한=1, 우극한=1", "좌극한=−1, 우극한=1", "좌극한=0, 우극한=0", "좌극한과 우극한 모두 존재하지 않는다"],
       correct: 1,
       exp: "x<0일 때 f(x)=−1이므로 좌극한은 −1, x>0일 때 f(x)=1이므로 우극한은 1이에요."
@@ -516,11 +526,11 @@
       q: "x=a에서 함수 f(x)의 극한값이 존재하기 위한 조건은?",
       opts: ["f(a)가 정의되어 있으면 된다", "좌극한만 존재하면 된다", "좌극한과 우극한이 모두 존재하고 그 값이 서로 같아야 한다", "함수가 다항함수이면 자동으로 성립한다"],
       correct: 2,
-      exp: "lim(x→a−)f(x) = lim(x→a+)f(x) = L 일 때, 그리고 그때만 lim(x→a)f(x)가 존재하고 그 값은 L이에요."
+      exp: "lim<sub>x→a−</sub>f(x) = lim<sub>x→a+</sub>f(x) = L 일 때, 그리고 그때만 lim<sub>x→a</sub>f(x)가 존재하고 그 값은 L이에요."
     },
     {
-      q: "함수 g(x)=(x²−1)/(x−1)에 대한 설명으로 옳은 것은?",
-      opts: ["g(x)는 x=1에서 정의되고 그 값은 2이다", "g(x)는 x=1에서 정의되지 않지만 lim(x→1) g(x)=2이다", "g(x)는 x=1에서 극한값이 존재하지 않는다", "g(x)는 모든 실수 x에서 정의된다"],
+      q: "함수 g(x)=<span class='fr'><span>x²−1</span><span>x−1</span></span>에 대한 설명으로 옳은 것은?",
+      opts: ["g(x)는 x=1에서 정의되고 그 값은 2이다", "g(x)는 x=1에서 정의되지 않지만 lim<sub>x→1</sub> g(x)=2이다", "g(x)는 x=1에서 극한값이 존재하지 않는다", "g(x)는 모든 실수 x에서 정의된다"],
       correct: 1,
       exp: "g(x)는 x=1에서 분모가 0이 되어 정의되지 않아요. 하지만 x≠1일 때 g(x)=x+1이므로 x가 1이 아니면서 1에 가까워질 때 극한값은 2예요."
     }
@@ -532,12 +542,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -561,7 +571,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
