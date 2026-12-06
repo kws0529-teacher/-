@@ -79,6 +79,12 @@
     color:var(--main); font-family:'Space Mono',monospace;
   }
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .ctrl-row input[type=range]{min-width:0;}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
+
   .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
   .toggle-chip{
     flex:1; min-width:90px; text-align:center; padding:9px 6px; border-radius:10px;
@@ -217,7 +223,7 @@
       </div>
       <div class="verify-badge" id="s3Badge">-</div>
       <div class="formula-box">
-        평균값 정리<span class="small">f(x)가 [a,b]에서 연속, (a,b)에서 미분가능하면 {f(b)−f(a)}/(b−a) = f'(c)인 c가 (a,b)에 적어도 하나 존재</span>
+        평균값 정리<span class="small">f(x)가 [a,b]에서 연속, (a,b)에서 미분가능하면 <span class="fr"><span>f(b)−f(a)</span><span>b−a</span></span> = f'(c)인 c가 (a,b)에 적어도 하나 존재</span>
       </div>
     </div>
 
@@ -312,28 +318,27 @@
   function drawStep1(c){
     var svg = $("s1Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
+    // 표시 범위: x∈[-0.3,2.3], y∈[0,4] (곡선 최대 4, 접선은 x∈[-0.3,2.3]에서 y∈[1.4,4.0])
     var cx=40, cy=150, sx=90, sy=16;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#cfe4e0","stroke-width":1}));
     var pts = [];
-    for(var i=-2;i<=24;i++){
-      var x = i/10;
-      pts.push([cx+x*sx, cy - f1(x)*sy]);
+    for(var i=-6;i<=46;i++){
+      var x = i/20;
+      pts.push(px(x)+","+py(f1(x)));
     }
-    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#0f766e","stroke-width":2}));
-    // AB horizontal line at y=3
-    var y3 = cy - 3*sy;
-    svg.appendChild(el("line",{x1:cx,y1:y3,x2:cx+2*sx,y2:y3,stroke:"#9aa8a6","stroke-width":1.3,"stroke-dasharray":"4,3"}));
-    svg.appendChild(el("circle",{cx:cx,cy:y3,r:3.2,fill:"#0f766e"}));
-    svg.appendChild(el("circle",{cx:cx+2*sx,cy:y3,r:3.2,fill:"#0f766e"}));
-    svg.appendChild(el("text",{x:cx-4,y:y3+15,"font-size":10,fill:"#0f766e","text-anchor":"end"})).textContent="A";
-    svg.appendChild(el("text",{x:cx+2*sx+4,y:y3+15,"font-size":10,fill:"#0f766e"})).textContent="B";
-    // tangent at c
+    svg.appendChild(el("path",{d:"M"+pts.join(" L"), fill:"none", stroke:"#0f766e","stroke-width":2}));
+    var y3 = py(3);
+    svg.appendChild(el("line",{x1:px(0),y1:y3,x2:px(2),y2:y3,stroke:"#9aa8a6","stroke-width":1.3,"stroke-dasharray":"4,3"}));
+    svg.appendChild(el("circle",{cx:px(0),cy:y3,r:3.2,fill:"#0f766e"}));
+    svg.appendChild(el("circle",{cx:px(2),cy:y3,r:3.2,fill:"#0f766e"}));
+    svg.appendChild(el("text",{x:px(0)-4,y:y3+15,"font-size":10,fill:"#0f766e","text-anchor":"end"})).textContent="A";
+    svg.appendChild(el("text",{x:px(2)+4,y:y3+15,"font-size":10,fill:"#0f766e"})).textContent="B";
     var fc = f1(c), slope = df1(c);
-    var tcx=cx+c*sx, tcy=cy-fc*sy;
-    var t1x=c-0.8, t2x=c+0.8;
-    var t1y=fc+slope*(t1x-c), t2y=fc+slope*(t2x-c);
-    svg.appendChild(el("line",{x1:cx+t1x*sx, y1:cy-t1y*sy, x2:cx+t2x*sx, y2:cy-t2y*sy, stroke:"#db2777","stroke-width":2.2}));
-    svg.appendChild(el("circle",{cx:tcx,cy:tcy,r:3.3,fill:"#db2777"}));
+    var t1x=Math.max(-0.3,c-0.8), t2x=Math.min(2.3,c+0.8);
+    svg.appendChild(el("line",{x1:px(t1x), y1:py(fc+slope*(t1x-c)), x2:px(t2x), y2:py(fc+slope*(t2x-c)), stroke:"#db2777","stroke-width":2.2}));
+    svg.appendChild(el("circle",{cx:px(c),cy:py(fc),r:3.3,fill:"#db2777"}));
   }
   function updateStep1(){
     var c = parseInt($("s1C").value,10)/10;
@@ -368,7 +373,7 @@
     var isLast = (s2Step===s2Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s2Lines[s2Step];
+    line.innerHTML = s2Lines[s2Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s2Step++;
@@ -393,27 +398,28 @@
   function drawStep3(c){
     var svg = $("s3Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    var cx=30, cy=150, sx=70, sy=22;
+    // 표시 범위: x∈[0.4,3.6], y∈[-3.2,1.9] (곡선: f(0.4)=0.04, 최대 1.25, f(3.6)=-3.16, 접선 최댓값 약 1.7)
+    var cx=-16.2, cy=67, sx=78, sy=29;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#cfe4e0","stroke-width":1}));
     var pts = [];
-    for(var i=0;i<=35;i++){
-      var x = i/10;
-      pts.push([cx+x*sx, cy - f3(x)*sy]);
+    for(var i=8;i<=72;i++){
+      var x = i/20;
+      pts.push(px(x)+","+py(f3(x)));
     }
-    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#0f766e","stroke-width":2}));
+    svg.appendChild(el("path",{d:"M"+pts.join(" L"), fill:"none", stroke:"#0f766e","stroke-width":2}));
     var a=1, b=3, fa=f3(a), fb=f3(b);
-    var ax=cx+a*sx, ay=cy-fa*sy, bx=cx+b*sx, by=cy-fb*sy;
+    var ax=px(a), ay=py(fa), bx=px(b), by=py(fb);
     svg.appendChild(el("line",{x1:ax,y1:ay,x2:bx,y2:by,stroke:"#9aa8a6","stroke-width":1.3,"stroke-dasharray":"4,3"}));
     svg.appendChild(el("circle",{cx:ax,cy:ay,r:3.2,fill:"#0f766e"}));
     svg.appendChild(el("circle",{cx:bx,cy:by,r:3.2,fill:"#0f766e"}));
     svg.appendChild(el("text",{x:ax-4,y:ay-8,"font-size":10,fill:"#0f766e","text-anchor":"end"})).textContent="A";
     svg.appendChild(el("text",{x:bx+4,y:by-8,"font-size":10,fill:"#0f766e"})).textContent="B";
     var fc=f3(c), slope=df3(c);
-    var tcx=cx+c*sx, tcy=cy-fc*sy;
-    var t1x=c-0.7, t2x=c+0.7;
-    var t1y=fc+slope*(t1x-c), t2y=fc+slope*(t2x-c);
-    svg.appendChild(el("line",{x1:cx+t1x*sx, y1:cy-t1y*sy, x2:cx+t2x*sx, y2:cy-t2y*sy, stroke:"#db2777","stroke-width":2.2}));
-    svg.appendChild(el("circle",{cx:tcx,cy:tcy,r:3.3,fill:"#db2777"}));
+    var t1x=Math.max(0.4,c-0.7), t2x=Math.min(3.6,c+0.7);
+    svg.appendChild(el("line",{x1:px(t1x), y1:py(fc+slope*(t1x-c)), x2:px(t2x), y2:py(fc+slope*(t2x-c)), stroke:"#db2777","stroke-width":2.2}));
+    svg.appendChild(el("circle",{cx:px(c),cy:py(fc),r:3.3,fill:"#db2777"}));
   }
   function updateStep3(){
     var c = parseInt($("s3C").value,10)/10;
@@ -439,8 +445,8 @@
 
   /* ---------- STEP 4 : 상수함수 판정 ---------- */
   var s4Lines = [
-    "a<x≤b 인 x에 대하여 f(x)는 닫힌구간 [a,x]에서 연속이고 열린구간 (a,x)에서 미분가능하다",
-    "따라서 평균값 정리에 따라 {f(x)−f(a)}/(x−a) = f'(c) 인 c가 열린구간 (a,x)에 적어도 하나 존재한다",
+    "a&lt;x≤b 인 x에 대하여 f(x)는 닫힌구간 [a,x]에서 연속이고 열린구간 (a,x)에서 미분가능하다",
+    "따라서 평균값 정리에 따라 <span class='fr'><span>f(x)−f(a)</span><span>x−a</span></span> = f'(c) 인 c가 열린구간 (a,x)에 적어도 하나 존재한다",
     "그런데 열린구간 (a,b)의 모든 x에서 f'(x)=0 이므로 f'(c)=0이 되어",
     "f(x)−f(a)=0, 즉 f(x)=f(a)",
     "따라서 함수 f(x)는 닫힌구간 [a,b]에서 상수함수이다"
@@ -452,7 +458,7 @@
     var isLast = (s4Step===s4Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s4Lines[s4Step];
+    line.innerHTML = s4Lines[s4Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s4Step++;
@@ -481,21 +487,21 @@
     },
     {
       q: "함수 f(x)=x²−2x 에 대하여 닫힌구간 [0,2]에서 롤의 정리를 만족시키는 c의 값은?",
-      opts: ["0", "1", "2", "1/2"],
+      opts: ["0", "1", "2", "<span class='fr'><span>1</span><span>2</span></span>"],
       correct: 1,
       exp: "f(0)=f(2)=0이고 f'(x)=2x−2이므로 f'(c)=2c−2=0에서 c=1이에요."
     },
     {
       q: "평균값 정리에서 구하는 c는 어떤 식을 만족하는가?",
-      opts: ["f(c)=0", "f'(c) = {f(b)−f(a)}/(b−a)", "f(c)=f(a)", "f'(c)=f(a)+f(b)"],
+      opts: ["f(c)=0", "f'(c) = <span class='fr'><span>f(b)−f(a)</span><span>b−a</span></span>", "f(c)=f(a)", "f'(c)=f(a)+f(b)"],
       correct: 1,
-      exp: "평균값 정리는 f'(c) = {f(b)−f(a)}/(b−a) 인 c가 (a,b)에 적어도 하나 존재함을 말해요."
+      exp: "평균값 정리는 f'(c) = <span class='fr'><span>f(b)−f(a)</span><span>b−a</span></span> 인 c가 (a,b)에 적어도 하나 존재함을 말해요."
     },
     {
       q: "롤의 정리와 평균값 정리의 관계로 옳은 것은?",
       opts: ["두 정리는 서로 관련이 없다", "롤의 정리는 평균값 정리에서 f(a)=f(b)인 특수한 경우이다", "평균값 정리는 롤의 정리의 특수한 경우이다", "롤의 정리는 닫힌구간이 필요 없다"],
       correct: 1,
-      exp: "평균값 정리에서 f(a)=f(b)이면 {f(b)−f(a)}/(b−a)=0이 되어 f'(c)=0이 되는데, 이것이 바로 롤의 정리예요."
+      exp: "평균값 정리에서 f(a)=f(b)이면 <span class='fr'><span>f(b)−f(a)</span><span>b−a</span></span>=0이 되어 f'(c)=0이 되는데, 이것이 바로 롤의 정리예요."
     },
     {
       q: "함수 f(x)가 닫힌구간 [a,b]에서 연속이고 열린구간 (a,b)의 모든 x에서 f'(x)=0이면 f(x)는 [a,b]에서 어떤 함수인가?",
@@ -511,12 +517,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -540,7 +546,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
