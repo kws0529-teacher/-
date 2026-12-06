@@ -88,6 +88,11 @@
   .seq-box.hi{background:var(--main); border-color:var(--main); color:#fff;}
   .seq-box .idx{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-size:9.5px; background:var(--accent); color:#fff; padding:1px 5px; border-radius:8px;}
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{display:inline-block; vertical-align:baseline;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px;}
   .readout-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0;}
   .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
   .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
@@ -171,7 +176,7 @@
     <div class="card">
       <h2><span class="num">2</span> 등차수열: 일정하게 더하기</h2>
       <p class="sub">첫째항 a와 공차 d를 바꾸면 수열 전체가 바뀌어요. a<sub>n+1</sub> = a<sub>n</sub> + d</p>
-      <div class="formula-box" id="apFormula">a_n = a + (n-1)d</div>
+      <div class="formula-box" id="apFormula">a<sub>n</sub> = a + (n−1)d</div>
 
       <div class="ctrl-row">
         <label>첫째항 a</label>
@@ -191,7 +196,7 @@
 
       <div class="seq-row" id="apRow"></div>
       <div class="readout-grid">
-        <div class="readout"><div class="lab">제n항 a_n</div><div class="num" id="apAn">14</div></div>
+        <div class="readout"><div class="lab">제n항 a<sub>n</sub></div><div class="num" id="apAn">14</div></div>
         <div class="readout"><div class="lab">공차 d</div><div class="num" id="apDisplay">3</div></div>
         <div class="readout"><div class="lab">제10항</div><div class="num" id="ap10">29</div></div>
       </div>
@@ -208,7 +213,7 @@
     <div class="card">
       <h2><span class="num">3</span> 등차중항: 가운데 숫자 맞히기</h2>
       <p class="sub">세 수 a, b, c가 이 순서로 등차수열을 이루면, b를 a와 c의 등차중항이라 해요.</p>
-      <div class="formula-box">b = (a+c)/2</div>
+      <div class="formula-box">b = <span class=fr><span>a+c</span><span>2</span></span></div>
 
       <div class="svg-wrap"><svg id="svgMid" viewBox="0 0 360 120"></svg></div>
 
@@ -242,7 +247,7 @@
     <div class="card">
       <h2><span class="num">4</span> 등비수열: 일정하게 곱하기</h2>
       <p class="sub">첫째항 a와 공비 r을 바꾸면 수열 전체가 바뀌어요. a<sub>n+1</sub> = r × a<sub>n</sub></p>
-      <div class="formula-box">a_n = a × r^(n-1)</div>
+      <div class="formula-box">a<sub>n</sub> = a × r<sup>n−1</sup></div>
 
       <div class="ctrl-row">
         <label>첫째항 a</label>
@@ -262,7 +267,7 @@
 
       <div class="seq-row" id="gpRow"></div>
       <div class="readout-grid">
-        <div class="readout"><div class="lab">제n항 a_n</div><div class="num" id="gpAn">16</div></div>
+        <div class="readout"><div class="lab">제n항 a<sub>n</sub></div><div class="num" id="gpAn">16</div></div>
       </div>
 
       <p class="sub" style="margin-top:16px;">0이 아닌 세 수 a, b, c가 등비수열을 이루면 b² = ac (등비중항)</p>
@@ -277,7 +282,7 @@
         <span class="val mono" id="gmCVal">12</span>
       </div>
       <div class="verify-row">
-        <div class="verify-cell"><div class="lab">등비중항 b=√(ac)</div><div class="num" id="gmB">6.00</div></div>
+        <div class="verify-cell"><div class="lab">등비중항 b=<span class=rt>√<span class=rr>ac</span></span></div><div class="num" id="gmB">6.00</div></div>
         <div class="verify-cell ok"><div class="lab">b²</div><div class="num" id="gmB2">36.00</div></div>
         <div class="verify-cell ok"><div class="lab">a×c</div><div class="num" id="gmAC">36.00</div></div>
       </div>
@@ -322,8 +327,8 @@
     return e;
   }
   function fmt(v){
-    if(Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
-    return v.toFixed(2);
+    if(Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-","−");
+    return v.toFixed(2).replace("-","−");
   }
 
   var progWrap = $("progress");
@@ -398,7 +403,7 @@
     $("apAn").textContent = fmt(an);
     $("apDisplay").textContent = fmt(d);
     $("ap10").textContent = fmt(a + 9*d);
-    $("apFormula").innerHTML = "a<sub>n</sub> = " + fmt(a) + " + (n-1)×(" + fmt(d) + ")";
+    $("apFormula").innerHTML = "a<sub>n</sub> = " + fmt(a) + " + (n−1)×(" + fmt(d) + ")";
   }
   ["apA","apD","apN"].forEach(function(id){ $(id).addEventListener("input", updateAP); });
   updateAP();
@@ -428,7 +433,7 @@
       var name=pr[0], val=pr[1], color=pr[2];
       var px = sx(val);
       svgMid.appendChild(el("line",{x1:px,y1:y-10,x2:px,y2:y+10, stroke:color,"stroke-width":3}));
-      svgMid.appendChild(el("circle",{cx:px,cy:y,r:6,fill:color}));
+      svgMid.appendChild(el("circle",{cx:px,cy:y,r:3.5,fill:color}));
       var lbl=el("text",{x:px,y:y-18,"font-size":13,"font-weight":700,fill:color,"text-anchor":"middle"});
       lbl.textContent = name+"="+fmt(val);
       svgMid.appendChild(lbl);
@@ -472,16 +477,16 @@
   // =========================================================
   var questions = [
     {
-      q: "제3항이 11이고 제10항이 25인 등차수열의 일반항 a_n은?",
+      q: "제3항이 11이고 제10항이 25인 등차수열의 일반항 a<sub>n</sub>은?",
       opts: ["2n+5","3n+2","2n+7","n+8"],
       correct: 0,
-      exp: "a+2d=11, a+9d=25를 연립하면 a=7, d=2이므로 a_n=7+(n-1)×2=2n+5 입니다."
+      exp: "a+2d=11, a+9d=25를 연립하면 a=7, d=2이므로 a<sub>n</sub>=7+(n−1)×2=2n+5 입니다."
     },
     {
       q: "세 수 3, a, 15가 이 순서로 등차수열을 이룰 때, a의 값은?",
       opts: ["6","9","12","18"],
       correct: 1,
-      exp: "a는 3과 15의 등차중항이므로 a=(3+15)/2=9 입니다."
+      exp: "a는 3과 15의 등차중항이므로 a=<span class=fr><span>3+15</span><span>2</span></span>=9 입니다."
     },
     {
       q: "제2항이 −8이고 제5항이 512인 등비수열의 공비 r은?",
@@ -509,17 +514,17 @@
     block.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     block.appendChild(qt);
 
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
 
     item.opts.forEach(function(optText, oi){
       var btn = document.createElement("button");
       btn.className = "quiz-opt";
-      btn.textContent = optText;
+      btn.innerHTML = optText;
       btn.addEventListener("click", function(){
         var opts = block.querySelectorAll(".quiz-opt");
         opts.forEach(function(o){ o.disabled = true; });
