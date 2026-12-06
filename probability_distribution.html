@@ -52,6 +52,8 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .rt{display:inline-block; vertical-align:baseline;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px;}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
@@ -149,7 +151,7 @@
 
       <div class="def-box">
         <span class="k">확률질량함수의 성질</span>
-        <div class="formula mono">0 ≤ 𝑝ᵢ ≤ 1,  𝑝₁+𝑝₂+⋯+𝑝ₙ = 1</div>
+        <div class="formula mono">0 ≤ 𝑝<sub>𝑖</sub> ≤ 1,  𝑝<sub>1</sub>+𝑝<sub>2</sub>+⋯+𝑝<sub>𝑛</sub> = 1</div>
       </div>
 
       <div class="cta-row">
@@ -183,7 +185,7 @@
         <div class="formula mono" id="vFormula"></div>
       </div>
 
-      <div class="note">💡 분산 V(X) = E(X²) − {E(X)}², 표준편차 σ(X) = √V(X) 로 구해요.</div>
+      <div class="note">💡 분산 V(X) = E(X²) − {E(X)}², 표준편차 σ(X) = <span class=rt>√<span class=rr>V(X)</span></span> 로 구해요.</div>
 
       <div class="cta-row">
         <button class="btn coral" onclick="unlockTo(3)">이항분포 알아보기 →</button>
@@ -286,8 +288,8 @@
       <h2 style="margin-top:30px;">오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
         <li>확률변수 X의 확률분포는 X가 가질 수 있는 값과 그 확률의 대응 관계다.</li>
-        <li>E(X) = Σxᵢpᵢ, V(X) = E(X²) − {E(X)}², σ(X) = √V(X)</li>
-        <li>이항분포 B(n,p)의 평균, 분산, 표준편차: E(X)=np, V(X)=npq, σ(X)=√(npq)</li>
+        <li>E(X) = Σx<sub>i</sub>p<sub>i</sub>, V(X) = E(X²) − {E(X)}², σ(X) = <span class=rt>√<span class=rr>V(X)</span></span></li>
+        <li>이항분포 B(n,p)의 평균, 분산, 표준편차: E(X)=np, V(X)=npq, σ(X)=<span class=rt>√<span class=rr>npq</span></span></li>
         <li>n이 충분히 크면 이항분포는 정규분포 N(np, npq)에 가까워진다.</li>
       </ul>
       <div class="note">다음 자료에서는 <b>통계적 추정</b>을 표본평균과 신뢰구간으로 알아볼 거예요.</div>
@@ -398,7 +400,7 @@ function eNext(){
     const sx = Math.sqrt(vx);
     document.getElementById('vBox').style.display='block';
     document.getElementById('vFormula').innerHTML =
-      'E(𝑋²) = '+ex2.toFixed(3)+'<br>V(𝑋) = E(𝑋²) − {E(𝑋)}² = '+ex2.toFixed(3)+' − '+(ex*ex).toFixed(3)+' = '+vx.toFixed(3)+'<br>σ(𝑋) = √'+vx.toFixed(3)+' = <span style="color:var(--coral); font-weight:700;">'+sx.toFixed(3)+'</span>';
+      'E(𝑋²) = '+ex2.toFixed(3)+'<br>V(𝑋) = E(𝑋²) − {E(𝑋)}² = '+ex2.toFixed(3)+' − '+(ex*ex).toFixed(3)+' = '+vx.toFixed(3)+'<br>σ(𝑋) = <span class=rt>√<span class=rr>'+vx.toFixed(3)+'</span></span> = <span style="color:var(--coral); font-weight:700;">'+sx.toFixed(3)+'</span>';
   }
 }
 
@@ -423,7 +425,7 @@ function renderBinom(){
   ).join('');
   const mean = binomN*p, variance = binomN*p*q, sd = Math.sqrt(variance);
   document.getElementById('binomResult').innerHTML =
-    '<span class="k">B('+binomN+', '+p.toFixed(1)+')</span><div class="formula mono">E(𝑋) = 𝑛𝑝 = '+mean.toFixed(2)+'<br>V(𝑋) = 𝑛𝑝𝑞 = '+variance.toFixed(2)+'<br>σ(𝑋) = '+sd.toFixed(2)+'</div>';
+    '<span class="k">B('+binomN+', '+p.toFixed(1)+')</span><div class="formula mono">E(𝑋) = 𝑛𝑝 = '+mean.toFixed(2)+'<br>V(𝑋) = 𝑛𝑝𝑞 = '+variance.toFixed(2)+'<br>σ(𝑋) = <span class=rt>√<span class=rr>'+variance.toFixed(2)+'</span></span> = '+sd.toFixed(2)+'</div>';
 }
 renderBinom();
 
@@ -455,7 +457,12 @@ function renderCurve(){
   html += '<line x1="0" y1="'+(H-padB)+'" x2="'+W+'" y2="'+(H-padB)+'" stroke="var(--line)" stroke-width="2"/>';
   const mx = xPos(normM);
   html += '<line x1="'+mx+'" y1="'+(H-padB)+'" x2="'+mx+'" y2="10" stroke="var(--coral)" stroke-width="1.5" stroke-dasharray="4 3"/>';
-  html += '<text x="'+mx+'" y="'+(H-8)+'" text-anchor="middle" font-family="Space Mono" font-size="11" fill="var(--coral)">m='+normM+'</text>';
+  for(let t=0;t<=100;t+=20){
+    const tx = Math.min(W-8, Math.max(8, xPos(t)));
+    html += '<line x1="'+xPos(t)+'" y1="'+(H-padB)+'" x2="'+xPos(t)+'" y2="'+(H-padB+4)+'" stroke="var(--line)" stroke-width="1.5"/>';
+    html += '<text x="'+tx+'" y="'+(H-padB+15)+'" text-anchor="middle" font-family="Space Mono" font-size="10" fill="var(--sub)">'+t+'</text>';
+  }
+  html += '<text x="'+Math.min(W-26, Math.max(26, mx))+'" y="'+(H-2)+'" text-anchor="middle" font-family="Space Mono" font-size="11" font-weight="700" fill="var(--coral)">m='+normM+'</text>';
   svg.innerHTML = html;
   document.getElementById('curveNote').innerHTML = '💡 평균 <b>m='+normM+'</b>이 곡선의 대칭축 위치를, 표준편차 <b>σ='+normS+'</b>가 곡선이 퍼진 정도를 결정해요. 곡선 아래 넓이는 항상 1이라서, σ가 클수록 봉우리는 <b>낮아지면서</b> 옆으로 넓게 퍼져요.';
 }
