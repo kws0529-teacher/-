@@ -159,6 +159,9 @@
   .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
   .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
 </style>
 </head>
@@ -354,7 +357,7 @@
     terms.forEach(function(t, idx){
       var b = document.createElement("div");
       b.className = "seq-box" + ((highlightLastOnly && idx===terms.length-1) ? " new" : "");
-      b.textContent = "a" + (idx+1) + "=" + t;
+      b.innerHTML = "a<sub>" + (idx+1) + "</sub>=" + String(t).replace("-","−");
       container.appendChild(b);
     });
   }
@@ -388,16 +391,16 @@
   function updateStep2(){
     var a = parseInt($("s2A").value,10);
     var c = parseInt($("s2C").value,10);
-    $("s2AVal").textContent = a;
-    $("s2CVal").textContent = c;
+    $("s2AVal").textContent = String(a).replace("-","−");
+    $("s2CVal").textContent = String(c).replace("-","−");
     var terms = [a];
     for(var i=1;i<6;i++){ terms.push(terms[i-1] + c); }
     renderSeqRow($("s2Row"), terms, true);
     var cStr = (c>=0 ? "+"+c : "−"+Math.abs(c));
     var parts = [];
     for(var i=0;i<4;i++){
-      if(i===0){ parts.push("a<sub>1</sub>="+terms[0]); }
-      else { parts.push("a<sub>"+(i+1)+"</sub>=a<sub>"+i+"</sub>"+cStr+"="+terms[i]); }
+      if(i===0){ parts.push("a<sub>1</sub>="+String(terms[0]).replace("-","−")); }
+      else { parts.push("a<sub>"+(i+1)+"</sub>=a<sub>"+i+"</sub>"+cStr+"="+String(terms[i]).replace("-","−")); }
     }
     $("s2Formula").innerHTML = parts.join(", ") + ", …";
   }
@@ -408,7 +411,7 @@
   function drawDots(n){
     var svg = $("svgDots");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    var cx = 140, cy = 95, r = 7, gap = 20;
+    var cx = 140, cy = 105, r = 4.5, gap = 22;
     var startX = cx - (n-1)*gap/2;
     var startY = cy + (n-1)*gap/2;
     for(var row=0; row<n; row++){
@@ -422,9 +425,12 @@
         svg.appendChild(circle);
       }
     }
-    var label = el("text", {x:140, y:20, "text-anchor":"middle", "font-size":12, fill:"#7c6a77", "font-family":"Noto Sans KR"});
-    label.textContent = n + "단계: " + (n*n) + "개의 점 (" + (n*n-(2*n-1)>0 ? (n-1)+"단계의 "+(n-1)*(n-1)+"개 + " : "") + "새로 추가된 " + (2*n-1) + "개)";
+    var label = el("text", {x:140, y:18, "text-anchor":"middle", "font-size":12.5, "font-weight":700, fill:"#7c6a77", "font-family":"Noto Sans KR"});
+    label.textContent = n + "단계: " + (n*n) + "개의 점";
     svg.appendChild(label);
+    var label2 = el("text", {x:140, y:35, "text-anchor":"middle", "font-size":11.5, fill:"#7c6a77", "font-family":"Noto Sans KR"});
+    label2.textContent = (n>1 ? (n-1)+"단계의 "+(n-1)*(n-1)+"개 + " : "") + "새로 추가된 " + (2*n-1) + "개 (초록)";
+    svg.appendChild(label2);
   }
   function updateStep3(){
     var n = parseInt($("s3N").value,10);
@@ -558,10 +564,10 @@
       exp: "귀납 단계의 가정은 'n=k+1일 때도 성립한다'를 보이기 위한 출발점일 뿐, 그 자체로 전체 증명이 끝났다는 뜻은 아니에요."
     },
     {
-      q: "1+2+3+⋯+k = k(k+1)/2 가 성립한다고 가정했을 때, n=k+1에서의 좌변 1+2+⋯+k+(k+1)을 바르게 정리한 식은?",
-      opts: ["k(k+1)/2 + (k+1)", "k(k+1)/2 × (k+1)", "(k+1)(k+1)/2", "k(k+1)/2 − (k+1)"],
+      q: "1+2+3+⋯+k = <span class=fr><span>k(k+1)</span><span>2</span></span> 가 성립한다고 가정했을 때, n=k+1에서의 좌변 1+2+⋯+k+(k+1)을 바르게 정리한 식은?",
+      opts: ["<span class=fr><span>k(k+1)</span><span>2</span></span> + (k+1)", "<span class=fr><span>k(k+1)</span><span>2</span></span> × (k+1)", "<span class=fr><span>(k+1)(k+1)</span><span>2</span></span>", "<span class=fr><span>k(k+1)</span><span>2</span></span> − (k+1)"],
       correct: 0,
-      exp: "귀납 단계는 가정한 식에 새 항 (k+1)을 더하는 것이므로 k(k+1)/2 + (k+1) = (k+1)(k+2)/2 로 정리됩니다."
+      exp: "귀납 단계는 가정한 식에 새 항 (k+1)을 더하는 것이므로 <span class=fr><span>k(k+1)</span><span>2</span></span> + (k+1) = <span class=fr><span>(k+1)(k+2)</span><span>2</span></span> 로 정리됩니다."
     },
     {
       q: "어떤 학생이 n=1, n=2, n=3일 때 명제가 성립하는 것을 확인했지만 귀납 단계를 증명하지 않았다. 이 경우 옳은 설명은?",
@@ -583,12 +589,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -612,7 +618,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
