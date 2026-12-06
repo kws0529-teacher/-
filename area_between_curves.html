@@ -79,6 +79,12 @@
     color:var(--main); font-family:'Space Mono',monospace;
   }
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .ctrl-row input[type=range]{min-width:0;}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
+
   .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
   .toggle-chip{
     flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
@@ -233,7 +239,7 @@
       <div class="verify-row">
         <div class="verify-cell" id="s4Cell"><div class="lab">|x²−2x|</div><div class="num" id="s4Diff">-</div></div>
       </div>
-      <div class="verify-badge ok">∫₀² |x²−2x| dx = 4/3 (전체 둘러싸인 넓이)</div>
+      <div class="verify-badge ok">∫₀² |x²−2x| dx = <span class="fr"><span>4</span><span>3</span></span> (전체 둘러싸인 넓이)</div>
     </div>
 
     <div class="nav-row">
@@ -250,9 +256,9 @@
       <div class="svg-wrap"><svg id="s5Svg" viewBox="0 0 280 150"></svg></div>
       <div class="toggle-row">
         <div class="toggle-chip" id="s5A">11</div>
-        <div class="toggle-chip" id="s5B">32/3</div>
-        <div class="toggle-chip" id="s5C">37/3</div>
-        <div class="toggle-chip" id="s5D">14/3</div>
+        <div class="toggle-chip" id="s5B"><span class="fr"><span>32</span><span>3</span></span></div>
+        <div class="toggle-chip" id="s5C"><span class="fr"><span>37</span><span>3</span></span></div>
+        <div class="toggle-chip" id="s5D"><span class="fr"><span>14</span><span>3</span></span></div>
       </div>
       <div class="verify-badge" id="s5Badge">정답을 골라보세요.</div>
     </div>
@@ -327,30 +333,32 @@
   function drawStep1(){
     var svg = $("s1Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    // domain x in [-0.5, 2.5]; f ranges about [-1, 2.25]; fit cleanly
-    var cx=60, cy=40, sx=70, sy=36;
+    // 표시 범위: x∈[−0.5,2.5], y∈[−1,1.25] → y∈[−1.4,1.4]를 viewBox(140)에 맞춰 도출
+    var cx=50, cy=73, sx=80, sy=45;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
     svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:130,stroke:"#d6dae0","stroke-width":1}));
     var pts=[], shade=[];
-    for(var i=-5;i<=25;i++){
-      var x=i/10;
+    for(var i=-10;i<=50;i++){
+      var x=i/20;
       var y=f1(x);
-      pts.push([cx+x*sx, cy-y*sy]);
-      if(x>=0 && x<=2) shade.push([cx+x*sx, cy-y*sy]);
+      pts.push([px(x), py(y)]);
+      if(x>=0 && x<=2) shade.push([px(x), py(y)]);
     }
-    var shadePoly = [[cx+0*sx,cy]].concat(shade).concat([[cx+2*sx,cy]]);
+    var shadePoly = [[px(0),cy]].concat(shade).concat([[px(2),cy]]);
     svg.appendChild(el("polygon",{points:shadePoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.18}));
     svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
-    svg.appendChild(el("circle",{cx:cx, cy:cy, r:3, fill:"#d946ef"}));
-    svg.appendChild(el("circle",{cx:cx+2*sx, cy:cy, r:3, fill:"#d946ef"}));
-    svg.appendChild(el("text",{x:cx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="0";
-    svg.appendChild(el("text",{x:cx+2*sx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="2";
+    svg.appendChild(el("circle",{cx:px(0), cy:cy, r:3, fill:"#d946ef"}));
+    svg.appendChild(el("circle",{cx:px(2), cy:cy, r:3, fill:"#d946ef"}));
+    svg.appendChild(el("text",{x:px(0)-8, y:cy-6, "font-size":10, fill:"#6b7280", "text-anchor":"end"})).textContent="0";
+    svg.appendChild(el("text",{x:px(2), y:cy-8, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="2";
   }
   drawStep1();
   var s1Lines = [
     "곡선 y=x²−2x와 x축의 교점의 x좌표는 x²−2x=0에서 x(x−2)=0, 즉 x=0 또는 x=2",
     "닫힌구간 [0,2]에서 x²−2x≤0",
-    "따라서 구하는 넓이는 ∫₀²|x²−2x|dx = ∫₀²(−x²+2x)dx = [−(1/3)x³+x²]₀² = 4/3"
+    "따라서 구하는 넓이는 ∫₀²|x²−2x|dx = ∫₀²(−x²+2x)dx = [−<span class='fr'><span>1</span><span>3</span></span>x³+x²]₀² = <span class='fr'><span>4</span><span>3</span></span>"
   ];
   var s1Step = 0;
   function renderS1(){
@@ -359,7 +367,7 @@
     var isLast = (s1Step===s1Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s1Lines[s1Step];
+    line.innerHTML = s1Lines[s1Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s1Step++;
@@ -383,26 +391,28 @@
   function drawStep2(){
     var svg = $("s2Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    // domain x in [-2.3,1.3]; f ranges about [-2.25, 4.69]; fit cleanly
-    var cx=90, cy=40, sx=55, sy=16;
+    // 표시 범위: x∈[−2.2,1.2], y∈[−2.25,5.04] → y∈[−2.5,5.5]를 viewBox(150)에 맞춰 도출
+    var cx=164, cy=98, sx=70, sy=16;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
     svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:140,stroke:"#d6dae0","stroke-width":1}));
     var pts=[], shadeNeg=[], shadePos=[];
-    for(var i=-23;i<=13;i++){
-      var x=i/10;
+    for(var i=-44;i<=24;i++){
+      var x=i/20;
       var y=f2(x);
-      pts.push([cx+x*sx, cy-y*sy]);
-      if(x>=-2 && x<=0) shadeNeg.push([cx+x*sx, cy-y*sy]);
-      if(x>=0 && x<=1) shadePos.push([cx+x*sx, cy-y*sy]);
+      pts.push([px(x), py(y)]);
+      if(x>=-2 && x<=0) shadeNeg.push([px(x), py(y)]);
+      if(x>=0 && x<=1) shadePos.push([px(x), py(y)]);
     }
-    var shadeNegPoly = [[cx+(-2)*sx,cy]].concat(shadeNeg).concat([[cx+0*sx,cy]]);
+    var shadeNegPoly = [[px(-2),cy]].concat(shadeNeg).concat([[px(0),cy]]);
     svg.appendChild(el("polygon",{points:shadeNegPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.18}));
-    var shadePosPoly = [[cx+0*sx,cy]].concat(shadePos).concat([[cx+1*sx,cy]]);
+    var shadePosPoly = [[px(0),cy]].concat(shadePos).concat([[px(1),cy]]);
     svg.appendChild(el("polygon",{points:shadePosPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.18}));
     svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
     [-2,0,1].forEach(function(xv){
-      svg.appendChild(el("circle",{cx:cx+xv*sx, cy:cy, r:3, fill:"#1f2937"}));
-      svg.appendChild(el("text",{x:cx+xv*sx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent=xv;
+      svg.appendChild(el("circle",{cx:px(xv), cy:cy, r:3, fill:"#1f2937"}));
+      svg.appendChild(el("text",{x:px(xv), y:cy-8, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent=String(xv).replace("-","−");
     });
   }
   drawStep2();
@@ -410,7 +420,7 @@
     "곡선 y=x²+3x와 x축의 교점의 x좌표는 x²+3x=0에서 x(x+3)=0, 즉 x=−3 또는 x=0",
     "닫힌구간 [−2,0]에서 y≤0, 닫힌구간 [0,1]에서 y≥0",
     "따라서 구하는 넓이는 ∫₋₂¹|x²+3x|dx = ∫₋₂⁰(−x²−3x)dx + ∫₀¹(x²+3x)dx",
-    "= [−(1/3)x³−(3/2)x²]₋₂⁰ + [(1/3)x³+(3/2)x²]₀¹ = 31/6"
+    "= [−<span class='fr'><span>1</span><span>3</span></span>x³−<span class='fr'><span>3</span><span>2</span></span>x²]₋₂⁰ + [<span class='fr'><span>1</span><span>3</span></span>x³+<span class='fr'><span>3</span><span>2</span></span>x²]₀¹ = <span class='fr'><span>31</span><span>6</span></span>"
   ];
   var s2Step = 0;
   function renderS2(){
@@ -419,7 +429,7 @@
     var isLast = (s2Step===s2Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s2Lines[s2Step];
+    line.innerHTML = s2Lines[s2Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s2Step++;
@@ -444,28 +454,27 @@
   function drawStep3(){
     var svg = $("s3Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    // domain x in [0,4]; fA ranges [-1,8], fB ranges [-6,2]; combined range about [-6,8]
-    var cx=20, cy=100, sx=60, sy=10;
+    // 표시 범위: x∈[0,3.8], fA∈[−1,6.84], fB∈[−6,3] → y∈[−6.3,7.2]를 viewBox(150)에 맞춰 도출
+    var cx=20, cy=79, sx=64, sy=9.6;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
     svg.appendChild(el("line",{x1:cx,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
     svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:140,stroke:"#d6dae0","stroke-width":1}));
     var ptsA=[], ptsB=[], shade=[];
-    for(var i=0;i<=40;i++){
-      var x=i/10;
-      ptsA.push([cx+x*sx, cy-fA(x)*sy]);
-      ptsB.push([cx+x*sx, cy-fB(x)*sy]);
-      if(x>=1 && x<=3) shade.push([cx+x*sx, cy-fA(x)*sy]);
+    for(var i=0;i<=76;i++){
+      var x=i/20;
+      ptsA.push([px(x), py(fA(x))]);
+      ptsB.push([px(x), py(fB(x))]);
     }
-    var shadeBack = [];
-    for(var i=30;i>=10;i--){
-      var x=i/10;
-      shadeBack.push([cx+x*sx, cy-fB(x)*sy]);
-    }
-    var shadePoly = shade.concat(shadeBack);
-    svg.appendChild(el("polygon",{points:shadePoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.2}));
+    for(var i=20;i<=60;i++){ shade.push([px(i/20), py(fA(i/20))]); }
+    for(var i=60;i>=20;i--){ shade.push([px(i/20), py(fB(i/20))]); }
+    svg.appendChild(el("polygon",{points:shade.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.2}));
     svg.appendChild(el("path",{d:"M"+ptsA.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#065f46","stroke-width":2}));
     svg.appendChild(el("path",{d:"M"+ptsB.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
-    svg.appendChild(el("circle",{cx:cx+1*sx, cy:cy-fA(1)*sy, r:3, fill:"#d946ef"}));
-    svg.appendChild(el("circle",{cx:cx+3*sx, cy:cy-fA(3)*sy, r:3, fill:"#d946ef"}));
+    svg.appendChild(el("circle",{cx:px(1), cy:py(fA(1)), r:3, fill:"#d946ef"}));
+    svg.appendChild(el("circle",{cx:px(3), cy:py(fA(3)), r:3, fill:"#d946ef"}));
+    svg.appendChild(el("text",{x:px(1), y:py(fA(1))-8, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="x=1";
+    svg.appendChild(el("text",{x:px(3), y:py(fA(3))-8, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent="x=3";
   }
   drawStep3();
   var s3Lines = [
@@ -473,7 +482,7 @@
     "즉 x=1 또는 x=3",
     "닫힌구간 [1,3]에서 −x²+6x−6 ≥ x²−2x",
     "따라서 구하는 넓이는 ∫₁³{(−x²+6x−6)−(x²−2x)}dx = ∫₁³(−2x²+8x−6)dx",
-    "= [−(2/3)x³+4x²−6x]₁³ = 8/3"
+    "= [−<span class='fr'><span>2</span><span>3</span></span>x³+4x²−6x]₁³ = <span class='fr'><span>8</span><span>3</span></span>"
   ];
   var s3Step = 0;
   function renderS3(){
@@ -482,7 +491,7 @@
     var isLast = (s3Step===s3Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s3Lines[s3Step];
+    line.innerHTML = s3Lines[s3Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s3Step++;
@@ -524,8 +533,8 @@
     var gy = g4(xVal), hy = h4(xVal);
     var px = cx+xVal*sx;
     svg.appendChild(el("line",{x1:px,y1:cy-gy*sy,x2:px,y2:cy-hy*sy,stroke:"#065f46","stroke-width":2,"stroke-dasharray":"3,2"}));
-    svg.appendChild(el("circle",{cx:px, cy:cy-gy*sy, r:4, fill:"#1f2937"}));
-    svg.appendChild(el("circle",{cx:px, cy:cy-hy*sy, r:4, fill:"#d946ef"}));
+    svg.appendChild(el("circle",{cx:px, cy:cy-gy*sy, r:3.2, fill:"#1f2937"}));
+    svg.appendChild(el("circle",{cx:px, cy:cy-hy*sy, r:3.2, fill:"#d946ef"}));
   }
   function updateStep4(){
     var x = parseInt($("s4X").value,10)/10;
@@ -543,25 +552,27 @@
   function drawStep5(){
     var svg = $("s5Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    // domain x in [-1,2]; f ranges [-3,12]; fit cleanly
-    var cx=40, cy=135, sx=70, sy=10.5;
-    svg.appendChild(el("line",{x1:cx,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
-    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    // 표시 범위: x∈[−1,2], y∈[−3,12] → viewBox(150)에 맞춰 도출 (f(−1)=−3이 잘리지 않게)
+    var cx=106, cy=111, sx=80, sy=8.4;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
+    svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:140,stroke:"#d6dae0","stroke-width":1}));
     var pts=[], shadeNeg=[], shadePos=[];
-    for(var i=-10;i<=20;i++){
-      var x=i/10;
+    for(var i=-20;i<=40;i++){
+      var x=i/20;
       var y=f5(x);
-      pts.push([cx+x*sx, cy-y*sy]);
-      if(x>=-1 && x<=0) shadeNeg.push([cx+x*sx, cy-y*sy]);
-      if(x>=0 && x<=2) shadePos.push([cx+x*sx, cy-y*sy]);
+      pts.push([px(x), py(y)]);
+      if(x>=-1 && x<=0) shadeNeg.push([px(x), py(y)]);
+      if(x>=0 && x<=2) shadePos.push([px(x), py(y)]);
     }
-    var shadeNegPoly = [[cx+(-1)*sx,cy]].concat(shadeNeg).concat([[cx+0*sx,cy]]);
+    var shadeNegPoly = [[px(-1),cy]].concat(shadeNeg).concat([[px(0),cy]]);
     svg.appendChild(el("polygon",{points:shadeNegPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#d946ef", opacity:0.18}));
-    var shadePosPoly = [[cx+0*sx,cy]].concat(shadePos).concat([[cx+2*sx,cy]]);
+    var shadePosPoly = [[px(0),cy]].concat(shadePos).concat([[px(2),cy]]);
     svg.appendChild(el("polygon",{points:shadePosPoly.map(function(p){return p[0]+","+p[1];}).join(" "), fill:"#065f46", opacity:0.18}));
     svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
-    [-1,0,2].forEach(function(xv){
-      svg.appendChild(el("text",{x:cx+xv*sx, y:cy+16, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent=xv;
+    [[-1,"−1"],[0,"0"],[2,"2"]].forEach(function(p){
+      svg.appendChild(el("text",{x:px(p[0]), y:cy-8, "font-size":10, fill:"#6b7280", "text-anchor":"middle"})).textContent=p[1];
     });
   }
   drawStep5();
@@ -572,7 +583,7 @@
       var badge = $("s5Badge");
       if(key==="C"){
         badge.className = "verify-badge ok";
-        badge.textContent = "✓ 정답이에요! ∫₋₁⁰(−x²−4x)dx+∫₀²(x²+4x)dx = 5/3+32/3 = 37/3";
+        badge.innerHTML = "✓ 정답이에요! ∫₋₁⁰(−x²−4x)dx+∫₀²(x²+4x)dx = <span class='fr'><span>5</span><span>3</span></span>+<span class='fr'><span>32</span><span>3</span></span> = <span class='fr'><span>37</span><span>3</span></span>";
       } else {
         badge.className = "verify-badge bad";
         badge.textContent = "다시 생각해 보세요. x=−1과 x=0 사이, x=0과 x=2 사이로 나누어 계산해요.";
@@ -590,9 +601,9 @@
     },
     {
       q: "곡선 y=x²−2x와 x축으로 둘러싸인 도형의 넓이는?",
-      opts: ["1", "4/3", "2", "8/3"],
+      opts: ["1", "<span class='fr'><span>4</span><span>3</span></span>", "2", "<span class='fr'><span>8</span><span>3</span></span>"],
       correct: 1,
-      exp: "교점은 x=0,2이고 [0,2]에서 x²−2x≤0이므로 ∫₀²|x²−2x|dx=∫₀²(−x²+2x)dx=4/3이에요."
+      exp: "교점은 x=0,2이고 [0,2]에서 x²−2x≤0이므로 ∫₀²|x²−2x|dx=∫₀²(−x²+2x)dx=<span class='fr'><span>4</span><span>3</span></span>이에요."
     },
     {
       q: "f(x)가 어떤 구간에서 양수와 음수를 모두 가질 때, 넓이를 구하는 바른 방법은?",
@@ -613,9 +624,9 @@
     },
     {
       q: "두 곡선 y=x²−2x, y=−x²+6x−6으로 둘러싸인 도형의 넓이는?",
-      opts: ["4/3", "8/3", "31/6", "2"],
+      opts: ["<span class='fr'><span>4</span><span>3</span></span>", "<span class='fr'><span>8</span><span>3</span></span>", "<span class='fr'><span>31</span><span>6</span></span>", "2"],
       correct: 1,
-      exp: "교점은 x=1,3이고 [1,3]에서 −x²+6x−6≥x²−2x이므로 ∫₁³(−2x²+8x−6)dx=8/3이에요."
+      exp: "교점은 x=1,3이고 [1,3]에서 −x²+6x−6≥x²−2x이므로 ∫₁³(−2x²+8x−6)dx=<span class='fr'><span>8</span><span>3</span></span>이에요."
     }
   ];
   var score = 0, answered = 0;
@@ -625,12 +636,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -654,7 +665,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
