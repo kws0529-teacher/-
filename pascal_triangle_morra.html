@@ -219,12 +219,12 @@
 
       <div class="def-box">
         <span class="k">일반 규칙</span>
-        <div class="formula mono"><span class="notation"><span class="nc">𝑛-1</span>C<span class="rc">𝑟-1</span></span> + <span class="notation"><span class="nc">𝑛-1</span>C<span class="rc">𝑟</span></span> = <span class="notation"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span></div>
+        <div class="formula mono"><span class="notation"><span class="nc">𝑛−1</span>C<span class="rc">𝑟−1</span></span> + <span class="notation"><span class="nc">𝑛−1</span>C<span class="rc">𝑟</span></span> = <span class="notation"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span></div>
         <p style="font-size:.8rem; color:var(--sub); margin:8px 0 0;">(단, 1 ≤ 𝑟 &lt; 𝑛)</p>
       </div>
 
       <h3>또 다른 성질: 좌우 대칭</h3>
-      <p>각 단계의 수의 배열은 좌우 대칭이에요. 즉 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛-𝑟</span></span> 가 성립해요. 삼각형에서 숫자를 아무거나 클릭해서 확인해보세요.</p>
+      <p>각 단계의 수의 배열은 좌우 대칭이에요. 즉 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛−𝑟</span></span> 가 성립해요. 삼각형에서 숫자를 아무거나 클릭해서 확인해보세요.</p>
       <div class="ptri-wrap" id="symTriangle" style="margin-top:10px;"></div>
       <div class="equation-box" id="symExpansion" style="font-size:.92rem;"></div>
       <div class="progress-text" id="symHint" style="text-align:center; font-family:'Space Mono'; font-weight:700; color:var(--gold); min-height:22px; margin-top:6px;"></div>
@@ -313,7 +313,7 @@
       <div class="solution" id="solutionBox">
         <b>풀이</b>
         <ol>
-          <li>하키스틱 패턴: 대각선으로 이어지는 항들의 합은 그 다음 줄, 한 칸 오른쪽 아래 수와 같아요.</li>
+          <li>하키스틱 패턴: 대각선으로 이어지는 항들의 합은 마지막 항의 바로 아래 줄에서 반대쪽 대각선 방향으로 한 칸 꺾인 수와 같아요.</li>
           <li><span class="notation mono"><span class="nc">4</span>C<span class="rc">0</span></span>부터 <span class="notation mono"><span class="nc">7</span>C<span class="rc">3</span></span>까지 더하면 <span class="notation mono"><span class="nc">8</span>C<span class="rc">3</span></span>과 같아요.</li>
           <li><span class="notation mono"><span class="nc">8</span>C<span class="rc">3</span></span> = 56</li>
         </ol>
@@ -322,8 +322,8 @@
       <h2 style="margin-top:30px;">오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
         <li>이항계수를 삼각형으로 배열한 것이 파스칼의 삼각형이다.</li>
-        <li><span class="notation mono"><span class="nc">𝑛-1</span>C<span class="rc">𝑟-1</span></span> + <span class="notation mono"><span class="nc">𝑛-1</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> (이웃한 두 수의 합 = 아래쪽 수)</li>
-        <li>각 줄은 좌우 대칭이며(<span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛-𝑟</span></span>), 대각선 합은 하키스틱 패턴을 만든다.</li>
+        <li><span class="notation mono"><span class="nc">𝑛−1</span>C<span class="rc">𝑟−1</span></span> + <span class="notation mono"><span class="nc">𝑛−1</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> (이웃한 두 수의 합 = 아래쪽 수)</li>
+        <li>각 줄은 좌우 대칭이며(<span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> = <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑛−𝑟</span></span>), 대각선 합은 하키스틱 패턴을 만든다.</li>
         <li>모라 게임처럼 실생활 문제도 중복순열·조합의 개념으로 분석할 수 있다.</li>
       </ul>
       <div class="note">이걸로 Ⅰ. 경우의 수 단원(순열과 조합, 이항정리)을 모두 살펴봤어요. 수고하셨어요!</div>
@@ -732,7 +732,7 @@ function renderBarChart(){
   el.innerHTML = html;
   const best = Object.keys(morraDist).reduce((a,b)=> morraDist[a]>morraDist[b]?a:b);
   document.getElementById('morraNote').innerHTML =
-    '💡 9와 10이 나올 경우의 수가 각각 '+morraDist[9]+'가지로 가장 많아요 (총 125가지 중). 그래서 모라 게임에서는 <b>9나 10</b>을 부르는 게 가장 유리해요.';
+    '💡 합이 <b>9</b>가 되는 경우가 '+morraDist[9]+'가지로 가장 많고(총 125가지 중), 8과 10이 각각 '+morraDist[8]+'가지로 그 다음이에요. 가운데 합을 부르는 것이 가장 유리해요.';
 }
 function highlightBar(sum){
   document.querySelectorAll('.bar').forEach(b=>b.classList.remove('hi'));
