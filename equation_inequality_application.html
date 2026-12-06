@@ -79,6 +79,12 @@
     color:var(--main); font-family:'Space Mono',monospace;
   }
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .ctrl-row input[type=range]{min-width:0;}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
+
   .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
   .toggle-chip{
     flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
@@ -315,12 +321,12 @@
     while(svg.firstChild) svg.removeChild(svg.firstChild);
     var cx=140, cy=100, sx=42, sy=14;
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
-    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:cy,stroke:"#d6dae0","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:10,x2:cx,y2:160,stroke:"#d6dae0","stroke-width":1}));
+    // 표시 범위: x∈[-3.1,1.1] → y∈[-2.96,2.96] (곡선 전체가 cy±41px 안에 있음)
     var pts = [];
-    for(var i=-31;i<=11;i++){
-      var x = i/10;
+    for(var i=-62;i<=22;i++){
+      var x = i/20;
       var y = f1(x);
-      y = Math.max(-7,Math.min(7,y));
       pts.push([cx+x*sx, cy - y*sy]);
     }
     svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
@@ -341,7 +347,7 @@
     });
     roots = uniqRoots;
     roots.forEach(function(r){
-      svg.appendChild(el("circle",{cx:cx+r*sx, cy:cy, r:4.5, fill:"#ef4444"}));
+      svg.appendChild(el("circle",{cx:cx+r*sx, cy:cy, r:3.2, fill:"#ef4444"}));
     });
   }
   function renderS1(){
@@ -433,7 +439,7 @@
   var s3Lines = [
     "x³−x≥x²−1 을 x³−x²−x+1≥0 으로 정리한다",
     "f(x)=x³−x²−x+1 이라 하면 f'(x)=3x²−2x−1=(3x+1)(x−1)",
-    "f'(x)=0에서 x=−1/3 또는 x=1",
+    "f'(x)=0에서 x=−<span class='fr'><span>1</span><span>3</span></span> 또는 x=1",
     "x≥0일 때 함수 f(x)의 증가와 감소를 표로 나타내면: [0,1]에서 감소, [1,∞)에서 증가하여 x=1에서 극소이면서 최소",
     "x≥0일 때 함수 f(x)의 최솟값은 f(1)=1−1−1+1=0 이므로 f(x)≥0",
     "따라서 x≥0일 때, 부등식 x³−x≥x²−1이 성립한다"
@@ -445,7 +451,7 @@
     var isLast = (s3Step===s3Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s3Lines[s3Step];
+    line.innerHTML = s3Lines[s3Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s3Step++;
@@ -469,49 +475,30 @@
   function drawStep4(){
     var svg = $("s4Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    /* curveY() below ranges over y in [-6,7] for every mode (A/B/C only
-       change fBeta, which never leaves that band) - size cy/sy to fit
-       that whole range inside the 160-tall viewBox with no clamp needed,
-       so neither the curve nor the alpha/beta markers fall off-canvas. */
-    var cx=40, cy=88, sx=36, sy=10.5;
+    /* 삼차함수 f(x)=x³−3x+d (극대 x=−1: 2+d, 극소 x=1: −2+d)
+       A: d=0 → f(α)f(β)=−4<0 (실근 3개), B: d=2 → f(β)=0 (실근 2개), C: d=3 → f(α)f(β)=5>0 (실근 1개)
+       x∈[−2.4,2.4]에서 y 범위는 A [−6.6,6.6], B [−4.6,8.6], C [−3.6,9.6] → y∈[−7,10]을 viewBox(160)에 맞춰 좌표 도출 */
+    var d = (s4Mode==="A") ? 0 : (s4Mode==="B" ? 2 : 3);
+    var cx=140, cy=98, sx=52, sy=8.8;
+    function px(x){ return cx+x*sx; }
+    function py(y){ return cy-y*sy; }
+    function curveY(x){ return x*x*x-3*x+d; }
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#d6dae0","stroke-width":1}));
-    var alpha=1, beta=3;
-    var fAlpha, fBeta, shape;
-    if(s4Mode==="A"){ fAlpha=5; fBeta=-5; }
-    else if(s4Mode==="B"){ fAlpha=5; fBeta=0; }
-    else { fAlpha=5; fBeta=3; }
-    // build a cubic-like curve through control points using simple cubic spline approximation via piecewise
-    function curveY(x){
-      // approximate shape: rises to fAlpha at x=alpha, falls to fBeta at x=beta, then rises again
-      if(x<=alpha){
-        var t=(x-(-0.5))/(alpha-(-0.5));
-        return -6 + t*(fAlpha-(-6));
-      } else if(x<=beta){
-        var t2=(x-alpha)/(beta-alpha);
-        return fAlpha + t2*t2*(3-2*t2)*(fBeta-fAlpha);
-      } else {
-        var t3=(x-beta)/(5.5-beta);
-        return fBeta + t3*t3*(7-fBeta);
-      }
-    }
+    var alpha=-1, beta=1;
+    var fAlpha=curveY(alpha), fBeta=curveY(beta);
     var pts=[];
-    for(var i=-5;i<=55;i++){
-      var x=i/10;
-      var y=curveY(x);
-      pts.push([cx+x*sx, cy-y*sy]);
+    for(var i=-48;i<=48;i++){
+      var x=i/20;
+      pts.push(px(x)+","+py(curveY(x)));
     }
-    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
-    svg.appendChild(el("circle",{cx:cx+alpha*sx, cy:cy-fAlpha*sy, r:4.5, fill:"#ef4444"}));
-    svg.appendChild(el("circle",{cx:cx+beta*sx, cy:cy-fBeta*sy, r:4.5, fill:"#1d4ed8"}));
-    svg.appendChild(el("text",{x:cx+alpha*sx,y:cy+16,"font-size":10,fill:"#6b7280","text-anchor":"middle"})).textContent="α";
-    svg.appendChild(el("text",{x:cx+beta*sx,y:cy+16,"font-size":10,fill:"#6b7280","text-anchor":"middle"})).textContent="β";
-    // mark x-axis crossings
-    // find sign-change crossings and near-zero sample runs, then merge each
-    // contiguous run of flagged samples into a single representative root
-    // (a tangency to the x-axis produces many consecutive near-zero samples,
-    // which must count as ONE root, not one per sample)
+    svg.appendChild(el("path",{d:"M"+pts.join(" L"), fill:"none", stroke:"#1f2937","stroke-width":2}));
+    svg.appendChild(el("circle",{cx:px(alpha), cy:py(fAlpha), r:3.4, fill:"#ef4444"}));
+    svg.appendChild(el("circle",{cx:px(beta), cy:py(fBeta), r:3.4, fill:"#1d4ed8"}));
+    svg.appendChild(el("text",{x:px(alpha),y:py(fAlpha)-8,"font-size":10,fill:"#ef4444","text-anchor":"middle"})).textContent="α (극대)";
+    svg.appendChild(el("text",{x:px(beta),y:py(fBeta)+16,"font-size":10,fill:"#1d4ed8","text-anchor":"middle"})).textContent="β (극소)";
+    // x축과의 교점: 부호 변화 + 접하는 경우(연속된 근방 표본은 하나로 합침)
     var flagged = [];
-    for(var i=-50;i<550;i++){
+    for(var i=-240;i<240;i++){
       var x1=i/100,x2=(i+1)/100;
       var y1=curveY(x1), y2=curveY(x2);
       if(y1*y2<0) flagged.push((x1+x2)/2);
@@ -527,7 +514,7 @@
     });
     if(runStart!==null) uniq.push((runStart+runEnd)/2);
     uniq.forEach(function(r){
-      svg.appendChild(el("circle",{cx:cx+r*sx, cy:cy, r:4, fill:"#f59e0b"}));
+      svg.appendChild(el("circle",{cx:px(r), cy:cy, r:3.2, fill:"#f59e0b"}));
     });
     $("s4Count").textContent = uniq.length;
   }
