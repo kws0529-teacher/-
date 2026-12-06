@@ -64,6 +64,9 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
@@ -220,7 +223,7 @@
     <div class="step-card">
       <span class="step-label">Step 2 / 5</span>
       <h2>이항정리</h2>
-      <p>𝑛개의 인수 (𝑎+𝑏) 중 𝑟개에서 𝑏를 택하고 나머지에서 𝑎를 택해 곱하면 𝑎<sup>𝑛-𝑟</sup>𝑏<sup>𝑟</sup> 항이 되고, 그 계수는 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> 이에요.</p>
+      <p>𝑛개의 인수 (𝑎+𝑏) 중 𝑟개에서 𝑏를 택하고 나머지에서 𝑎를 택해 곱하면 𝑎<sup>𝑛−𝑟</sup>𝑏<sup>𝑟</sup> 항이 되고, 그 계수는 <span class="notation mono"><span class="nc">𝑛</span>C<span class="rc">𝑟</span></span> 이에요.</p>
 
       <div class="def-box">
         <span class="k">공식</span>
@@ -250,8 +253,8 @@
     </div>
     <div class="step-card">
       <span class="step-label">Step 3 / 5</span>
-      <h2>(𝑥² + 1/𝑥)⁶ 의 전개식에서 𝑥³의 계수는?</h2>
-      <p>일반항은 <span class="notation mono"><span class="nc">6</span>C<span class="rc">𝑟</span></span> (𝑥²)<sup>6−𝑟</sup> (1/𝑥)<sup>𝑟</sup> = <span class="notation mono"><span class="nc">6</span>C<span class="rc">𝑟</span></span> 𝑥<sup>12−3𝑟</sup> 이에요. 슬라이더로 𝑟을 바꾸면서 𝑥³이 되는 𝑟을 찾아보세요.</p>
+      <h2>(𝑥² + <span class=fr><span>1</span><span>𝑥</span></span>)⁶ 의 전개식에서 𝑥³의 계수는?</h2>
+      <p>일반항은 <span class="notation mono"><span class="nc">6</span>C<span class="rc">𝑟</span></span> (𝑥²)<sup>6−𝑟</sup> (<span class=fr><span>1</span><span>𝑥</span></span>)<sup>𝑟</sup> = <span class="notation mono"><span class="nc">6</span>C<span class="rc">𝑟</span></span> 𝑥<sup>12−3𝑟</sup> 이에요. 슬라이더로 𝑟을 바꾸면서 𝑥³이 되는 𝑟을 찾아보세요.</p>
 
       <div class="slider-wrap">
         <input type="range" min="0" max="6" value="0" id="rSlider" oninput="updateSlider(this.value)">
@@ -259,7 +262,7 @@
       </div>
 
       <div class="def-box" id="step3Result" style="display:none;">
-        <span class="k">r = 3 일 때</span>
+        <span class="k"><span style="text-transform:none">r = 3</span> 일 때</span>
         <div class="formula mono"><span class="notation"><span class="nc">6</span>C<span class="rc">3</span></span> = 20</div>
         <p style="font-size:.85rem; color:var(--sub); margin:8px 0 0;">따라서 𝑥³의 계수는 <b>20</b>이에요.</p>
       </div>
