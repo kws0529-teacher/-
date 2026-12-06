@@ -61,6 +61,9 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
@@ -92,7 +95,7 @@
   .stat-box .lbl{font-size:.72rem; color:var(--sub);}
   .freq-chart{position:relative; height:140px; border-left:2px solid var(--line); border-bottom:2px solid var(--line); margin:20px 10px; overflow:visible;}
   .freq-line{position:absolute; left:0; right:0; border-top:2px dashed var(--coral); opacity:.6;}
-  .freq-dot{position:absolute; width:6px; height:6px; border-radius:50%; background:var(--sky); transform:translate(-50%,50%);}
+  .freq-dot{position:absolute; width:4px; height:4px; border-radius:50%; background:var(--sky); transform:translate(-50%,50%);}
 
   /* venn */
   .venn-wrap{display:flex; justify-content:center; margin:20px 0;}
@@ -170,7 +173,7 @@
     <div class="step-card">
       <span class="step-label">Step 1 / 5</span>
       <h2>사건이 일어날 가능성을 숫자로</h2>
-      <p>표본공간 <i>S</i>의 각 근원사건이 일어날 가능성이 모두 같을 때, 사건 <i>A</i>가 일어날 확률은 <b>P(<i>A</i>) = n(<i>A</i>) / n(<i>S</i>)</b> 로 정의해요. 주사위 두 개를 던져서 눈의 합을 만들어볼까요?</p>
+      <p>표본공간 <i>S</i>의 각 근원사건이 일어날 가능성이 모두 같을 때, 사건 <i>A</i>가 일어날 확률은 <b>P(<i>A</i>) = <span class=fr><span>n(<i>A</i>)</span><span>n(<i>S</i>)</span></span></b> 로 정의해요. 주사위 두 개를 던져서 눈의 합을 만들어볼까요?</p>
 
       <div class="dice-row" id="diceRow2"></div>
       <div class="setlabel" id="sumLabel">두 눈을 각각 클릭해서 합을 만들어보세요.</div>
@@ -316,14 +319,14 @@
         <b>풀이</b>
         <ol>
           <li>"적어도 한 개는 앞면"의 여사건은 "모두 뒷면"이에요.</li>
-          <li>모두 뒷면이 나올 확률은 (1/2)×(1/2)×(1/2) = 1/8</li>
-          <li>따라서 적어도 한 개는 앞면일 확률은 1 − 1/8 = <b>7/8</b></li>
+          <li>모두 뒷면이 나올 확률은 <span class=fr><span>1</span><span>2</span></span>×<span class=fr><span>1</span><span>2</span></span>×<span class=fr><span>1</span><span>2</span></span> = <span class=fr><span>1</span><span>8</span></span></li>
+          <li>따라서 적어도 한 개는 앞면일 확률은 1 − <span class=fr><span>1</span><span>8</span></span> = <b><span class=fr><span>7</span><span>8</span></span></b></li>
         </ol>
       </div>
 
       <h2 style="margin-top:30px;">오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
-        <li>표본공간 S에서 사건 A가 일어날 수학적 확률은 P(A) = n(A)/n(S)</li>
+        <li>표본공간 S에서 사건 A가 일어날 수학적 확률은 P(A) = <span class=fr><span>n(A)</span><span>n(S)</span></span></li>
         <li>시행 횟수가 충분히 크면 상대도수가 일정한 값(통계적 확률)에 가까워진다 (큰수의 법칙).</li>
         <li>확률의 덧셈정리: P(A∪B) = P(A) + P(B) − P(A∩B), 배반사건이면 P(A∪B) = P(A) + P(B)</li>
         <li>여사건의 확률: P(A<sup>C</sup>) = 1 − P(A). "적어도 하나" 유형은 여사건으로 접근하면 편하다.</li>
@@ -459,7 +462,7 @@ function pickDie(which, v){
     document.getElementById('sumLabel').innerHTML = '눈의 합 = ' + dieA + ' + ' + dieB + ' = ' + sum;
     document.getElementById('probResult').style.display='block';
     document.getElementById('probResult').innerHTML =
-      '<span class="k">계산</span><div class="formula mono">합이 '+sum+'이 되는 경우: '+count+'가지<br>𝑃(𝐴) = '+count+' / 36 = '+(Math.round(count/36*1000)/1000)+'</div>';
+      '<span class="k">계산</span><div class="formula mono">합이 '+sum+'이 되는 경우: '+count+'가지<br>𝑃(𝐴) = <span class=fr><span>'+count+'</span><span>36</span></span> '+(Math.abs(Math.round(count/36*1000)/1000-count/36)<1e-12?'=':'≈')+' '+(Math.round(count/36*1000)/1000)+'</div>';
   } else {
     document.getElementById('sumLabel').textContent = '두 눈을 각각 클릭해서 합을 만들어보세요.';
     document.getElementById('probResult').style.display='none';
@@ -482,7 +485,7 @@ function flipOnce(){
   updateCoinStats();
 }
 function flipMany(n){
-  for(let i=0;i<n;i++){ const isHead = Math.random()<0.5; coinTotal++; if(isHead) coinHead++; }
+  for(let i=0;i<n;i++){ const isHead = Math.random()<0.5; coinTotal++; if(isHead) coinHead++; if(i<n-1) freqPoints.push(coinHead/coinTotal); }
   renderCoin('...');
   updateCoinStats();
 }
@@ -500,7 +503,7 @@ function updateCoinStats(){
   if(ratio!==null){
     freqPoints.push(ratio);
     const chart = document.getElementById('freqChart');
-    const dots = freqPoints.slice(-60);
+    const dots = freqPoints.slice(-120);
     let html = '<div class="freq-line" style="bottom:50%;"></div>';
     const w = 100/Math.max(dots.length-1,1);
     dots.forEach((r,i)=>{
@@ -513,7 +516,10 @@ function updateCoinStats(){
 /* ---------------- STEP 3: venn diagram ---------------- */
 let vennVals = {a:15, ab:5, b:10};
 function changeVenn(k, d){
-  vennVals[k] = Math.max(0, vennVals[k]+d);
+  const nv = Math.max(0, vennVals[k]+d);
+  const others = Object.keys(vennVals).filter(x=>x!==k).reduce((t,x)=>t+vennVals[x],0);
+  if(nv + others > 40) return; // 전체 40명을 넘을 수 없음
+  vennVals[k] = nv;
   document.getElementById('venn-'+k).textContent = vennVals[k];
   renderVenn();
 }
@@ -533,8 +539,8 @@ function renderVenn(){
   const union = a+ab+b;
   const pa = ((a+ab)/total).toFixed(3), pb=((b+ab)/total).toFixed(3), pab=(ab/total).toFixed(3), pu=(union/total).toFixed(3);
   document.getElementById('vennResult').innerHTML =
-    '<span class="k">계산</span><div class="formula mono">𝑃(𝐴∪𝐵) = 𝑃(𝐴) + 𝑃(𝐵) − 𝑃(𝐴∩𝐵)<br>= '+pa+' + '+pb+' − '+pab+' = <span style="color:var(--coral);">'+pu+'</span></div>' +
-    '<p style="font-size:.8rem; color:var(--sub); margin:8px 0 0;">"수학 마술 또는 보드게임"에 참여한 학생은 '+union+'명, 확률은 '+union+'/40 = '+pu+'이에요.</p>';
+    '<span class="k">계산</span><div class="formula mono">𝑃(𝐴∪𝐵) = 𝑃(𝐴) + 𝑃(𝐵) − 𝑃(𝐴∩𝐵)<br>= <span class=fr><span>'+(a+ab)+'</span><span>40</span></span> + <span class=fr><span>'+(b+ab)+'</span><span>40</span></span> − <span class=fr><span>'+ab+'</span><span>40</span></span> = <span class=fr><span>'+union+'</span><span>40</span></span> = <span style="color:var(--coral);">'+pu+'</span></div>' +
+    '<p style="font-size:.8rem; color:var(--sub); margin:8px 0 0;">"수학 마술 또는 보드게임"에 참여한 학생은 '+union+'명, 확률은 <span class=fr><span>'+union+'</span><span>40</span></span> = '+pu+'이에요.</p>';
   document.getElementById('vennNote').innerHTML = vennVals.ab===0
     ? '💡 지금은 겹치는 부분(A∩B)이 0이에요. 이런 경우를 <b>배반사건</b>이라 하고, 이땐 그냥 P(A)+P(B)만 더하면 돼요.'
     : '💡 두 사건이 겹치는 부분(교집합)이 있으면, 겹치는 부분을 한 번 빼줘야 정확한 합집합의 확률이 나와요.';
@@ -594,13 +600,15 @@ renderBday();
 /* ---------------- STEP 5: quiz ---------------- */
 const quizVals = ['1/8','3/8','7/8','1/2'];
 const correctAnswer = '7/8';
+const quizHTML = {'1/8':'<span class=fr><span>1</span><span>8</span></span>','3/8':'<span class=fr><span>3</span><span>8</span></span>','7/8':'<span class=fr><span>7</span><span>8</span></span>','1/2':'<span class=fr><span>1</span><span>2</span></span>'};
 function buildQuiz(){
   const el = document.getElementById('quizOpts');
   el.innerHTML='';
   quizVals.forEach(v=>{
     const b = document.createElement('button');
     b.className='qopt';
-    b.textContent = v;
+    b.innerHTML = quizHTML[v];
+    b.dataset.v = v;
     b.onclick = ()=>checkQuiz(v,b);
     el.appendChild(b);
   });
@@ -610,13 +618,13 @@ function checkQuiz(v, btn){
   const fb = document.getElementById('quizFeedback');
   if(v===correctAnswer){
     btn.classList.add('correct');
-    fb.textContent = '정답이에요! 🎉 1 − 1/8 = 7/8';
+    fb.innerHTML = '정답이에요! 🎉 1 − <span class=fr><span>1</span><span>8</span></span> = <span class=fr><span>7</span><span>8</span></span>';
     fb.style.color = 'var(--teal)';
   } else {
     btn.classList.add('wrong');
     fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
     fb.style.color = 'var(--coral)';
-    document.querySelectorAll('.qopt').forEach(b=>{ if(b.textContent===correctAnswer) b.classList.add('correct'); });
+    document.querySelectorAll('.qopt').forEach(b=>{ if(b.dataset.v===correctAnswer) b.classList.add('correct'); });
   }
 }
 buildQuiz();
