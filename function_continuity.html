@@ -131,6 +131,11 @@
   .score-box{text-align:center; padding:22px; background:var(--main-soft); border-radius:16px; margin-top:16px;}
   .score-box .big{font-size:34px; font-weight:900; color:var(--main);}
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .ctrl-row input[type=range]{min-width:0;}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
   .note{font-size:12.5px; color:var(--ink-soft); background:var(--paper); border-left:3px solid var(--accent); padding:8px 12px; border-radius:6px; margin:10px 0;}
 </style>
 </head>
@@ -203,7 +208,7 @@
       <p class="sub">f(x)=2x³+5x²−3는 모든 실수에서 연속이에요. 구간의 오른쪽 끝 b를 움직이며 f(0)과 f(b)의 부호를 비교해 보세요.</p>
       <div class="ctrl-row">
         <label>b</label>
-        <input type="range" id="s3B" min="20" max="200" step="1" value="40">
+        <input type="range" id="s3B" min="20" max="150" step="1" value="40">
         <span class="val mono" id="s3BVal">0.40</span>
       </div>
       <div class="verify-row">
@@ -211,7 +216,7 @@
         <div class="verify-cell" id="s3CellB"><div class="lab">f(b)</div><div class="num" id="s3FBVal">-</div></div>
       </div>
       <div class="verify-badge" id="s3Badge">-</div>
-      <div class="svg-wrap"><svg id="s3Svg" viewBox="0 0 280 140"></svg></div>
+      <div class="svg-wrap"><svg id="s3Svg" viewBox="0 0 280 160"></svg></div>
       <div class="note">f(0)f(b)&lt;0 이면 사잇값 정리에 따라 f(c)=0인 c가 열린구간 (0,b)에 적어도 하나 존재해요. 즉 방정식 2x³+5x²−3=0의 실근이 그 구간 안에 있다는 뜻이에요.</div>
     </div>
 
@@ -225,13 +230,13 @@
   <section class="step" data-step="4">
     <div class="card">
       <h2><span class="num">4</span> 연속함수의 성질 — 사칙연산으로도 연속</h2>
-      <p class="sub">두 함수 f(x), g(x)가 x=a에서 연속이면, cf(x), f(x)±g(x), f(x)g(x), f(x)/g(x) (단, g(a)≠0)도 모두 x=a에서 연속이에요.</p>
-      <div class="formula-box">다항함수는 항상 모든 실수에서 연속 → 유리함수 f(x)/g(x)는 g(x)≠0인 모든 실수에서 연속</div>
+      <p class="sub">두 함수 f(x), g(x)가 x=a에서 연속이면, cf(x), f(x)±g(x), f(x)g(x), <span class="fr"><span>f(x)</span><span>g(x)</span></span> (단, g(a)≠0)도 모두 x=a에서 연속이에요.</p>
+      <div class="formula-box">다항함수는 항상 모든 실수에서 연속 → 유리함수 <span class="fr"><span>f(x)</span><span>g(x)</span></span>는 g(x)≠0인 모든 실수에서 연속</div>
     </div>
 
     <div class="card">
       <h2><span class="num">5</span> 유리함수가 끊어지는 지점 찾기</h2>
-      <p class="sub">f(x)=(2x−1)/x² 에서 x를 0에 가깝게 움직여 보세요. 분모가 0이 되는 지점에서는 정의되지 않아 연속일 수 없어요.</p>
+      <p class="sub">f(x)=<span class="fr"><span>2x−1</span><span>x²</span></span> 에서 x를 0에 가깝게 움직여 보세요. 분모가 0이 되는 지점에서는 정의되지 않아 연속일 수 없어요.</p>
       <div class="ctrl-row">
         <label>x</label>
         <input type="range" id="s4X" min="-100" max="100" step="1" value="40">
@@ -239,7 +244,7 @@
       </div>
       <div class="readout-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px;">
         <div class="verify-cell"><div class="lab">x</div><div class="num" id="s4XRead">-</div></div>
-        <div class="verify-cell" id="s4FCell"><div class="lab">f(x)=(2x−1)/x²</div><div class="num" id="s4FRead">-</div></div>
+        <div class="verify-cell" id="s4FCell"><div class="lab">f(x)=<span class="fr"><span>2x−1</span><span>x²</span></span></div><div class="num" id="s4FRead">-</div></div>
       </div>
       <div class="note">x=0에서는 분모가 0이 되어 f(x)가 정의되지 않으므로 불연속이에요. 그 외의 모든 실수(x≠0)에서는 연속이에요.</div>
     </div>
@@ -432,20 +437,21 @@
   function drawStep3(b){
     var svg = $("s3Svg");
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    var cx=20, cy=100, sx=110, sy=10;
+    // f(x)=2x³+5x²−3 on [0,1.5]: f(0)=−3(최소), f(1.5)=15(최대) → y범위 [−3,15]
+    var cx=20, cy=125, sx=165, sy=7.5;   // 위: 125−15·7.5=12.5, 아래: 125+3·7.5=147.5
     svg.appendChild(el("line",{x1:10,y1:cy,x2:270,y2:cy,stroke:"#c7bdd8","stroke-width":1}));
+    svg.appendChild(el("line",{x1:cx,y1:8,x2:cx,y2:152,stroke:"#c7bdd8","stroke-width":1}));
     var pts = [];
-    for(var i=0;i<=100;i++){
-      var x = i/100*2;
-      var y = fCubic(x);
-      y = Math.max(-6,Math.min(6,y));
-      pts.push([cx+x*sx, cy - y*sy]);
+    for(var i=0;i<=150;i++){
+      var x = i/100;
+      pts.push((cx+x*sx).toFixed(1)+","+(cy - fCubic(x)*sy).toFixed(1));
     }
-    svg.appendChild(el("path",{d:"M"+pts.map(function(p){return p[0]+","+p[1];}).join(" L"), fill:"none", stroke:"#3b0764","stroke-width":2}));
-    var y0 = Math.max(-6,Math.min(6,fCubic(0)));
-    var yb = Math.max(-6,Math.min(6,fCubic(b)));
-    svg.appendChild(el("circle",{cx:cx, cy:cy-y0*sy, r:3.3, fill:"#3b0764"}));
-    svg.appendChild(el("circle",{cx:cx+b*sx, cy:cy-yb*sy, r:3.3, fill:"#16a34a"}));
+    svg.appendChild(el("path",{d:"M"+pts.join(" L"), fill:"none", stroke:"#3b0764","stroke-width":2}));
+    svg.appendChild(el("line",{x1:cx+b*sx,y1:cy,x2:cx+b*sx,y2:cy-fCubic(b)*sy,stroke:"#16a34a","stroke-width":1,"stroke-dasharray":"3,3"}));
+    svg.appendChild(el("circle",{cx:cx, cy:cy-fCubic(0)*sy, r:3.3, fill:"#3b0764"}));
+    svg.appendChild(el("circle",{cx:cx+b*sx, cy:cy-fCubic(b)*sy, r:3.3, fill:"#16a34a"}));
+    var l1 = el("text",{x:cx+5,y:cy-fCubic(0)*sy-5,"font-size":10,fill:"#766c85"}); l1.textContent="f(0)=−3"; svg.appendChild(l1);
+    var l2 = el("text",{x:272,y:cy+12,"text-anchor":"end","font-size":10,fill:"#766c85"}); l2.textContent="x"; svg.appendChild(l2);
   }
   function updateStep3(){
     var b = parseInt($("s3B").value,10)/100;
@@ -490,7 +496,7 @@
   var quizData = [
     {
       q: "함수 f(x)가 x=a에서 연속이기 위한 세 조건에 포함되지 않는 것은?",
-      opts: ["f(a)가 정의되어 있다", "lim(x→a) f(x)가 존재한다", "lim(x→a) f(x) = f(a)이다", "f(x)는 다항함수이어야 한다"],
+      opts: ["f(a)가 정의되어 있다", "lim<sub>x→a</sub> f(x)가 존재한다", "lim<sub>x→a</sub> f(x) = f(a)이다", "f(x)는 다항함수이어야 한다"],
       correct: 3,
       exp: "연속의 정의는 세 조건(정의됨, 극한값 존재, 극한값=함숫값)뿐이에요. 다항함수일 필요는 없어요(다항함수는 항상 연속이지만, 다항함수가 아니어도 연속일 수 있어요)."
     },
@@ -508,12 +514,12 @@
     },
     {
       q: "두 함수 f(x), g(x)가 x=a에서 모두 연속일 때, 항상 x=a에서 연속이라고 할 수 없는 것은?",
-      opts: ["f(x)+g(x)", "f(x)g(x)", "f(x)/g(x) (g(a)=0인 경우 포함)", "3f(x)"],
+      opts: ["f(x)+g(x)", "f(x)g(x)", "<span class='fr'><span>f(x)</span><span>g(x)</span></span> (g(a)=0인 경우 포함)", "3f(x)"],
       correct: 2,
-      exp: "f(x)/g(x)는 g(a)≠0일 때만 x=a에서 연속이 보장돼요. g(a)=0이면 애초에 정의되지 않을 수 있어요."
+      exp: "<span class='fr'><span>f(x)</span><span>g(x)</span></span>는 g(a)≠0일 때만 x=a에서 연속이 보장돼요. g(a)=0이면 애초에 정의되지 않을 수 있어요."
     },
     {
-      q: "함수 f(x)=(2x−1)/x²에 대한 설명으로 옳은 것은?",
+      q: "함수 f(x)=<span class='fr'><span>2x−1</span><span>x²</span></span>에 대한 설명으로 옳은 것은?",
       opts: ["모든 실수에서 연속이다", "x=0을 제외한 모든 실수에서 연속이다", "x=1에서만 불연속이다", "어디에서도 연속이 아니다"],
       correct: 1,
       exp: "분모 x²이 0이 되는 x=0에서는 정의되지 않으므로 불연속이고, 그 외의 모든 실수(x≠0)에서는 연속이에요."
@@ -526,12 +532,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -555,7 +561,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
