@@ -79,6 +79,11 @@
     color:var(--main); font-family:'Space Mono',monospace;
   }
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{display:inline-block; vertical-align:baseline;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px;}
   .readout-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0;}
   .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
   .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
@@ -160,7 +165,7 @@
       </div>
 
       <div class="formula-box" id="towerFormula">
-        ∠ACB = 3°, 사인법칙: BC/sin27° = AB/sin3°
+        ∠ACB = 3°, 사인법칙: <span class=fr><span>BC</span><span>sin27°</span></span> = <span class=fr><span>AB</span><span>sin3°</span></span>
         <span class="small">사인법칙으로 BC를 구한 뒤, 직각삼각형으로 높이를 계산해요</span>
       </div>
       <div class="readout-grid">
@@ -181,7 +186,7 @@
     <div class="card">
       <h2><span class="num">2</span> 외접원으로 보는 사인법칙</h2>
       <p class="sub">반지름이 일정한 원 위에 세 점 A, B, C를 잡아 삼각형을 만들어 보세요. 호의 비율을 바꾸면 삼각형의 모양이 바뀝니다.</p>
-      <div class="formula-box">a/sin A = b/sin B = c/sin C = 2R</div>
+      <div class="formula-box"><span class=fr><span>a</span><span>sin A</span></span> = <span class=fr><span>b</span><span>sin B</span></span> = <span class=fr><span>c</span><span>sin C</span></span> = 2R</div>
 
       <div class="svg-wrap"><svg id="svgSine" viewBox="0 0 280 280"></svg></div>
 
@@ -207,9 +212,9 @@
         <div class="readout"><div class="lab">2R</div><div class="num" id="sine2R">10.00</div></div>
       </div>
       <div class="verify-row">
-        <div class="verify-cell" id="vc-a"><div class="lab">a/sin A</div><div class="num">-</div></div>
-        <div class="verify-cell" id="vc-b"><div class="lab">b/sin B</div><div class="num">-</div></div>
-        <div class="verify-cell" id="vc-c"><div class="lab">c/sin C</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-a"><div class="lab"><span class=fr><span>a</span><span>sin A</span></span></div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-b"><div class="lab"><span class=fr><span>b</span><span>sin B</span></span></div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-c"><div class="lab"><span class=fr><span>c</span><span>sin C</span></span></div><div class="num">-</div></div>
       </div>
       <div class="verify-badge ok" id="sineBadge">✓ 세 값이 모두 2R과 같아요!</div>
     </div>
@@ -246,7 +251,7 @@
       </div>
 
       <div class="verify-row">
-        <div class="verify-cell" id="vc-formula"><div class="lab">공식: √(b²+c²-2bc cos A)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-formula"><div class="lab">공식: <span class=rt>√<span class=rr>b²+c²−2bc cos A</span></span></div><div class="num">-</div></div>
         <div class="verify-cell" id="vc-coord"><div class="lab">좌표로 직접 잰 거리</div><div class="num">-</div></div>
       </div>
       <div class="verify-badge ok" id="cosBadge">✓ 두 방법의 값이 일치해요!</div>
@@ -263,7 +268,7 @@
     <div class="card">
       <h2><span class="num">4</span> 삼각함수로 넓이 구하기</h2>
       <p class="sub">두 변과 그 끼인각을 알면 높이를 재지 않아도 넓이를 구할 수 있어요.</p>
-      <div class="formula-box">S = (1/2)ab sin C</div>
+      <div class="formula-box">S = <span class=fr><span>1</span><span>2</span></span>ab sin C</div>
 
       <div class="svg-wrap"><svg id="svgArea" viewBox="0 0 360 230"></svg></div>
 
@@ -284,11 +289,11 @@
       </div>
 
       <div class="verify-row">
-        <div class="verify-cell" id="va-formula"><div class="lab">공식: (1/2)ab sin C</div><div class="num">-</div></div>
+        <div class="verify-cell" id="va-formula"><div class="lab">공식: <span class=fr><span>1</span><span>2</span></span>ab sin C</div><div class="num">-</div></div>
         <div class="verify-cell" id="va-coord"><div class="lab">좌표로 직접 잰 넓이</div><div class="num">-</div></div>
       </div>
       <div class="verify-badge ok" id="areaBadge">✓ 두 방법의 값이 일치해요!</div>
-      <p class="note">세 변의 길이만 알아도 헤론의 공식 S=√(s(s−a)(s−b)(s−c)) (단, s=(a+b+c)/2)로 넓이를 구할 수 있어요.</p>
+      <p class="note">세 변의 길이만 알아도 헤론의 공식 S=<span class=rt>√<span class=rr>s(s−a)(s−b)(s−c)</span></span> (단, s=<span class=fr><span>a+b+c</span><span>2</span></span>)로 넓이를 구할 수 있어요.</p>
     </div>
 
     <div class="nav-row">
@@ -370,36 +375,40 @@
     $("towerAngAVal").textContent = a1 + "°";
     $("towerAngBVal").textContent = a2 + "°";
 
-    var lo = Math.min(a1,a2), hi = Math.max(a1,a2);
+    // 가까운 지점 B에서의 올려본각이 먼 지점 A보다 항상 커야 함 (차 ≥ 2°)
+    if(a2 < a1 + 2){ a2 = Math.min(a1 + 2, 72); if(a2 < a1 + 2){ a1 = a2 - 2; $("towerAngA").value = a1; } $("towerAngB").value = a2; $("towerAngAVal").textContent = a1 + "°"; $("towerAngBVal").textContent = a2 + "°"; }
+    var lo = a1, hi = a2;
     var angC = hi - lo;
-    if(angC < 1) angC = 1;
     var BC = AB * Math.sin(D2R(lo)) / Math.sin(D2R(angC));
     var H = BC * Math.sin(D2R(hi));
 
     $("towerC").textContent = angC.toFixed(1) + "°";
     $("towerBC").textContent = BC.toFixed(1) + " m";
     $("towerH").textContent = H.toFixed(1) + " m";
-    $("towerFormula").innerHTML = "∠ACB = " + angC.toFixed(1) + "°, 사인법칙: BC/sin" + lo.toFixed(0) + "° = AB/sin" + angC.toFixed(1) + "°" +
+    $("towerFormula").innerHTML = "∠ACB = " + angC.toFixed(1) + "°, 사인법칙: <span class=fr><span>BC</span><span>sin" + lo.toFixed(0) + "°</span></span> = <span class=fr><span>AB</span><span>sin" + angC.toFixed(1) + "°</span></span>" +
       "<span class='small'>사인법칙으로 BC를 구한 뒤, 직각삼각형으로 높이를 계산해요</span>";
 
-    // draw: A --- B on ground, C above
+    // draw to scale: A(0,0) --- B(AB,0), 건물은 B 쪽(오른쪽)에 있음
     while(svgTower.firstChild) svgTower.removeChild(svgTower.firstChild);
-    var gy = 190, Ax=40, Bx=320;
-    svgTower.appendChild(el("line",{x1:20,y1:gy,x2:340,y2:gy, stroke:"#8a9a7f","stroke-width":3}));
-    // scale height for drawing (cap visually)
-    var drawH = Math.min(140, 40 + H*0.5);
-    var Cx = Bx - (drawH / Math.tan(D2R(hi)));
-    var Cy = gy - drawH;
-    svgTower.appendChild(el("line",{x1:Ax,y1:gy,x2:Cx,y2:Cy, stroke:"#c9780f","stroke-width":2.5,"stroke-dasharray":"5,4"}));
-    svgTower.appendChild(el("line",{x1:Bx,y1:gy,x2:Cx,y2:Cy, stroke:"#c9780f","stroke-width":2.5,"stroke-dasharray":"5,4"}));
+    var gy = 190, X0 = 30;
+    var worldW = AB + H/Math.tan(D2R(hi));
+    var sc = Math.min(250/worldW, 140/H);
+    var Ax = X0, Bx = X0 + AB*sc, Cx = X0 + worldW*sc, Cy = gy - H*sc;
+    svgTower.appendChild(el("line",{x1:15,y1:gy,x2:345,y2:gy, stroke:"#8a9a7f","stroke-width":3}));
+    svgTower.appendChild(el("line",{x1:Ax,y1:gy,x2:Cx,y2:Cy, stroke:"#c9780f","stroke-width":2,"stroke-dasharray":"5,4"}));
+    svgTower.appendChild(el("line",{x1:Bx,y1:gy,x2:Cx,y2:Cy, stroke:"#c9780f","stroke-width":2,"stroke-dasharray":"5,4"}));
     svgTower.appendChild(el("line",{x1:Cx,y1:gy,x2:Cx,y2:Cy, stroke:"#2f6b3a","stroke-width":3.5}));
-    svgTower.appendChild(el("circle",{cx:Ax,cy:gy,r:5,fill:"#2f6b3a"}));
-    svgTower.appendChild(el("circle",{cx:Bx,cy:gy,r:5,fill:"#2f6b3a"}));
-    svgTower.appendChild(el("circle",{cx:Cx,cy:Cy,r:5,fill:"#2f6b3a"}));
-    var la=el("text",{x:Ax,y:gy+18,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"}); la.textContent="A"; svgTower.appendChild(la);
-    var lb=el("text",{x:Bx,y:gy+18,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"}); lb.textContent="B"; svgTower.appendChild(lb);
-    var lc=el("text",{x:Cx,y:Cy-10,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"}); lc.textContent="C"; svgTower.appendChild(lc);
-    var lab=el("text",{x:(Ax+Bx)/2,y:gy+34,"font-size":11.5,fill:"#66715f","text-anchor":"middle"}); lab.textContent=AB+" m"; svgTower.appendChild(lab);
+    svgTower.appendChild(el("circle",{cx:Ax,cy:gy,r:3.2,fill:"#2f6b3a"}));
+    svgTower.appendChild(el("circle",{cx:Bx,cy:gy,r:3.2,fill:"#2f6b3a"}));
+    svgTower.appendChild(el("circle",{cx:Cx,cy:Cy,r:3.2,fill:"#2f6b3a"}));
+    function tx(x,y,str,anchor,fs,fill,bold){ var t=el("text",{x:x,y:y,"font-size":fs,fill:fill,"text-anchor":anchor}); if(bold) t.setAttribute("font-weight",700); t.textContent=str; svgTower.appendChild(t); }
+    tx(Ax,gy+18,"A","middle",13,"#1c2418",1);
+    tx(Bx,gy+18,"B","middle",13,"#1c2418",1);
+    tx(Cx,Cy-8,"C","middle",13,"#1c2418",1);
+    tx((Ax+Bx)/2,gy+34,"AB = "+AB+" m","middle",11.5,"#66715f");
+    tx(Cx+6,(gy+Cy)/2,"h = "+H.toFixed(0)+" m","start",11.5,"#2f6b3a",1);
+    tx(Ax+22,gy-5,lo+"°","start",11,"#9b5a0c");
+    tx(Math.min(Bx+22,Cx-4),gy-5,hi+"°","start",11,"#9b5a0c");
   }
   ["towerAB","towerAngA","towerAngB"].forEach(function(id){ $(id).addEventListener("input", updateTower); });
   updateTower();
@@ -453,7 +462,7 @@
     svgSine.appendChild(el("polygon",{points:A.x+","+A.y+" "+B.x+","+B.y+" "+C.x+","+C.y, fill:"#dcebdd", stroke:"#2f6b3a","stroke-width":3}));
     [["A",A],["B",B],["C",C]].forEach(function(pr){
       var name=pr[0], p=pr[1];
-      svgSine.appendChild(el("circle",{cx:p.x,cy:p.y,r:5.5,fill:"#c9780f"}));
+      svgSine.appendChild(el("circle",{cx:p.x,cy:p.y,r:3.5,fill:"#c9780f"}));
       var dx = p.x-scx, dy=p.y-scy;
       var len=Math.sqrt(dx*dx+dy*dy)||1;
       var lx = p.x + dx/len*16, ly = p.y + dy/len*16;
@@ -502,7 +511,7 @@
     while(svgCos.firstChild) svgCos.removeChild(svgCos.firstChild);
     svgCos.appendChild(el("polygon",{points:SA.x+","+SA.y+" "+SB.x+","+SB.y+" "+SC.x+","+SC.y, fill:"#fbe9d2", stroke:"#2f6b3a","stroke-width":3}));
     [["A",SA],["B",SB],["C",SC]].forEach(function(pr){
-      svgCos.appendChild(el("circle",{cx:pr[1].x,cy:pr[1].y,r:5,fill:"#c9780f"}));
+      svgCos.appendChild(el("circle",{cx:pr[1].x,cy:pr[1].y,r:3.5,fill:"#c9780f"}));
       var lbl=el("text",{x:pr[1].x,y:pr[1].y-10,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"});
       lbl.textContent=pr[0]; svgCos.appendChild(lbl);
     });
@@ -546,7 +555,7 @@
     while(svgArea.firstChild) svgArea.removeChild(svgArea.firstChild);
     svgArea.appendChild(el("polygon",{points:SC_.x+","+SC_.y+" "+SA_.x+","+SA_.y+" "+SB_.x+","+SB_.y, fill:"#dcebdd", stroke:"#2f6b3a","stroke-width":3}));
     [["C",SC_],["A",SA_],["B",SB_]].forEach(function(pr){
-      svgArea.appendChild(el("circle",{cx:pr[1].x,cy:pr[1].y,r:5,fill:"#c9780f"}));
+      svgArea.appendChild(el("circle",{cx:pr[1].x,cy:pr[1].y,r:3.5,fill:"#c9780f"}));
       var lbl=el("text",{x:pr[1].x,y:pr[1].y-10,"font-size":13,"font-weight":700,fill:"#1c2418","text-anchor":"middle"});
       lbl.textContent=pr[0]; svgArea.appendChild(lbl);
     });
@@ -562,33 +571,33 @@
   var questions = [
     {
       q: "△ABC에서 a=4, A=45°, B=60°일 때, 사인법칙으로 구한 b의 값은?",
-      opts: ["2√3","2√6","4√3","√6"],
+      opts: ["2<span class=rt>√<span class=rr>3</span></span>","2<span class=rt>√<span class=rr>6</span></span>","4<span class=rt>√<span class=rr>3</span></span>","<span class=rt>√<span class=rr>6</span></span>"],
       correct: 1,
-      exp: "b = a sinB/sinA = 4×(√3/2)/(√2/2) = 2√6 입니다."
+      exp: "b = <span class=fr><span>a sinB</span><span>sinA</span></span> = 4×<span class=fr><span><span class=rt>√<span class=rr>3</span></span></span><span>2</span></span> ÷ <span class=fr><span><span class=rt>√<span class=rr>2</span></span></span><span>2</span></span> = 2<span class=rt>√<span class=rr>6</span></span> 입니다."
     },
     {
       q: "위 문제에서 △ABC의 외접원의 반지름 R의 값은?",
-      opts: ["2√2","√2","2√6","4"],
+      opts: ["2<span class=rt>√<span class=rr>2</span></span>","<span class=rt>√<span class=rr>2</span></span>","2<span class=rt>√<span class=rr>6</span></span>","4"],
       correct: 0,
-      exp: "사인법칙에서 2R=a/sinA=4/sin45°=4/(√2/2)=4√2 이므로 R=2√2 입니다."
+      exp: "사인법칙에서 2R=<span class=fr><span>a</span><span>sinA</span></span>=<span class=fr><span>4</span><span>sin45°</span></span>=4 ÷ <span class=fr><span><span class=rt>√<span class=rr>2</span></span></span><span>2</span></span>=4<span class=rt>√<span class=rr>2</span></span> 이므로 R=2<span class=rt>√<span class=rr>2</span></span> 입니다."
     },
     {
       q: "△ABC에서 A=60°, b=6, c=4일 때, 코사인법칙으로 구한 a의 값은?",
-      opts: ["2√7","2√13","4√2","2√6"],
+      opts: ["2<span class=rt>√<span class=rr>7</span></span>","2<span class=rt>√<span class=rr>13</span></span>","4<span class=rt>√<span class=rr>2</span></span>","2<span class=rt>√<span class=rr>6</span></span>"],
       correct: 0,
-      exp: "a² = 6²+4²-2×6×4×cos60° = 52-24 = 28 이므로 a=√28=2√7 입니다."
+      exp: "a² = 6²+4²−2×6×4×cos60° = 52−24 = 28 이므로 a=<span class=rt>√<span class=rr>28</span></span>=2<span class=rt>√<span class=rr>7</span></span> 입니다."
     },
     {
-      q: "△ABC에서 a=7, b=3, c=5일 때, cos A의 값으로 구한 ∠A의 크기는?",
+      q: "△ABC에서 a=7, b=3, c=5일 때, cos A의 값을 이용하여 구한 ∠A의 크기는?",
       opts: ["60°","120°","135°","150°"],
       correct: 1,
-      exp: "cos A=(b²+c²-a²)/(2bc)=(9+25-49)/30=-1/2 이므로 A=120° 입니다."
+      exp: "cos A=<span class=fr><span>b²+c²−a²</span><span>2bc</span></span>=<span class=fr><span>9+25−49</span><span>30</span></span>=−<span class=fr><span>1</span><span>2</span></span> 이므로 A=120° 입니다."
     },
     {
       q: "△ABC에서 a=4, b=6, C=30°일 때, 삼각형의 넓이는?",
-      opts: ["6","12","3","6√3"],
+      opts: ["6","12","3","6<span class=rt>√<span class=rr>3</span></span>"],
       correct: 0,
-      exp: "S=(1/2)ab sinC=(1/2)×4×6×sin30°=12×0.5=6 입니다."
+      exp: "S=<span class=fr><span>1</span><span>2</span></span>ab sinC=<span class=fr><span>1</span><span>2</span></span>×4×6×sin30°=12×<span class=fr><span>1</span><span>2</span></span>=6 입니다."
     }
   ];
   var score = 0, answered = 0;
@@ -598,17 +607,17 @@
     block.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     block.appendChild(qt);
 
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
 
     item.opts.forEach(function(optText, oi){
       var btn = document.createElement("button");
       btn.className = "quiz-opt";
-      btn.textContent = optText;
+      btn.innerHTML = optText;
       btn.addEventListener("click", function(){
         var opts = block.querySelectorAll(".quiz-opt");
         opts.forEach(function(o){ o.disabled = true; });
