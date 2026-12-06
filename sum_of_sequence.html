@@ -94,6 +94,13 @@
   }
   .toggle-chip.on{background:var(--main); border-color:var(--main); color:#fff;}
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .sg{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; margin:0 3px;}
+  .sg>span:nth-child(1){font-size:.68em; margin-bottom:1px;}
+  .sg>span:nth-child(2){font-size:1.35em; line-height:1;}
+  .sg>span:nth-child(3){font-size:.68em; margin-top:1px;}
   .readout-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0;}
   .readout{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center;}
   .readout .lab{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
@@ -153,12 +160,12 @@
   <section class="step active" data-step="1">
     <div class="hero">
       <h2>Σ 긴 덧셈을 한 글자로</h2>
-      <p>2+4+6+⋯+20처럼 긴 덧셈도 합의 기호 Σ를 쓰면 짧게 나타낼 수 있어요: <b>Σ(k=1→n) 2k</b></p>
+      <p>2+4+6+⋯+20처럼 긴 덧셈도 합의 기호 Σ를 쓰면 짧게 나타낼 수 있어요: <b><span class=sg><span>n</span><span>Σ</span><span>k=1</span></span>2k</b></p>
     </div>
 
     <div class="card">
       <h2><span class="num">1</span> n을 바꾸며 합 확인하기</h2>
-      <p class="sub">아래 수열은 a<sub>k</sub> = 2k 입니다. n을 조절해 Σ(k=1→n) 2k 의 값을 확인해 보세요.</p>
+      <p class="sub">아래 수열은 a<sub>k</sub> = 2k 입니다. n을 조절해 <span class=sg><span>n</span><span>Σ</span><span>k=1</span></span>2k 의 값을 확인해 보세요.</p>
 
       <div class="ctrl-row">
         <label>n</label>
@@ -167,8 +174,8 @@
       </div>
 
       <div class="seq-row" id="s1Row"></div>
-      <div class="formula-box" id="s1Formula">Σ(k=1→10) 2k = 2+4+⋯+20 = 110</div>
-      <p class="note">Σ(k=1→n) 2k = 2×Σk = 2×n(n+1)/2 = n(n+1) 공식으로도 똑같이 구할 수 있어요.</p>
+      <div class="formula-box" id="s1Formula"><span class=sg><span>10</span><span>Σ</span><span>k=1</span></span>2k = 2+4+⋯+20 = 110</div>
+      <p class="note"><span class=sg><span>n</span><span>Σ</span><span>k=1</span></span>2k = 2×Σk = 2×<span class=fr><span>n(n+1)</span><span>2</span></span> = n(n+1) 공식으로도 똑같이 구할 수 있어요.</p>
     </div>
 
     <div class="nav-row">
@@ -194,14 +201,14 @@
         <span class="val mono" id="s2CVal">2</span>
       </div>
 
-      <div class="formula-box" id="s2Formula">Σ(a_k+b_k) = Σa_k + Σb_k</div>
+      <div class="formula-box" id="s2Formula">Σ(a<sub>k</sub>+b<sub>k</sub>) = Σa<sub>k</sub> + Σb<sub>k</sub></div>
       <div class="verify-row">
-        <div class="verify-cell" id="vc-direct1"><div class="lab">직접 계산: Σ(a_k+b_k)</div><div class="num">-</div></div>
-        <div class="verify-cell" id="vc-split1"><div class="lab">분배: Σa_k+Σb_k</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-direct1"><div class="lab">직접 계산: Σ(a<sub>k</sub>+b<sub>k</sub>)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-split1"><div class="lab">분배: Σa<sub>k</sub>+Σb<sub>k</sub></div><div class="num">-</div></div>
       </div>
       <div class="verify-row">
-        <div class="verify-cell" id="vc-direct2"><div class="lab">직접 계산: Σ(c·a_k)</div><div class="num">-</div></div>
-        <div class="verify-cell" id="vc-split2"><div class="lab">분배: c·Σa_k</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-direct2"><div class="lab">직접 계산: Σ(c·a<sub>k</sub>)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-split2"><div class="lab">분배: c·Σa<sub>k</sub></div><div class="num">-</div></div>
       </div>
       <div class="verify-badge ok" id="s2Badge">✓ 두 방법의 값이 모두 일치해요!</div>
     </div>
@@ -220,8 +227,8 @@
 
       <div class="toggle-row">
         <div class="toggle-chip on" id="chipP1">Σk</div>
-        <div class="toggle-chip" id="chipP2">Σk²</div>
-        <div class="toggle-chip" id="chipP3">Σk³</div>
+        <div class="toggle-chip" id="chipP2">Σk<sup>2</sup></div>
+        <div class="toggle-chip" id="chipP3">Σk<sup>3</sup></div>
       </div>
 
       <div class="svg-wrap"><svg id="svgPower" viewBox="0 0 360 180"></svg></div>
@@ -232,7 +239,7 @@
         <span class="val mono" id="s3NVal">6</span>
       </div>
 
-      <div class="formula-box" id="s3Formula">Σk = n(n+1)/2</div>
+      <div class="formula-box" id="s3Formula">Σk = <span class=fr><span>n(n+1)</span><span>2</span></span></div>
       <div class="verify-row">
         <div class="verify-cell" id="vc-p-direct"><div class="lab">직접 더한 값</div><div class="num">-</div></div>
         <div class="verify-cell" id="vc-p-formula"><div class="lab">공식으로 구한 값</div><div class="num">-</div></div>
@@ -250,8 +257,8 @@
   <section class="step" data-step="4">
     <div class="card">
       <h2><span class="num">4</span> 부분분수로 줄줄이 상쇄되는 합</h2>
-      <p class="sub">1/(k(k+1)) = 1/k − 1/(k+1) 로 바꾸면, 가운데 항들이 모두 사라져요 (망원급수).</p>
-      <div class="formula-box">1/(1×2) + 1/(2×3) + ⋯ + 1/(n(n+1)) = n/(n+1)</div>
+      <p class="sub"><span class=fr><span>1</span><span>k(k+1)</span></span> = <span class=fr><span>1</span><span>k</span></span> − <span class=fr><span>1</span><span>k+1</span></span> 로 바꾸면, 가운데 항들이 모두 사라져요 (망원급수).</p>
+      <div class="formula-box"><span class=fr><span>1</span><span>1×2</span></span> + <span class=fr><span>1</span><span>2×3</span></span> + ⋯ + <span class=fr><span>1</span><span>n(n+1)</span></span> = <span class=fr><span>n</span><span>n+1</span></span></div>
 
       <div class="ctrl-row">
         <label>n</label>
@@ -263,7 +270,7 @@
 
       <div class="verify-row">
         <div class="verify-cell" id="vc-tel-direct"><div class="lab">직접 더한 값</div><div class="num">-</div></div>
-        <div class="verify-cell" id="vc-tel-formula"><div class="lab">공식 n/(n+1)</div><div class="num">-</div></div>
+        <div class="verify-cell" id="vc-tel-formula"><div class="lab">공식 <span class=fr><span>n</span><span>n+1</span></span></div><div class="num">-</div></div>
       </div>
       <div class="verify-badge ok" id="s4Badge">✓ 두 값이 일치해요!</div>
     </div>
@@ -353,7 +360,7 @@
     var sum = 0;
     for(var k=1;k<=n;k++){ terms.push(2*k); sum += 2*k; }
     renderSeqRow($("s1Row"), terms);
-    $("s1Formula").innerHTML = "Σ(k=1→"+n+") 2k = " + terms.join("+") + " = " + sum;
+    $("s1Formula").innerHTML = "<span class=sg><span>"+n+"</span><span>Σ</span><span>k=1</span></span>2k = " + terms.join("+") + " = " + sum;
   }
   $("s1N").addEventListener("input", updateS1);
   updateS1();
@@ -363,7 +370,7 @@
   // =========================================================
   function updateS2(){
     var n = parseInt($("s2N").value,10), c = parseFloat($("s2C").value);
-    $("s2NVal").textContent = n; $("s2CVal").textContent = c;
+    $("s2NVal").textContent = n; $("s2CVal").textContent = String(c).replace("-","−");
 
     var sumA=0, sumB=0, sumDirect1=0, sumDirect2=0;
     for(var k=1;k<=n;k++){
@@ -375,10 +382,10 @@
     var sumSplit1 = sumA+sumB;
     var sumSplit2 = c*sumA;
 
-    $("vc-direct1").querySelector(".num").textContent = sumDirect1;
-    $("vc-split1").querySelector(".num").textContent = sumSplit1;
-    $("vc-direct2").querySelector(".num").textContent = sumDirect2;
-    $("vc-split2").querySelector(".num").textContent = sumSplit2;
+    $("vc-direct1").querySelector(".num").textContent = String(sumDirect1).replace("-","−");
+    $("vc-split1").querySelector(".num").textContent = String(sumSplit1).replace("-","−");
+    $("vc-direct2").querySelector(".num").textContent = String(sumDirect2).replace("-","−");
+    $("vc-split2").querySelector(".num").textContent = String(sumSplit2).replace("-","−");
     ["vc-direct1","vc-split1","vc-direct2","vc-split2"].forEach(function(id){ $(id).classList.add("ok"); });
   }
   ["s2N","s2C"].forEach(function(id){ $(id).addEventListener("input", updateS2); });
@@ -413,11 +420,11 @@
     }
     var formula;
     var formulaText;
-    if(powerMode===1){ formula = n*(n+1)/2; formulaText="Σk = n(n+1)/2"; }
-    else if(powerMode===2){ formula = n*(n+1)*(2*n+1)/6; formulaText="Σk² = n(n+1)(2n+1)/6"; }
-    else { formula = Math.pow(n*(n+1)/2, 2); formulaText="Σk³ = {n(n+1)/2}²"; }
+    if(powerMode===1){ formula = n*(n+1)/2; formulaText="Σk = <span class=fr><span>n(n+1)</span><span>2</span></span>"; }
+    else if(powerMode===2){ formula = n*(n+1)*(2*n+1)/6; formulaText="Σk<sup>2</sup> = <span class=fr><span>n(n+1)(2n+1)</span><span>6</span></span>"; }
+    else { formula = Math.pow(n*(n+1)/2, 2); formulaText="Σk<sup>3</sup> = <span style='font-size:1.3em;font-weight:400'>(</span><span class=fr><span>n(n+1)</span><span>2</span></span><span style='font-size:1.3em;font-weight:400'>)</span><sup>2</sup>"; }
 
-    $("s3Formula").textContent = formulaText;
+    $("s3Formula").innerHTML = formulaText;
     $("vc-p-direct").querySelector(".num").textContent = direct;
     $("vc-p-formula").querySelector(".num").textContent = formula;
     $("vc-p-direct").classList.add("ok"); $("vc-p-formula").classList.add("ok");
@@ -432,10 +439,13 @@
       var x = M + i*barW;
       var y = H-M-h;
       svgPower.appendChild(el("rect",{x:x+1, y:y, width:Math.max(2,barW-3), height:h, fill:"#0e7490", opacity:0.55+0.45*(i/n)}));
+      var kt = el("text",{x:x+barW/2,y:H-M+13,"font-size":10,fill:"#5e7b84","text-anchor":"middle"}); kt.textContent = String(i+1); svgPower.appendChild(kt);
     });
     svgPower.appendChild(el("line",{x1:M,y1:H-M,x2:W-M,y2:H-M, stroke:"#d7e9ec","stroke-width":1.5}));
     var lbl = el("text",{x:W/2,y:16,"font-size":12,fill:"#5e7b84","text-anchor":"middle"});
-    lbl.textContent = "각 항의 값 (k^"+powerMode+") 막대";
+    lbl.textContent = "각 항의 값 (k";
+    var sp = el("tspan",{"baseline-shift":"super","font-size":9}); sp.textContent = String(powerMode); lbl.appendChild(sp);
+    var sp2 = el("tspan",{}); sp2.textContent = ") 막대"; lbl.appendChild(sp2);
     svgPower.appendChild(lbl);
   }
   $("s3N").addEventListener("input", updateS3);
@@ -461,10 +471,10 @@
     var shown = Math.min(n, 5);
     var parts = [];
     for(var i=1;i<=shown;i++){
-      parts.push("(1/"+i+" − 1/"+(i+1)+")");
+      parts.push("(<span class=fr><span>1</span><span>"+i+"</span></span> − <span class=fr><span>1</span><span>"+(i+1)+"</span></span>)");
     }
-    if(n > shown){ parts.push("⋯"); parts.push("(1/"+n+" − 1/"+(n+1)+")"); }
-    list.textContent = parts.join(" + ") + " = 1/1 − 1/"+(n+1)+" = " + formula.toFixed(4);
+    if(n > shown){ parts.push("⋯"); parts.push("(<span class=fr><span>1</span><span>"+n+"</span></span> − <span class=fr><span>1</span><span>"+(n+1)+"</span></span>)"); }
+    list.innerHTML = parts.join(" + ") + " = <span class=fr><span>1</span><span>1</span></span> − <span class=fr><span>1</span><span>"+(n+1)+"</span></span> = " + formula.toFixed(4);
   }
   $("s4N").addEventListener("input", updateS4);
   updateS4();
@@ -474,7 +484,7 @@
   // =========================================================
   var questions = [
     {
-      q: "Σ(k=1→20) (2k−1) 의 값은?",
+      q: "<span class=sg><span>20</span><span>Σ</span><span>k=1</span></span>(2k−1) 의 값은?",
       opts: ["400","420","380","410"],
       correct: 0,
       exp: "1부터 20까지 홀수의 합이므로 1+3+⋯+39 = 20² = 400 입니다."
@@ -483,25 +493,25 @@
       q: "1²+2²+3²+⋯+8² 의 값은?",
       opts: ["180","200","204","210"],
       correct: 2,
-      exp: "Σk² = n(n+1)(2n+1)/6 에서 n=8이면 8×9×17/6=204 입니다."
+      exp: "Σk<sup>2</sup> = <span class=fr><span>n(n+1)(2n+1)</span><span>6</span></span> 에서 n=8이면 <span class=fr><span>8×9×17</span><span>6</span></span>=204 입니다."
     },
     {
       q: "1³+2³+3³+⋯+10³ 의 값은?",
       opts: ["2800","3000","3600","3025"],
       correct: 3,
-      exp: "Σk³ = {n(n+1)/2}² 에서 n=10이면 (10×11/2)²=55²=3025 입니다."
+      exp: "Σk<sup>3</sup> = <span style='font-size:1.3em'>(</span><span class=fr><span>n(n+1)</span><span>2</span></span><span style='font-size:1.3em'>)</span><sup>2</sup> 에서 n=10이면 <span style='font-size:1.3em'>(</span><span class=fr><span>10×11</span><span>2</span></span><span style='font-size:1.3em'>)</span><sup>2</sup>=55<sup>2</sup>=3025 입니다."
     },
     {
-      q: "1/(1×2)+1/(2×3)+⋯+1/(9×10) 의 값은?",
-      opts: ["1/10","9/10","10/9","1"],
+      q: "<span class=fr><span>1</span><span>1×2</span></span>+<span class=fr><span>1</span><span>2×3</span></span>+⋯+<span class=fr><span>1</span><span>9×10</span></span> 의 값은?",
+      opts: ["<span class=fr><span>1</span><span>10</span></span>","<span class=fr><span>9</span><span>10</span></span>","<span class=fr><span>10</span><span>9</span></span>","1"],
       correct: 1,
-      exp: "부분분수로 전개하면 1−1/10 = 9/10 입니다."
+      exp: "부분분수로 전개하면 1−<span class=fr><span>1</span><span>10</span></span> = <span class=fr><span>9</span><span>10</span></span> 입니다."
     },
     {
-      q: "Σ(k=1→n)a_k=10, Σ(k=1→n)b_k=15일 때, Σ(k=1→n)(2a_k−b_k)의 값은?",
-      opts: ["5","25","-5","35"],
+      q: "<span class=sg><span>n</span><span>Σ</span><span>k=1</span></span>a<sub>k</sub>=10, <span class=sg><span>n</span><span>Σ</span><span>k=1</span></span>b<sub>k</sub>=15일 때, <span class=sg><span>n</span><span>Σ</span><span>k=1</span></span>(2a<sub>k</sub>−b<sub>k</sub>)의 값은?",
+      opts: ["5","25","−5","35"],
       correct: 0,
-      exp: "Σ(2a_k−b_k)=2Σa_k−Σb_k=2×10−15=5 입니다."
+      exp: "Σ(2a<sub>k</sub>−b<sub>k</sub>)=2Σa<sub>k</sub>−Σb<sub>k</sub>=2×10−15=5 입니다."
     }
   ];
   var score = 0, answered = 0;
@@ -511,17 +521,17 @@
     block.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     block.appendChild(qt);
 
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
 
     item.opts.forEach(function(optText, oi){
       var btn = document.createElement("button");
       btn.className = "quiz-opt";
-      btn.textContent = optText;
+      btn.innerHTML = optText;
       btn.addEventListener("click", function(){
         var opts = block.querySelectorAll(".quiz-opt");
         opts.forEach(function(o){ o.disabled = true; });
