@@ -80,6 +80,9 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   /* flag / color demo */
@@ -145,8 +148,9 @@
   .road-status{text-align:center; font-family:'Space Mono'; font-size:.92rem; min-height:24px;}
   .road-result{text-align:center; padding:14px; border-radius:12px; background:var(--teal-tint); color:#0A4F4E; font-family:'Space Mono'; font-weight:700; font-size:1.15rem; opacity:0; transform:translateY(6px); transition:all .4s ease; margin-top:6px;}
   .road-result.show{opacity:1; transform:none;}
-  .via-point{fill:#fff; stroke:var(--locked); stroke-width:2; cursor:pointer; transition:all .15s ease;}
-  .via-point:hover{stroke:var(--ink); r:6;}
+  .via-point{fill:#fff; stroke:var(--locked); stroke-width:1.6; cursor:pointer; transition:all .15s ease;}
+  .via-point:hover{stroke:var(--ink); r:4.5;}
+  .via-hit{fill:transparent; cursor:pointer;}
 
   /* quiz */
   .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
@@ -257,7 +261,7 @@
 
       <div class="def-box">
         <span class="k">계산</span>
-        <div class="formula mono">5! ÷ (3! × 2!) = 10</div>
+        <div class="formula mono"><span class=fr><span>5!</span><span>3! × 2!</span></span> = 10</div>
       </div>
 
       <div class="cta-row">
@@ -280,7 +284,7 @@
 
       <div class="def-box">
         <span class="k">공식</span>
-        <div class="formula mono">n! ÷ (p! × q! × ⋯ × r!)</div>
+        <div class="formula mono"><span class=fr><span>n!</span><span>p! × q! × ⋯ × r!</span></span></div>
         <p style="font-size:.8rem; margin:8px 0 0; color:var(--sub);">(단, p + q + ⋯ + r = n)</p>
       </div>
 
@@ -340,10 +344,10 @@
           <g transform="translate(30,30)">
             <g id="gridLines" stroke="#E5DFD1" stroke-width="2"></g>
             <polyline id="pathLine" points="" fill="none" stroke="var(--teal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle id="curPos" r="7" fill="var(--coral)"/>
-            <circle cx="0" cy="180" r="6" fill="var(--ink)"/>
+            <circle id="curPos" r="4.5" fill="var(--coral)"/>
+            <circle cx="0" cy="180" r="4" fill="var(--ink)"/>
             <text x="-4" y="200" font-family="Space Mono" font-size="14" fill="var(--ink)">A</text>
-            <circle cx="240" cy="0" r="6" fill="var(--ink)"/>
+            <circle cx="240" cy="0" r="4" fill="var(--ink)"/>
             <text x="248" y="-8" font-family="Space Mono" font-size="14" fill="var(--ink)">B</text>
           </g>
         </svg>
@@ -357,7 +361,7 @@
         <div class="road-result" id="roadResult"></div>
       </div>
 
-      <div class="note">💡 오른쪽 이동 <span class="mono">a</span> 4개와 위쪽 이동 <span class="mono">b</span> 3개를 일렬로 나열하는 것과 똑같은 문제예요. → 7! ÷ (4! × 3!) = 35</div>
+      <div class="note">💡 오른쪽 이동 <span class="mono">a</span> 4개와 위쪽 이동 <span class="mono">b</span> 3개를 일렬로 나열하는 것과 똑같은 문제예요. → <span class=fr><span>7!</span><span>4! × 3!</span></span> = 35</div>
 
       <div class="cta-row">
         <button class="btn" onclick="unlockTo(4)">경유지가 있다면? →</button>
@@ -385,12 +389,12 @@
             <rect id="rectPB" fill="var(--coral)" opacity="0.15"/>
             <line id="lineAP" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="4 3"/>
             <line id="linePB" stroke="var(--coral)" stroke-width="2.5" stroke-dasharray="4 3"/>
-            <circle cx="0" cy="120" r="6" fill="var(--ink)"/>
+            <circle cx="0" cy="120" r="4" fill="var(--ink)"/>
             <text x="-4" y="140" font-family="Space Mono" font-size="14" fill="var(--ink)">A</text>
-            <circle cx="200" cy="0" r="6" fill="var(--ink)"/>
+            <circle cx="200" cy="0" r="4" fill="var(--ink)"/>
             <text x="208" y="-8" font-family="Space Mono" font-size="14" fill="var(--ink)">B</text>
             <g id="viaPoints"></g>
-            <circle id="viaP" r="7" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+            <circle id="viaP" r="4.5" fill="#fff" stroke="var(--ink)" stroke-width="2.2"/>
           </g>
         </svg>
         <div class="road-status mono" id="viaStatus"></div>
@@ -412,7 +416,7 @@
         <b>풀이</b>
         <ol>
           <li>오른쪽 이동 4개, 위쪽 이동 4개, 총 8개를 일렬로 나열하는 문제예요.</li>
-          <li>같은 것이 있는 순열 공식을 적용하면 8! ÷ (4! × 4!)</li>
+          <li>같은 것이 있는 순열 공식을 적용하면 <span class=fr><span>8!</span><span>4! × 4!</span></span></li>
           <li>8! = 40320, 4! × 4! = 24 × 24 = 576</li>
           <li>따라서 40320 ÷ 576 = <b>70</b>가지</li>
         </ol>
@@ -435,7 +439,7 @@
       <span class="step-label">Step 5 / 5</span>
       <h2>오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
-        <li><i>n</i>개 중에 같은 것이 각각 <i>p</i>, <i>q</i>, …, <i>r</i>개씩 있을 때 일렬로 나열하는 순열의 수는 n!/(p!×q!×⋯×r!)</li>
+        <li><i>n</i>개 중에 같은 것이 각각 <i>p</i>, <i>q</i>, …, <i>r</i>개씩 있을 때 일렬로 나열하는 순열의 수는 <span class=fr><span>n!</span><span>p!×q!×⋯×r!</span></span></li>
         <li>도로망 최단 거리 문제는 "오른쪽 이동"과 "위쪽 이동"을 일렬로 나열하는 문제와 같다.</li>
         <li>경유지가 있으면 구간을 나누어 각각 계산한 뒤 곱의 법칙을 적용한다.</li>
       </ul>
@@ -612,7 +616,7 @@ function renderGen(){
   const n = a+b+c;
   const total = fact(n) / (fact(a)*fact(b)*fact(c));
   const out = document.getElementById('genOutput');
-  out.innerHTML = n+'! ÷ ('+a+'! × '+b+'! × '+c+'!)<span class="total">= '+Math.round(total).toLocaleString()+'가지</span>';
+  out.innerHTML = '<span class=fr><span>'+n+'!</span><span>'+a+'! × '+b+'! × '+c+'!</span></span><span class="total">= '+Math.round(total).toLocaleString()+'가지</span>';
   shuffleLetters();
 }
 function shuffleLetters(){
@@ -661,7 +665,7 @@ function moveRoad(dir){
   drawRoad();
   if(countA===MAXA && countB===MAXB){
     const r = document.getElementById('roadResult');
-    r.textContent = '완주! 이 경로도 7!/(4!×3!) = 35가지 중 하나예요.';
+    r.innerHTML = '완주! 이 경로도 <span class=fr><span>7!</span><span>4!×3!</span></span> = 35가지 중 하나예요.';
     r.classList.add('show');
   }
 }
@@ -690,7 +694,7 @@ function buildViaGrid(){
   let pts = '';
   for(let gx=0; gx<=VIA_C; gx++){
     for(let gy=0; gy<=VIA_R; gy++){
-      pts += '<circle class="via-point" r="5" cx="'+gx*VIA_CELL+'" cy="'+gy*VIA_CELL+'" onclick="selectVia('+gx+','+gy+')"></circle>';
+      pts += '<circle class="via-point" r="3.5" cx="'+gx*VIA_CELL+'" cy="'+gy*VIA_CELL+'" onclick="selectVia('+gx+','+gy+')"></circle><circle class="via-hit" r="12" cx="'+gx*VIA_CELL+'" cy="'+gy*VIA_CELL+'" onclick="selectVia('+gx+','+gy+')"></circle>';
     }
   }
   pointsG.innerHTML = pts;
@@ -734,7 +738,7 @@ function renderVia(){
   document.getElementById('viaStatus').innerHTML =
     'A→P : 오른쪽 '+rightAP+'칸·위쪽 '+upAP+'칸&nbsp;|&nbsp; P→B : 오른쪽 '+rightPB+'칸·위쪽 '+upPB+'칸';
   document.getElementById('viaFormula').innerHTML =
-    nAP+'!/('+rightAP+'!'+upAP+'!) × '+nPB+'!/('+rightPB+'!'+upPB+'!) = '+cAP+' × '+cPB+' = <span style="color:var(--coral);">'+total+'</span>';
+    '<span class=fr><span>'+nAP+'!</span><span>'+rightAP+'! × '+upAP+'!</span></span> × <span class=fr><span>'+nPB+'!</span><span>'+rightPB+'! × '+upPB+'!</span></span> = '+cAP+' × '+cPB+' = <span style="color:var(--coral);">'+total+'</span>';
 }
 renderVia();
 
@@ -757,7 +761,7 @@ function checkQuiz(v, btn){
   const fb = document.getElementById('quizFeedback');
   if(v===correctAnswer){
     btn.classList.add('correct');
-    fb.textContent = '정답이에요! 🎉 8!/(4!×4!) = 70';
+    fb.innerHTML = '정답이에요! 🎉 <span class=fr><span>8!</span><span>4!×4!</span></span> = 70';
     fb.style.color = 'var(--teal)';
   } else {
     btn.classList.add('wrong');
