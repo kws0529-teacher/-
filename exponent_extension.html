@@ -48,6 +48,12 @@
 
   .box{background:var(--main-soft);border:1px solid #cfe7df;border-radius:14px;padding:16px 18px;margin:14px 0;}
   .box.accent{background:var(--accent-soft);border-color:#edcab3;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{white-space:nowrap;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px; margin-left:1px;}
+  sup .fr{font-size:.8em; vertical-align:middle;}
   .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
 
   .control-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px 0;}
@@ -138,7 +144,7 @@
 
     <div class="box accent">
       <b>정의</b>
-      <div class="formula">𝑎 ≠ 0, 𝑛이 양의 정수일 때&nbsp;&nbsp; 𝑎⁰ = 1,&nbsp;&nbsp; 𝑎⁻ⁿ = 1/𝑎ⁿ</div>
+      <div class="formula">𝑎 ≠ 0, 𝑛이 양의 정수일 때&nbsp;&nbsp; 𝑎⁰ = 1,&nbsp;&nbsp; 𝑎⁻ⁿ = <span class=fr><span>1</span><span>𝑎ⁿ</span></span></div>
       이렇게 정의하면 자연수 지수에서 성립하던 지수법칙(𝑎ᵐ𝑎ⁿ=𝑎ᵐ⁺ⁿ 등)이 정수 범위 전체에서 그대로 성립해요.
     </div>
   </section>
@@ -147,7 +153,7 @@
   <section class="step" data-step="2">
     <div class="step-badge">STEP 2 · 유리수까지 확장</div>
     <h2>분수 지수는 근호와 같다?</h2>
-    <p class="lead">(𝑎^(1/n))ⁿ = 𝑎¹ = 𝑎 가 성립하려면, 𝑎^(1/n)은 바로 <b>ⁿ√𝑎</b>여야 해요. 아래에서 지수 표현과 근호 표현을 서로 바꿔 보세요.</p>
+    <p class="lead">(𝑎<sup><span class=fr><span>1</span><span>𝑛</span></span></sup>)ⁿ = 𝑎¹ = 𝑎 가 성립하려면, 𝑎<sup><span class=fr><span>1</span><span>𝑛</span></span></sup>은 바로 <b><span class=rt>ⁿ√<span class=rr>𝑎</span></span></b>여야 해요. 아래에서 지수 표현과 근호 표현을 서로 바꿔 보세요.</p>
 
     <div class="control-row">
       𝑎=<input type="number" id="ratA" value="8" min="1" max="100" style="width:60px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:'Space Mono',monospace;text-align:center;">
@@ -156,15 +162,15 @@
     </div>
 
     <div class="conv-card">
-      <div class="conv-box" id="expForm">8^(2/3)</div>
+      <div class="conv-box" id="expForm">8<sup><span class=fr><span>2</span><span>3</span></span></sup></div>
       <div class="conv-arrow">=</div>
-      <div class="conv-box" id="radForm">³√(8²)</div>
+      <div class="conv-box" id="radForm"><span class=rt>³√<span class=rr>8²</span></span></div>
       <div class="conv-arrow">=</div>
       <div class="conv-box" id="valForm">4</div>
     </div>
 
     <div class="box">
-      <div class="formula">𝑎^(1/𝑛) = ⁿ√𝑎 ,&nbsp;&nbsp; 𝑎^(𝑚/𝑛) = ⁿ√(𝑎ᵐ) = (ⁿ√𝑎)ᵐ &nbsp; (𝑎 &gt; 0)</div>
+      <div class="formula">𝑎<sup><span class=fr><span>1</span><span>𝑛</span></span></sup> = <span class=rt>ⁿ√<span class=rr>𝑎</span></span> ,&nbsp;&nbsp; 𝑎<sup><span class=fr><span>𝑚</span><span>𝑛</span></span></sup> = <span class=rt>ⁿ√<span class=rr>𝑎ᵐ</span></span> = (<span class=rt>ⁿ√<span class=rr>𝑎</span></span>)ᵐ &nbsp; (𝑎 &gt; 0)</div>
     </div>
 
     <table class="law-table">
@@ -179,16 +185,16 @@
   <!-- STEP 3: 실수 지수 -->
   <section class="step" data-step="3">
     <div class="step-badge">STEP 3 · 실수까지 확장</div>
-    <h2>3^√2 은 대체 무슨 값일까?</h2>
-    <p class="lead">√2 = 1.4142135… 는 유리수가 아니에요. 그런데 √2에 점점 가까워지는 <b>유리수</b>들을 지수로 넣으면 어떻게 될까요? 버튼을 눌러 한 자리씩 더 정확하게 다가가 보세요.</p>
+    <h2>3<sup><span class=rt>√<span class=rr>2</span></span></sup> 은 대체 무슨 값일까?</h2>
+    <p class="lead"><span class=rt>√<span class=rr>2</span></span> = 1.4142135… 는 유리수가 아니에요. 그런데 <span class=rt>√<span class=rr>2</span></span>에 점점 가까워지는 <b>유리수</b>들을 지수로 넣으면 어떻게 될까요? 버튼을 눌러 한 자리씩 더 정확하게 다가가 보세요.</p>
 
     <table class="seq-table">
-      <thead><tr><th>지수 (유리수)</th><th>3^(지수)</th></tr></thead>
+      <thead><tr><th>지수 (유리수)</th><th>3<sup>(지수)</sup></th></tr></thead>
       <tbody id="seqBody"></tbody>
     </table>
     <button class="zoom-btn" id="zoomBtn">한 자리 더 가까이 다가가기 🔎</button>
     <div class="box accent" id="convergeBox" style="margin-top:16px;display:none;">
-      이렇게 지수를 √2에 한없이 가깝게 보내면, 3^(지수)의 값도 어떤 한 수에 한없이 가까워져요. 이 극한값을 <b>3^√2</b>로 정의해요 — 지수가 무리수(실수)인 경우까지 확장되는 순간이에요!
+      이렇게 지수를 √2에 한없이 가깝게 보내면, 3<sup>(지수)</sup>의 값도 어떤 한 수에 한없이 가까워져요. 이 극한값을 <b>3<sup><span class=rt>√<span class=rr>2</span></span></sup></b>로 정의해요 — 지수가 무리수(실수)인 경우까지 확장되는 순간이에요!
     </div>
 
     <div class="box" style="margin-top:18px;">
@@ -196,7 +202,7 @@
     </div>
 
     <h3 style="margin-top:24px;">🎹 응용 — 피아노 건반의 진동수</h3>
-    <p class="lead">한 옥타브는 반음 12개로 나뉘고, 옥타브마다 진동수는 2배가 돼요. 건반 ①의 진동수를 <i>H</i>라 하면, 건반 <i>n</i>의 진동수는 2^((n−1)/12) × 𝐻 예요. 건반을 눌러 기준(①) 대비 몇 배인지 확인해 보세요.</p>
+    <p class="lead">한 옥타브는 반음 12개로 나뉘고, 옥타브마다 진동수는 2배가 돼요. 건반 ①의 진동수를 <i>H</i>라 하면, 건반 <i>n</i>의 진동수는 2<sup><span class=fr><span>(𝑛−1)</span><span>12</span></span></sup> × 𝐻 예요. 건반을 눌러 기준(①) 대비 몇 배인지 확인해 보세요.</p>
     <div class="piano" id="piano"></div>
     <div class="piano-readout" id="pianoReadout">건반을 눌러 보세요</div>
   </section>
@@ -253,12 +259,12 @@ function renderInt(){
   document.getElementById('intReadout').textContent = n;
   let valStr;
   if(n >= 0){ valStr = String(Math.pow(2,n)); }
-  else { valStr = '1/' + Math.pow(2,-n); }
-  document.getElementById('intExprBig').textContent = '2' + supOf(n) + ' = ' + valStr;
+  else { valStr = '<span class=fr><span>1</span><span>' + Math.pow(2,-n) + '</span></span>'; }
+  document.getElementById('intExprBig').innerHTML = '2' + supOf(n) + ' = ' + valStr;
   const insight = document.getElementById('intInsight');
   if(n === 0) insight.textContent = '지수가 0이 되면 밑이 무엇이든(0 제외) 값은 항상 1이에요.';
   else if(n > 0) insight.textContent = 'n이 1씩 줄어들 때마다 값은 절반이 돼요. 이 패턴을 n=0, 음수까지 그대로 이어가 볼까요?';
-  else insight.textContent = '음의 지수로 가면 분수(역수)가 돼요: 2⁻ⁿ = 1/2ⁿ.';
+  else insight.innerHTML = '음의 지수로 가면 분수(역수)가 돼요: 2⁻ⁿ = <span class=fr><span>1</span><span>2ⁿ</span></span>.';
 }
 intSlider.addEventListener('input', renderInt);
 renderInt();
@@ -267,8 +273,8 @@ renderInt();
 const ratA = document.getElementById('ratA'), ratM = document.getElementById('ratM'), ratN = document.getElementById('ratN');
 function renderRat(){
   const a = Number(ratA.value), m = Number(ratM.value), n = Number(ratN.value);
-  document.getElementById('expForm').textContent = a + '^(' + m + '/' + n + ')';
-  document.getElementById('radForm').textContent = (n===2?'':supOf(n)) + '√(' + a + supOf(m) + ')';
+  document.getElementById('expForm').innerHTML = a + '<sup><span class=fr><span>' + m + '</span><span>' + n + '</span></span></sup>';
+  document.getElementById('radForm').innerHTML = '<span class=rt>' + (n===2?'':supOf(n)) + '√<span class=rr>' + a + supOf(m) + '</span></span>';
   const val = Math.pow(a, m/n);
   document.getElementById('valForm').textContent = (Math.abs(val - Math.round(val)) < 1e-6) ? String(Math.round(val)) : val.toFixed(3);
 }
@@ -312,7 +318,7 @@ NOTE_NAMES.forEach((label, i)=>{
     key.classList.add('active');
     const ratio = Math.pow(2, i/12);
     document.getElementById('pianoReadout').innerHTML =
-      '건반 ' + label + '의 진동수 = 2^(' + i + '/12) × 𝐻 = <b class="mono">' + ratio.toFixed(4) + '</b> × 𝐻 (기준 ①의 ' + ratio.toFixed(2) + '배)';
+      '건반 ' + label + '의 진동수 = 2<sup><span class=fr><span>' + i + '</span><span>12</span></span></sup> × 𝐻 = <b class="mono">' + ratio.toFixed(4) + '</b> × 𝐻 (기준 ①의 ' + ratio.toFixed(2) + '배)';
   });
   piano.appendChild(key);
 });
@@ -320,9 +326,9 @@ NOTE_NAMES.forEach((label, i)=>{
 /* ---------- STEP 4: 퀴즈 ---------- */
 const QUIZ = [
   { q: '5⁰ 의 값은?', opts: ['0', '1', '5', '정의되지 않는다'], answer: 1, explain: 'a≠0일 때 a⁰=1로 정의해요.' },
-  { q: '2⁻³ 의 값은?', opts: ['-8', '-6', '1/8', '8'], answer: 2, explain: 'a⁻ⁿ = 1/aⁿ 이므로 2⁻³ = 1/2³ = 1/8 이에요.' },
-  { q: '8^(2/3) 을 근호로 바르게 나타낸 것은?', opts: ['³√(8²)', '²√(8³)', '8³', '³√8 × 2'], answer: 0, explain: 'a^(m/n) = ⁿ√(aᵐ) 이므로 8^(2/3) = ³√(8²) = ³√64 = 4 예요.' },
-  { q: '3^√2 의 값은 어떻게 구할 수 있나?', opts: ['정의할 수 없다', '√2를 3으로 나눈다', '√2에 가까운 유리수 지수들의 극한값으로 정의한다', '3×√2를 계산한다'], answer: 2, explain: '√2에 한없이 가까워지는 유리수를 지수로 가지는 수열이 수렴하는 값으로 3^√2를 정의해요.' },
+  { q: '2⁻³ 의 값은?', opts: ['−8', '−6', '<span class=fr><span>1</span><span>8</span></span>', '8'], answer: 2, explain: 'a⁻ⁿ = <span class=fr><span>1</span><span>aⁿ</span></span> 이므로 2⁻³ = <span class=fr><span>1</span><span>2³</span></span> = <span class=fr><span>1</span><span>8</span></span> 이에요.' },
+  { q: '8<sup><span class=fr><span>2</span><span>3</span></span></sup> 을 근호로 바르게 나타낸 것은?', opts: ['<span class=rt>³√<span class=rr>8²</span></span>', '<span class=rt>²√<span class=rr>8³</span></span>', '8³', '<span class=rt>³√<span class=rr>8</span></span> × 2'], answer: 0, explain: 'a<sup><span class=fr><span>m</span><span>n</span></span></sup> = <span class=rt>ⁿ√<span class=rr>aᵐ</span></span> 이므로 8<sup><span class=fr><span>2</span><span>3</span></span></sup> = <span class=rt>³√<span class=rr>8²</span></span> = <span class=rt>³√<span class=rr>64</span></span> = 4 예요.' },
+  { q: '3<sup><span class=rt>√<span class=rr>2</span></span></sup> 의 값은 어떻게 구할 수 있나?', opts: ['정의할 수 없다', '<span class=rt>√<span class=rr>2</span></span>를 3으로 나눈다', '<span class=rt>√<span class=rr>2</span></span>에 가까운 유리수 지수들의 극한값으로 정의한다', '3×<span class=rt>√<span class=rr>2</span></span>를 계산한다'], answer: 2, explain: '<span class=rt>√<span class=rr>2</span></span>에 한없이 가까워지는 유리수를 지수로 가지는 수열이 수렴하는 값으로 3<sup><span class=rt>√<span class=rr>2</span></span></sup>를 정의해요.' },
   { q: '지수법칙 aˣaʸ = aˣ⁺ʸ 가 성립하는 x, y의 범위는?', opts: ['자연수만', '정수까지만', '유리수까지만', '실수 전체'], answer: 3, explain: '지수를 정수 → 유리수 → 실수로 확장해도 지수법칙은 그대로 성립해요.' }
 ];
 let score = 0, answered = 0;
@@ -334,14 +340,14 @@ function renderQuiz(){
     block.className = 'quiz-q';
     const p = document.createElement('p');
     p.className = 'q-text';
-    p.textContent = (qi+1) + '. ' + item.q;
+    p.innerHTML = (qi+1) + '. ' + item.q;
     block.appendChild(p);
     const optsWrap = document.createElement('div');
     optsWrap.className = 'quiz-opts';
     item.opts.forEach((opt, oi)=>{
       const od = document.createElement('div');
       od.className = 'quiz-opt';
-      od.textContent = opt;
+      od.innerHTML = opt;
       od.addEventListener('click', ()=>{
         if(optsWrap.dataset.done) return;
         optsWrap.dataset.done = '1';
@@ -353,7 +359,7 @@ function renderQuiz(){
         if(oi===item.answer) score++;
         const ex = document.createElement('p');
         ex.style.marginTop='8px'; ex.style.color='#5b6b65'; ex.style.fontSize='.88rem';
-        ex.textContent = item.explain;
+        ex.innerHTML = item.explain;
         block.appendChild(ex);
         if(answered===QUIZ.length){
           const sc = document.getElementById('quizScore');
