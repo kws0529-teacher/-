@@ -79,6 +79,12 @@
     color:var(--main); font-family:'Space Mono',monospace;
   }
 
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .ctrl-row input[type=range]{min-width:0;}
+  @media(max-width:480px){.ctrl-row label{width:auto; min-width:28px; max-width:84px;} .ctrl-row .val{width:64px;}}
+
   .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
   .toggle-chip{
     flex:1; min-width:70px; text-align:center; padding:9px 6px; border-radius:10px;
@@ -336,7 +342,7 @@
     $("s1V1").textContent = val.toFixed(2);
     var badge = $("s1Badge");
     badge.className = "verify-badge ok";
-    badge.textContent = "∫₋₁^" + b.toFixed(1) + " 3x²dx = " + b.toFixed(1) + "³−(−1)³ = " + val.toFixed(2);
+    badge.innerHTML = "∫<sub>−1</sub><sup>" + b.toFixed(1) + "</sup> 3x²dx = " + b.toFixed(1) + "³−(−1)³ = " + val.toFixed(2);
   }
   $("s1B").addEventListener("input", updateStep1);
   updateStep1();
@@ -366,8 +372,8 @@
   /* ---------- STEP 3 : 정적분의 성질(1) ---------- */
   var s3Lines = [
     "∫₀¹(6x²−4x+1)dx = 6∫₀¹x²dx − 4∫₀¹xdx + ∫₀¹dx",
-    "= 6[(1/3)x³]₀¹ − 4[(1/2)x²]₀¹ + [x]₀¹",
-    "= 6×(1/3) − 4×(1/2) + 1",
+    "= 6[<span class='fr'><span>1</span><span>3</span></span> x³]₀¹ − 4[<span class='fr'><span>1</span><span>2</span></span> x²]₀¹ + [x]₀¹",
+    "= 6×<span class='fr'><span>1</span><span>3</span></span> − 4×<span class='fr'><span>1</span><span>2</span></span> + 1",
     "= 2 − 2 + 1 = 1"
   ];
   var s3Step = 0;
@@ -377,7 +383,7 @@
     var isLast = (s3Step===s3Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s3Lines[s3Step];
+    line.innerHTML = s3Lines[s3Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s3Step++;
@@ -442,11 +448,11 @@
   }
   drawStep5();
   var s5Lines = [
-    "f(x)=|x−1|이라 하면 f(x)={ −x+1 (x<1), x−1 (x≥1) }",
+    "f(x)=|x−1|이라 하면 f(x)={ −x+1 (x&lt;1), x−1 (x≥1) }",
     "∫₀³|x−1|dx = ∫₀¹|x−1|dx + ∫₁³|x−1|dx",
     "= ∫₀¹(−x+1)dx + ∫₁³(x−1)dx",
-    "= [−(1/2)x²+x]₀¹ + [(1/2)x²−x]₁³",
-    "= 1/2 + 2 = 5/2"
+    "= [−<span class='fr'><span>1</span><span>2</span></span> x²+x]₀¹ + [<span class='fr'><span>1</span><span>2</span></span> x²−x]₁³",
+    "= <span class='fr'><span>1</span><span>2</span></span> + 2 = <span class='fr'><span>5</span><span>2</span></span>"
   ];
   var s5Step = 0;
   function renderS5(){
@@ -455,7 +461,7 @@
     var isLast = (s5Step===s5Lines.length-1);
     var line = document.createElement("div");
     line.className = "proof-line" + (isLast ? " hl" : "");
-    line.textContent = s5Lines[s5Step];
+    line.innerHTML = s5Lines[s5Step];
     box.appendChild(line);
     setTimeout(function(){ line.classList.add("show"); }, 30);
     s5Step++;
@@ -492,7 +498,7 @@
       q: "∫₀¹(6x²−4x+1)dx 의 값은?",
       opts: ["0", "1", "2", "3"],
       correct: 1,
-      exp: "6∫₀¹x²dx−4∫₀¹xdx+∫₀¹dx=6×(1/3)−4×(1/2)+1=2−2+1=1이에요."
+      exp: "6∫₀¹x²dx−4∫₀¹xdx+∫₀¹dx=6×<span class='fr'><span>1</span><span>3</span></span>−4×<span class='fr'><span>1</span><span>2</span></span>+1=2−2+1=1이에요."
     },
     {
       q: "함수 f(x)가 세 실수 a,b,c를 포함하는 구간에서 연속일 때 성립하는 식은?",
@@ -507,9 +513,9 @@
     },
     {
       q: "∫₀³|x−1|dx 의 값은?",
-      opts: ["2", "5/2", "3", "7/2"],
+      opts: ["2", "<span class='fr'><span>5</span><span>2</span></span>", "3", "<span class='fr'><span>7</span><span>2</span></span>"],
       correct: 1,
-      exp: "x=1을 경계로 나누면 ∫₀¹(−x+1)dx+∫₁³(x−1)dx=1/2+2=5/2예요."
+      exp: "x=1을 경계로 나누면 ∫₀¹(−x+1)dx+∫₁³(x−1)dx=<span class='fr'><span>1</span><span>2</span></span>+2=<span class='fr'><span>5</span><span>2</span></span>예요."
     }
   ];
   var score = 0, answered = 0;
@@ -519,12 +525,12 @@
     qdiv.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     qdiv.appendChild(qt);
     item.opts.forEach(function(opt, oi){
       var b = document.createElement("button");
       b.className = "quiz-opt";
-      b.textContent = opt;
+      b.innerHTML = opt;
       b.addEventListener("click", function(){
         if(b.disabled) return;
         var allOpts = qdiv.querySelectorAll(".quiz-opt");
@@ -548,7 +554,7 @@
     });
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
