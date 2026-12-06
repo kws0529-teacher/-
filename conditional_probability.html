@@ -52,6 +52,11 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .cc sub{font-size:.62em;}
+  .cc sup{font-size:.7em;}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
@@ -147,7 +152,7 @@
 
       <div class="def-box">
         <span class="k">공식</span>
-        <div class="formula mono">P(𝐵|𝐴) = P(𝐴∩𝐵) / P(𝐴)  (단, P(𝐴) ≠ 0)</div>
+        <div class="formula mono">P(𝐵|𝐴) = <span class=fr><span>P(𝐴∩𝐵)</span><span>P(𝐴)</span></span>  (단, P(𝐴) ≠ 0)</div>
       </div>
 
       <p>주사위 한 개를 던져서 나오는 눈이 <b>홀수</b>일 때, 그 수가 <b>소수</b>일 확률을 구해볼까요?</p>
@@ -252,7 +257,7 @@
 
       <div class="def-box" id="binResult"></div>
 
-      <div class="note">💡 이런 반복 시행에서 정확히 <i>k</i>번 성공할 확률은 <span class="mono">ₙCₖ pᵏ qⁿ⁻ᵏ</span> 로 계산해요 (p=성공확률, q=1−p).</div>
+      <div class="note">💡 이런 반복 시행에서 정확히 <i>k</i>번 성공할 확률은 <span class="mono cc"><sub>n</sub>C<sub>k</sub> p<sup>k</sup>q<sup>n−k</sup></span> 로 계산해요 (p=성공확률, q=1−p).</div>
 
       <div class="cta-row">
         <button class="btn teal" onclick="unlockTo(5)">스스로 확인하기 →</button>
@@ -280,18 +285,18 @@
       <div class="solution" id="solutionBox">
         <b>풀이</b>
         <ol>
-          <li>독립시행의 확률 공식 ₙCₖ pᵏ qⁿ⁻ᵏ 을 적용해요 (n=4, k=2, p=q=1/2).</li>
-          <li>₄C₂ × (1/2)² × (1/2)² = 6 × 1/16 = 6/16</li>
-          <li>약분하면 <b>3/8</b></li>
+          <li>독립시행의 확률 공식 <span class="cc"><sub>n</sub>C<sub>k</sub> p<sup>k</sup>q<sup>n−k</sup></span> 을 적용해요 (n=4, k=2, p=q=<span class=fr><span>1</span><span>2</span></span>).</li>
+          <li><span class="cc"><sub>4</sub>C<sub>2</sub></span> × (<span class=fr><span>1</span><span>2</span></span>)<sup>2</sup> × (<span class=fr><span>1</span><span>2</span></span>)<sup>2</sup> = 6 × <span class=fr><span>1</span><span>16</span></span> = <span class=fr><span>6</span><span>16</span></span></li>
+          <li>약분하면 <b><span class=fr><span>3</span><span>8</span></span></b></li>
         </ol>
       </div>
 
       <h2 style="margin-top:30px;">오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
-        <li>조건부확률: P(B|A) = P(A∩B) / P(A)</li>
+        <li>조건부확률: P(B|A) = <span class=fr><span>P(A∩B)</span><span>P(A)</span></span></li>
         <li>확률의 곱셈정리: P(A∩B) = P(A) × P(B|A)</li>
         <li>독립: P(A∩B) = P(A) × P(B)가 성립하면 두 사건은 서로 독립, 아니면 종속</li>
-        <li>독립시행의 확률: ₙCₖ pᵏ qⁿ⁻ᵏ</li>
+        <li>독립시행의 확률: <span class="cc"><sub>n</sub>C<sub>k</sub> p<sup>k</sup>q<sup>n−k</sup></span></li>
       </ul>
       <div class="note">다음 자료에서는 <b>확률분포</b>를 확률변수와 기댓값으로 알아볼 거예요.</div>
     </div>
@@ -354,12 +359,12 @@ function renderCarTable(){
     '<tr><td>합계</td><td>'+eTotal+'</td><td>'+hTotal+'</td><td>'+total+'</td></tr>';
   const box = document.getElementById('heroResult');
   if(heroSelRow===null){
-    box.innerHTML = '<span class="k">먼저</span><div class="formula mono">전체 고객 중 전기차 구매 확률 = '+eTotal+' / '+total+' = '+(eTotal/total).toFixed(3)+'</div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">표에서 "20대" 또는 "30대"를 클릭하면 조건부확률로 바뀌어요.</p>';
+    box.innerHTML = '<span class="k">먼저</span><div class="formula mono">전체 고객 중 전기차 구매 확률 = <span class=fr><span>'+eTotal+'</span><span>'+total+'</span></span> = '+(eTotal/total).toFixed(3)+'</div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">표에서 "20대" 또는 "30대"를 클릭하면 조건부확률로 바뀌어요.</p>';
   } else {
     const rowE = heroSelRow==='y'?y_e:o_e;
     const rowTotal = heroSelRow==='y'?yTotal:oTotal;
     const label = heroSelRow==='y'?'20대':'30대';
-    box.innerHTML = '<span class="k">조건부확률</span><div class="formula mono">'+label+' 고객 중 전기차 구매 확률<br>= '+rowE+' / '+rowTotal+' = '+(rowE/rowTotal).toFixed(3)+'</div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">전체 기준 확률('+(eTotal/total).toFixed(3)+')과 달라졌죠? 이게 바로 <b>조건부확률</b>이에요.</p>';
+    box.innerHTML = '<span class="k">조건부확률</span><div class="formula mono">'+label+' 고객 중 전기차 구매 확률<br>= <span class=fr><span>'+rowE+'</span><span>'+rowTotal+'</span></span> = '+(rowE/rowTotal).toFixed(3)+'</div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">전체 기준 확률('+(eTotal/total).toFixed(3)+')과 달라졌죠? 이게 바로 <b>조건부확률</b>이에요.</p>';
     document.getElementById('toStep1').style.display='block';
   }
 }
@@ -376,10 +381,10 @@ function cpNext(){
     box.innerHTML = '<span class="k">표본공간</span><div class="formula mono">𝑆 = {1,2,3,4,5,6}<br>홀수인 사건 𝐴 = {1,3,5}<br>소수인 사건 𝐵 = {2,3,5}</div>';
     document.getElementById('cpBtn').textContent = '교집합 확인하기 →';
   } else if(cpStep===2){
-    box.innerHTML = '<span class="k">교집합</span><div class="formula mono">𝐴∩𝐵 = {3,5}<br>P(𝐴) = 3/6,  P(𝐴∩𝐵) = 2/6</div>';
+    box.innerHTML = '<span class="k">교집합</span><div class="formula mono">𝐴∩𝐵 = {3,5}<br>P(𝐴) = <span class=fr><span>3</span><span>6</span></span>,  P(𝐴∩𝐵) = <span class=fr><span>2</span><span>6</span></span></div>';
     document.getElementById('cpBtn').textContent = '조건부확률 계산하기 →';
   } else if(cpStep===3){
-    box.innerHTML = '<span class="k">결과</span><div class="formula mono">P(𝐵|𝐴) = P(𝐴∩𝐵)/P(𝐴) = (2/6)/(3/6) = <span style="color:var(--violet);">2/3</span></div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">홀수라는 조건이 붙으니 표본공간이 {1,3,5}로 좁아지고, 그중 소수는 {3,5} → 2/3이에요.</p>';
+    box.innerHTML = '<span class="k">결과</span><div class="formula mono">P(𝐵|𝐴) = <span class=fr><span>P(𝐴∩𝐵)</span><span>P(𝐴)</span></span> = <span class=fr><span>2</span><span>6</span></span> ÷ <span class=fr><span>3</span><span>6</span></span> = <span style="color:var(--violet);"><span class=fr><span>2</span><span>3</span></span></span></div><p style="font-size:.82rem; color:var(--sub); margin:8px 0 0;">홀수라는 조건이 붙으니 표본공간이 {1,3,5}로 좁아지고, 그중 소수는 {3,5} → <span class=fr><span>2</span><span>3</span></span>이에요.</p>';
     document.getElementById('cpBtn').disabled = true;
     document.getElementById('cpBtn').textContent = '완료 ✓';
   }
@@ -410,13 +415,13 @@ function drawMacaron(){
   const who = bagDrawn.length===1 ? '민서' : '윤미';
   const kind = bagState[pick]==='mint' ? '민트' : '딸기';
   if(bagDrawn.length===1){
-    box.innerHTML = '<span class="k">'+who+'</span><div class="formula mono">'+kind+' 맛을 꺼냈어요. P(민서 민트) = 4/6</div>';
+    box.innerHTML = '<span class="k">'+who+'</span><div class="formula mono">'+kind+' 맛을 꺼냈어요. P(민서 민트) = <span class=fr><span>4</span><span>6</span></span></div>';
   } else {
     const firstMint = bagState[bagDrawn[0]]==='mint';
     const secondMint = bagState[bagDrawn[1]]==='mint';
     let text = '<span class="k">'+who+'</span><div class="formula mono">'+kind+' 맛을 꺼냈어요.</div>';
     if(firstMint && secondMint){
-      text += '<div class="formula mono" style="margin-top:8px;">두 사람 모두 민트! P(둘 다 민트) = 4/6 × 3/5 = <span style="color:var(--sky);">2/5</span></div>';
+      text += '<div class="formula mono" style="margin-top:8px;">두 사람 모두 민트! P(둘 다 민트) = <span class=fr><span>4</span><span>6</span></span> × <span class=fr><span>3</span><span>5</span></span> = <span style="color:var(--sky);"><span class=fr><span>2</span><span>5</span></span></span></div>';
     } else {
       text += '<p style="font-size:.85rem; color:var(--sub); margin-top:8px;">이번엔 둘 다 민트가 아니었어요. 초기화하고 다시 시도해보세요.</p>';
     }
@@ -434,6 +439,7 @@ function changeIndep(d){
   document.getElementById('indep-r').textContent = indepR;
   renderIndep();
 }
+function d4(v){ return String(+v.toFixed(4)); }
 function renderIndep(){
   // A: even numbers in 1..8 -> {2,4,6,8}, size4, P(A)=4/8=0.5
   // B: <= r
@@ -443,7 +449,7 @@ function renderIndep(){
   const pa = 4/8, pb = indepR/8, pab = inter.length/8;
   const isIndep = Math.abs(pab - pa*pb) < 1e-9;
   document.getElementById('indepResult').innerHTML =
-    '<span class="k">계산</span><div class="formula mono">𝐴 = {2,4,6,8},  𝐵 = {1..'+indepR+'}<br>𝐴∩𝐵 = {'+inter.join(',')+'}<br>P(𝐴)×P(𝐵) = '+pa.toFixed(3)+' × '+pb.toFixed(3)+' = '+(pa*pb).toFixed(3)+'<br>P(𝐴∩𝐵) = '+pab.toFixed(3)+'</div>' +
+    '<span class="k">계산</span><div class="formula mono">𝐴 = {2,4,6,8},  𝐵 = {1..'+indepR+'}<br>𝐴∩𝐵 = {'+inter.join(',')+'}<br>P(𝐴)×P(𝐵) = '+d4(pa)+' × '+d4(pb)+' = '+d4(pa*pb)+'<br>P(𝐴∩𝐵) = '+d4(pab)+'</div>' +
     '<p style="font-size:.9rem; font-weight:700; margin-top:10px; color:'+(isIndep?'var(--teal)':'var(--coral)')+';">'+(isIndep ? '✅ 두 사건은 서로 독립이에요!' : '❌ 두 사건은 서로 종속이에요.')+'</p>';
 }
 renderIndep();
@@ -463,12 +469,13 @@ function renderBin(){
   const p = Math.pow(P_SUCCESS, binK) * Math.pow(1-P_SUCCESS, binN-binK);
   const total = c*p;
   document.getElementById('binResult').innerHTML =
-    '<span class="k">계산</span><div class="formula mono">'+binN+'C'+binK+' × 0.7^'+binK+' × 0.3^'+(binN-binK)+'<br>= '+c+' × '+p.toFixed(4)+' = <span style="color:var(--violet); font-weight:700;">'+total.toFixed(4)+'</span></div>';
+    '<span class="k">계산</span><div class="formula mono"><span class="cc"><sub>'+binN+'</sub>C<sub>'+binK+'</sub></span> × 0.7<sup>'+binK+'</sup> × 0.3<sup>'+(binN-binK)+'</sup><br>= '+c+' × '+p.toFixed(4)+' = <span style="color:var(--violet); font-weight:700;">'+total.toFixed(4)+'</span></div>';
 }
 renderBin();
 
 /* ---------------- STEP 5: quiz ---------------- */
 const quizVals = ['1/4','3/8','1/2','5/8'];
+const quizHTML = {'1/4':'<span class=fr><span>1</span><span>4</span></span>','3/8':'<span class=fr><span>3</span><span>8</span></span>','1/2':'<span class=fr><span>1</span><span>2</span></span>','5/8':'<span class=fr><span>5</span><span>8</span></span>'};
 const correctAnswer = '3/8';
 function buildQuiz(){
   const el = document.getElementById('quizOpts');
@@ -476,7 +483,8 @@ function buildQuiz(){
   quizVals.forEach(v=>{
     const b = document.createElement('button');
     b.className='qopt';
-    b.textContent = v;
+    b.innerHTML = quizHTML[v];
+    b.dataset.v = v;
     b.onclick = ()=>checkQuiz(v,b);
     el.appendChild(b);
   });
@@ -486,13 +494,13 @@ function checkQuiz(v, btn){
   const fb = document.getElementById('quizFeedback');
   if(v===correctAnswer){
     btn.classList.add('correct');
-    fb.textContent = '정답이에요! 🎉 ₄C₂×(1/2)⁴ = 6/16 = 3/8';
+    fb.innerHTML = '정답이에요! 🎉 <span class="cc"><sub>4</sub>C<sub>2</sub></span>×(<span class=fr><span>1</span><span>2</span></span>)<sup>4</sup> = <span class=fr><span>6</span><span>16</span></span> = <span class=fr><span>3</span><span>8</span></span>';
     fb.style.color = 'var(--teal)';
   } else {
     btn.classList.add('wrong');
     fb.textContent = '아쉬워요. 아래 풀이 과정을 확인해보세요.';
     fb.style.color = 'var(--coral)';
-    document.querySelectorAll('.qopt').forEach(b=>{ if(b.textContent===correctAnswer) b.classList.add('correct'); });
+    document.querySelectorAll('.qopt').forEach(b=>{ if(b.dataset.v===correctAnswer) b.classList.add('correct'); });
   }
 }
 buildQuiz();
