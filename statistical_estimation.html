@@ -52,6 +52,13 @@
   .step-card h2{font-family:'Gothic A1', sans-serif; font-size:1.32rem; font-weight:900; margin:0 0 12px;}
   .step-card h3{font-family:'Gothic A1', sans-serif; font-size:1.05rem; font-weight:700; margin:26px 0 10px;}
   .step-card p{color:#4B4638; font-size:.94rem; margin:0 0 14px;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{display:inline-block; vertical-align:baseline;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px;}
+  .hist-axis{position:relative; width:340px; max-width:100%; height:18px; margin:-12px auto 14px; font-family:'Space Mono',monospace; font-size:10px; color:var(--sub);}
+  .hist-axis span{position:absolute; transform:translateX(-50%);}
   .note{background:#FBF9F4; border:1px dashed var(--line); border-radius:10px; padding:12px 14px; font-size:.85rem; color:var(--sub); margin-top:14px;}
 
   .def-box{border:2px solid var(--ink); border-radius:12px; padding:18px 20px; margin:20px 0; background:#fff;}
@@ -71,14 +78,15 @@
   .pop-dot.sampled{background:var(--rose); transform:scale(1.3);}
 
   /* sample means histogram */
-  .hist{display:flex; gap:2px; align-items:flex-end; justify-content:center; margin:18px 0; min-height:100px; overflow-x:auto; padding:4px;}
-  .hist-bar{width:8px; background:var(--rose); border-radius:2px 2px 0 0; flex-shrink:0;}
+  .hist{display:flex; gap:2px; align-items:flex-end; justify-content:flex-start; margin:18px auto; width:340px; max-width:100%; min-height:170px; padding:4px; box-sizing:border-box; border-bottom:2px solid var(--line);}
+  .hist-bar{flex:1; min-width:0; background:var(--rose); border-radius:2px 2px 0 0;}
+  .hist-bar.z{background:transparent;}
 
   /* confidence interval bar */
   .ci-line{position:relative; height:60px; margin:20px 10px;}
   .ci-track{position:absolute; top:28px; left:0; right:0; height:4px; background:var(--line); border-radius:2px;}
   .ci-range{position:absolute; top:28px; height:4px; background:var(--rose); border-radius:2px;}
-  .ci-point{position:absolute; top:22px; width:16px; height:16px; border-radius:50%; background:var(--ink); transform:translateX(-50%);}
+  .ci-point{position:absolute; top:25px; width:10px; height:10px; border-radius:50%; background:var(--ink); transform:translateX(-50%);}
   .ci-true{position:absolute; top:14px; width:2px; height:32px; background:var(--teal);}
 
   .quiz-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
@@ -156,9 +164,10 @@
       </div>
 
       <div class="hist" id="meanHist"></div>
+      <div class="hist-axis" id="meanAxis"></div>
       <div class="def-box" id="meanResult"></div>
 
-      <div class="note">💡 n이 커질수록 표본평균의 분포가 더 뾰족하게 <b>m=50 근처로 모이는</b> 걸 확인해보세요. 표본평균의 표준편차는 σ/√n 이에요.</div>
+      <div class="note">💡 n이 커질수록 표본평균의 분포가 더 뾰족하게 <b>m=50 근처로 모이는</b> 걸 확인해보세요. 표본평균의 표준편차는 <span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span> 이에요.</div>
 
       <div class="cta-row">
         <button class="btn coral" onclick="unlockTo(2)">모평균 추정하기 →</button>
@@ -285,8 +294,8 @@
       <div class="solution" id="solutionBox">
         <b>풀이</b>
         <ol>
-          <li>신뢰구간 공식: x̄ − 1.96×σ/√n ≤ m ≤ x̄ + 1.96×σ/√n</li>
-          <li>σ/√n = 20/√100 = 20/10 = 2</li>
+          <li>신뢰구간 공식: x̄ − 1.96×<span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span> ≤ m ≤ x̄ + 1.96×<span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span></li>
+          <li><span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span> = <span class=fr><span>20</span><span><span class=rt>√<span class=rr>100</span></span></span></span> = <span class=fr><span>20</span><span>10</span></span> = 2</li>
           <li>1.96 × 2 = 3.92</li>
           <li>60 − 3.92 ≤ m ≤ 60 + 3.92, 즉 <b>56.08 ≤ m ≤ 63.92</b></li>
         </ol>
@@ -295,8 +304,8 @@
       <h2 style="margin-top:30px;">오늘 배운 것</h2>
       <ul style="padding-left:20px; color:#4B4638; font-size:.94rem;">
         <li>모집단에서 뽑은 표본으로 모집단 전체의 특성(모평균, 모비율)을 추정한다.</li>
-        <li>표본평균의 평균은 모평균과 같고, 표준편차는 σ/√n이다 — n이 클수록 모평균에 더 가깝게 모인다.</li>
-        <li>모평균의 신뢰구간(95%): x̄ − 1.96σ/√n ≤ m ≤ x̄ + 1.96σ/√n</li>
+        <li>표본평균의 평균은 모평균과 같고, 표준편차는 <span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span>이다 — n이 클수록 모평균에 더 가깝게 모인다.</li>
+        <li>모평균의 신뢰구간(95%): x̄ − 1.96<span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span> ≤ m ≤ x̄ + 1.96<span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span></li>
         <li>표본이 클수록, 신뢰도가 낮을수록 신뢰구간의 폭이 좁아진다.</li>
       </ul>
       <div class="note">이걸로 확률과 통계 전체 단원(경우의 수, 확률, 통계)을 모두 살펴봤어요. 수고 많으셨어요! 🎉</div>
@@ -396,21 +405,32 @@ function drawManyMeans(count){
   const sd = Math.sqrt(variance);
   const theorySd = POP_SD/Math.sqrt(sampN);
   document.getElementById('meanResult').innerHTML =
-    '<span class="k">시뮬레이션 결과 (n='+sampN+', 표본 '+sampleMeans.length+'개)</span>' +
-    '<div class="formula mono">표본평균들의 평균 ≈ '+avg.toFixed(2)+' (모평균 50과 비슷)<br>표본평균들의 표준편차 ≈ '+sd.toFixed(2)+'<br>이론값 σ/√n = 10/√'+sampN+' = '+theorySd.toFixed(2)+'</div>';
+    '<span class="k" style="text-transform:none">시뮬레이션 결과 (n='+sampN+', 표본 '+sampleMeans.length+'개)</span>' +
+    '<div class="formula mono">표본평균들의 평균 ≈ '+avg.toFixed(2)+' (모평균 50과 비슷)<br>표본평균들의 표준편차 ≈ '+sd.toFixed(2)+'<br>이론값 <span class=fr><span>σ</span><span><span class=rt>√<span class=rr>n</span></span></span></span> = <span class=fr><span>10</span><span><span class=rt>√<span class=rr>'+sampN+'</span></span></span></span> = '+theorySd.toFixed(2)+'</div>';
 }
 function renderMeanHist(){
   const el = document.getElementById('meanHist');
-  if(sampleMeans.length===0){ el.innerHTML=''; return; }
-  const bins = {};
-  const binW = 2;
+  const ax = document.getElementById('meanAxis');
+  if(sampleMeans.length===0){ el.innerHTML=''; ax.innerHTML=''; return; }
+  // 고정 구간 20~80 (폭 2) — n이 커질수록 봉우리가 높고 좁아지는 모습이 그대로 보이도록 높이는 비율로 환산
+  const LO=20, HI=80, W=2, NB=(HI-LO)/W+1;
+  const bins = new Array(NB).fill(0);
   sampleMeans.forEach(m=>{
-    const b = Math.round(m/binW)*binW;
-    bins[b] = (bins[b]||0)+1;
+    let b = Math.round((m-LO)/W);
+    b = Math.max(0, Math.min(NB-1, b));
+    bins[b]++;
   });
-  const keys = Object.keys(bins).map(Number).sort((a,b)=>a-b);
-  const max = Math.max(...Object.values(bins));
-  el.innerHTML = keys.map(k=>'<div class="hist-bar" style="height:'+(bins[k]/max*90)+'px;" title="'+k+': '+bins[k]+'"></div>').join('');
+  const total = sampleMeans.length;
+  el.innerHTML = bins.map((c,i)=>{
+    const h = Math.min(160, (c/total)/0.5*160);
+    return '<div class="hist-bar'+(c===0?' z':'')+'" style="height:'+h.toFixed(1)+'px;" title="'+(LO+i*W)+' 근처: '+c+'개"></div>';
+  }).join('');
+  let axHTML = '';
+  for(let v=LO; v<=HI; v+=10){
+    const left = ((((v-LO)/W)+0.5)/NB*100).toFixed(2);
+    axHTML += '<span style="left:calc(4px + (100% - 8px) * '+(left/100)+');">'+v+'</span>';
+  }
+  ax.innerHTML = axHTML;
 }
 
 /* ---------------- STEP 2: confidence interval ---------------- */
@@ -470,7 +490,7 @@ function renderPoll(){
   const margin = 1.96*Math.sqrt(phat*(1-phat)/pollN);
   const lo = Math.max(0, phat-margin), hi = Math.min(1, phat+margin);
   document.getElementById('pollResult').innerHTML =
-    '<span class="k">표본비율</span><div class="formula mono">p̂ = '+pollX+'/'+pollN+' = '+phat.toFixed(3)+'</div>' +
+    '<span class="k">표본비율</span><div class="formula mono">p̂ = <span class=fr><span>'+pollX+'</span><span>'+pollN+'</span></span> = '+phat.toFixed(3)+'</div>' +
     '<span class="k" style="margin-top:10px; display:block;">신뢰도 95% 신뢰구간</span>' +
     '<div class="formula mono">'+lo.toFixed(3)+' ≤ p ≤ '+hi.toFixed(3)+' (폭: '+(hi-lo).toFixed(3)+')</div>';
 }
