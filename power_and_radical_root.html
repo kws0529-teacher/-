@@ -32,6 +32,8 @@
   .wrap{max-width:900px;margin:0 auto;padding:28px 20px 90px;}
   h1,h2,h3{font-family:'Gothic A1', sans-serif;}
   .mono{font-family:'Space Mono', monospace;}
+  .rt{white-space:nowrap;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px; margin-left:1px;}
   i{font-style:normal;}
 
   header.top{text-align:center;padding:30px 10px 10px;}
@@ -245,7 +247,7 @@
     <p class="lead"><i>a&gt;0, b&gt;0</i>이고 <i>m, n</i>이 2 이상인 자연수일 때 성립하는 네 가지 성질이에요. 숫자를 바꿔보면서 양쪽이 항상 같은 값이 되는지 확인해 보세요.</p>
 
     <div class="prop-card" id="prop1">
-      <div class="prop-formula">ⁿ√𝑎 × ⁿ√𝑏 = ⁿ√(𝑎𝑏)</div>
+      <div class="prop-formula"><span class=rt>ⁿ√<span class=rr>𝑎</span></span> × <span class=rt>ⁿ√<span class=rr>𝑏</span></span> = <span class=rt>ⁿ√<span class=rr>𝑎𝑏</span></span></div>
       <div class="prop-inputs">
         𝑛=<input type="number" class="p-n" value="3" min="2" max="6">
         𝑎=<input type="number" class="p-a" value="8" min="1" max="200">
@@ -255,7 +257,7 @@
     </div>
 
     <div class="prop-card" id="prop2">
-      <div class="prop-formula">ⁿ√𝑎 ÷ ⁿ√𝑏 = ⁿ√(𝑎÷𝑏)</div>
+      <div class="prop-formula"><span class=rt>ⁿ√<span class=rr>𝑎</span></span> ÷ <span class=rt>ⁿ√<span class=rr>𝑏</span></span> = <span class=rt>ⁿ√<span class=rr>𝑎÷𝑏</span></span></div>
       <div class="prop-inputs">
         𝑛=<input type="number" class="p-n" value="3" min="2" max="6">
         𝑎=<input type="number" class="p-a" value="16" min="1" max="200">
@@ -265,7 +267,7 @@
     </div>
 
     <div class="prop-card" id="prop3">
-      <div class="prop-formula">(ⁿ√𝑎)ᵐ = ⁿ√(𝑎ᵐ)</div>
+      <div class="prop-formula">(<span class=rt>ⁿ√<span class=rr>𝑎</span></span>)ᵐ = <span class=rt>ⁿ√<span class=rr>𝑎ᵐ</span></span></div>
       <div class="prop-inputs">
         𝑛=<input type="number" class="p-n" value="4" min="2" max="6">
         𝑚=<input type="number" class="p-m" value="2" min="2" max="4">
@@ -275,7 +277,7 @@
     </div>
 
     <div class="prop-card" id="prop4">
-      <div class="prop-formula">ᵐ√(ⁿ√𝑎) = ᵐⁿ√𝑎</div>
+      <div class="prop-formula"><span class=rt>ᵐ√<span class=rr><span class=rt>ⁿ√<span class=rr>𝑎</span></span></span></span> = <span class=rt>ᵐⁿ√<span class=rr>𝑎</span></span></div>
       <div class="prop-inputs">
         𝑚=<input type="number" class="p-m" value="2" min="2" max="4">
         𝑛=<input type="number" class="p-n" value="3" min="2" max="4">
@@ -305,7 +307,7 @@
 const ITALIC_MAP = {a:'𝑎',b:'𝑏',c:'𝑐',d:'𝑑',e:'𝑒',f:'𝑓',g:'𝑔',h:'ℎ',i:'𝑖',j:'𝑗',k:'𝑘',l:'𝑙',m:'𝑚',n:'𝑛',o:'𝑜',p:'𝑝',q:'𝑞',r:'𝑟',s:'𝑠',t:'𝑡',u:'𝑢',v:'𝑣',w:'𝑤',x:'𝑥',y:'𝑦',z:'𝑧'};
 function toItalic(str){ return String(str).split('').map(ch => ITALIC_MAP[ch] || ch).join(''); }
 const SUP = {0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'};
-function rootLabel(n){ return (n===2? '' : SUP[n]||('^'+n)) + '√'; }
+function rootHTML(n,r){ return '<span class=rt>' + (n===2? '' : (SUP[n]||'')) + '√<span class=rr>' + r + '</span></span>'; }
 
 /* ---------- STEP NAV ---------- */
 const TOTAL_STEPS = 5;
@@ -375,15 +377,17 @@ const nBtnRow = document.getElementById('nBtnRow');
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const W = 320, H = 320, PAD = 28;
-const X_MIN=-2.3, X_MAX=2.3, Y_MIN=-6.5, Y_MAX=6.5;
+
+const Y_MIN=-9, Y_MAX=9;
+let X_MIN=-3, X_MAX=3;
+/* 표시 범위: y∈[−9,9] (슬라이더 a는 −8~8), x∈[−9^(1/n), 9^(1/n)] → 곡선이 y=±9에서 정확히 끝나므로 클램프가 필요 없음 */
 function sx(x){ return PAD + (x - X_MIN) / (X_MAX - X_MIN) * (W - 2*PAD); }
 function sy(y){ return H - PAD - (y - Y_MIN) / (Y_MAX - Y_MIN) * (H - 2*PAD); }
-
 const visited = new Set();
-
 function drawGraph(){
   const svg = document.getElementById('graphSvg');
   svg.innerHTML = '';
+  X_MAX = Math.pow(Y_MAX, 1/curN); X_MIN = -X_MAX;
   // axes
   const axisX = document.createElementNS(SVG_NS,'line');
   axisX.setAttribute('x1', sx(X_MIN)); axisX.setAttribute('x2', sx(X_MAX));
@@ -395,24 +399,20 @@ function drawGraph(){
   axisY.setAttribute('y1', sy(Y_MIN)); axisY.setAttribute('y2', sy(Y_MAX));
   axisY.setAttribute('stroke', '#c9c2b2'); axisY.setAttribute('stroke-width','1.5');
   svg.appendChild(axisY);
-
   // curve y = x^n
   let d = '';
-  for(let i=0;i<=200;i++){
-    const x = X_MIN + (X_MAX-X_MIN)*i/200;
-    let y = Math.pow(x, curN);
-    y = Math.max(Y_MIN-2, Math.min(Y_MAX+2, y));
+  for(let i=0;i<=400;i++){
+    const x = X_MIN + (X_MAX-X_MIN)*i/400;
+    const y = Math.pow(x, curN);
     d += (i===0? 'M':'L') + sx(x).toFixed(1) + ',' + sy(y).toFixed(1) + ' ';
   }
   const path = document.createElementNS(SVG_NS,'path');
   path.setAttribute('d', d);
   path.setAttribute('fill','none');
   path.setAttribute('stroke','#2d4a7a');
-  path.setAttribute('stroke-width','3');
+  path.setAttribute('stroke-width','2.5');
   svg.appendChild(path);
-
   const a = Number(document.getElementById('aSlider').value) / 10;
-
   // horizontal line y = a
   const line = document.createElementNS(SVG_NS,'line');
   line.setAttribute('x1', sx(X_MIN)); line.setAttribute('x2', sx(X_MAX));
@@ -432,10 +432,9 @@ function drawGraph(){
     roots = [r];
   }
   roots.forEach(r=>{
-    if(r < X_MIN-0.3 || r > X_MAX+0.3) return;
     const dot = document.createElementNS(SVG_NS,'circle');
-    dot.setAttribute('cx', sx(r)); dot.setAttribute('cy', sy(a)); dot.setAttribute('r','6');
-    dot.setAttribute('fill','#c0392b'); dot.setAttribute('stroke','#fff'); dot.setAttribute('stroke-width','2');
+    dot.setAttribute('cx', sx(r)); dot.setAttribute('cy', sy(a)); dot.setAttribute('r','3.8');
+    dot.setAttribute('fill','#c0392b'); dot.setAttribute('stroke','#fff'); dot.setAttribute('stroke-width','1.5');
     svg.appendChild(dot);
   });
 
@@ -464,8 +463,8 @@ function drawGraph(){
       cell.classList.remove('empty-mark');
       cell.classList.add('cell-ans','filled','pop');
       if(roots.length===0) cell.textContent = '없음';
-      else if(roots.length===1) cell.textContent = n===1? '' : rootLabel(n)+'𝑎';
-      else cell.textContent = '±' + rootLabel(n) + '𝑎';
+      else if(roots.length===1) cell.innerHTML = rootHTML(n,'𝑎');
+      else cell.innerHTML = '±' + rootHTML(n,'𝑎');
     }
     document.getElementById('missionCount').textContent = visited.size;
   }
@@ -539,10 +538,10 @@ const QUIZ = [
     explain: 'n=4(짝수)이고 a=−16<0이므로 실수인 네제곱근은 존재하지 않아요.'
   },
   {
-    q: '³√2 × ³√4 를 간단히 하면?',
-    opts: ['³√6', '³√8 = 2', '2³√2', '⁶√8'],
+    q: '<span class=rt>³√<span class=rr>2</span></span> × <span class=rt>³√<span class=rr>4</span></span> 를 간단히 하면?',
+    opts: ['<span class=rt>³√<span class=rr>6</span></span>', '<span class=rt>³√<span class=rr>8</span></span> = 2', '2<span class=rt>³√<span class=rr>2</span></span>', '<span class=rt>⁶√<span class=rr>8</span></span>'],
     answer: 1,
-    explain: 'ⁿ√a × ⁿ√b = ⁿ√(ab) 이므로 ³√2 × ³√4 = ³√8 = 2 예요.'
+    explain: '<span class=rt>ⁿ√<span class=rr>𝑎</span></span> × <span class=rt>ⁿ√<span class=rr>𝑏</span></span> = <span class=rt>ⁿ√<span class=rr>𝑎𝑏</span></span> 이므로 <span class=rt>³√<span class=rr>2</span></span> × <span class=rt>³√<span class=rr>4</span></span> = <span class=rt>³√<span class=rr>8</span></span> = 2 예요.'
   },
   {
     q: '함수 𝑦 = 𝑥⁵의 그래프와 직선 𝑦 = 𝑎(𝑎는 임의의 실수)의 교점 개수는?',
@@ -560,14 +559,14 @@ function renderQuiz(){
     block.className = 'quiz-q';
     const p = document.createElement('p');
     p.className = 'q-text';
-    p.textContent = (qi+1) + '. ' + item.q;
+    p.innerHTML = (qi+1) + '. ' + item.q;
     block.appendChild(p);
     const optsWrap = document.createElement('div');
     optsWrap.className = 'quiz-opts';
     item.opts.forEach((opt, oi)=>{
       const od = document.createElement('div');
       od.className = 'quiz-opt';
-      od.textContent = opt;
+      od.innerHTML = opt;
       od.addEventListener('click', ()=>{
         if(od.parentElement.dataset.done) return;
         od.parentElement.dataset.done = '1';
@@ -579,7 +578,7 @@ function renderQuiz(){
         if(oi===item.answer) score++;
         const ex = document.createElement('p');
         ex.style.marginTop='8px'; ex.style.color='#5b6b7d'; ex.style.fontSize='.88rem';
-        ex.textContent = item.explain;
+        ex.innerHTML = item.explain;
         block.appendChild(ex);
         if(answered===QUIZ.length){
           const sc = document.getElementById('quizScore');
