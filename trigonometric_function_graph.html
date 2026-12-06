@@ -84,6 +84,11 @@
     width:92px; flex-shrink:0; text-align:right; font-size:13.5px; font-weight:700;
     color:var(--main); font-family:'Space Mono',monospace;
   }
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px; font-size:.92em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{display:inline-block; vertical-align:baseline;}
+  .rt .rr{border-top:1.5px solid currentColor; padding:0 1px;}
 
   .readout-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0;}
   .readout{
@@ -144,6 +149,7 @@
   @media (max-width:420px){
     .readout-grid{grid-template-columns:repeat(3,1fr);}
     .ctrl-row label{width:62px; font-size:12.5px;}
+    .ctrl-row .val{width:54px;}
   }
 </style>
 </head>
@@ -184,8 +190,8 @@
         <span class="small">일반각 표현: 360°×n + a° (n은 정수)</span>
       </div>
       <div class="formula-box" id="radBox" style="background:var(--main-soft); color:var(--main);">
-        호도법으로는 θ = π/3
-        <span class="small">변환 공식: (라디안) = (도수) × π/180</span>
+        호도법으로는 θ = <span class="fr"><span>π</span><span>3</span></span>
+        <span class="small">변환 공식: (라디안) = (도수) × <span class="fr"><span>π</span><span>180</span></span></span>
       </div>
       <p id="quadText" class="note">현재 동경은 <b>제1사분면</b>에 있어요.</p>
     </div>
@@ -202,7 +208,7 @@
       <h2><span class="num">2</span> 단위원 위의 점이 곧 삼각함수</h2>
       <p class="sub">반지름이 1인 단위원 위에서 각 θ를 나타내는 동경과 원의 교점을 P(x, y)라 하면,</p>
       <div class="formula-box">
-        sin θ = y, &nbsp; cos θ = x, &nbsp; tan θ = y / x (x ≠ 0)
+        sin θ = y, &nbsp; cos θ = x, &nbsp; tan θ = <span class="fr"><span>y</span><span>x</span></span> (x ≠ 0)
       </div>
 
       <div class="svg-wrap">
@@ -272,7 +278,7 @@
       <p class="sub">y = a sin(b(x − c)) + d 의 네 상수를 바꾸며 그래프의 변화를 관찰해 보세요.</p>
 
       <div class="svg-wrap">
-        <svg id="svgTransform" viewBox="0 0 760 260"></svg>
+        <svg id="svgTransform" viewBox="0 0 760 340"></svg>
       </div>
 
       <div class="ctrl-row">
@@ -418,7 +424,7 @@
     var px2 = cx1 + r1*Math.cos(rad);
     var py2 = cy1 - r1*Math.sin(rad);
     svgAngle.appendChild(el("line",{x1:cx1,y1:cy1,x2:px2,y2:py2, stroke:quadColor, "stroke-width":3.5}));
-    svgAngle.appendChild(el("circle",{cx:px2,cy:py2,r:6,fill:quadColor}));
+    svgAngle.appendChild(el("circle",{cx:px2,cy:py2,r:3.8,fill:quadColor}));
     var lbl = el("text",{x:px2 + (px2>=cx1?10:-10), y:py2 + (py2>=cy1?16:-10), "font-size":13,"font-weight":700, fill:quadColor, "text-anchor": px2>=cx1?"start":"end"});
     lbl.textContent = "P";
     svgAngle.appendChild(lbl);
@@ -427,13 +433,71 @@
     var xlab = el("text",{x:cx1+115,y:cy1+4,"font-size":12,fill:"#7a6166"}); xlab.textContent="x"; svgAngle.appendChild(xlab);
   }
 
+  function piParts(deg){
+    var k = Math.round(deg/15), den = 12;
+    var g = gcd(k,den);
+    var num = k/g; den = den/g;
+    return {sign: num<0?"−":"", num: Math.abs(num), den: den};
+  }
+  function piFractionHTML(deg){
+    var p = piParts(deg);
+    if(p.num===0) return "0";
+    var numStr = (p.num===1) ? "" : String(p.num);
+    if(p.den===1) return p.sign + numStr + "π";
+    return p.sign + "<span class=fr><span>" + numStr + "π</span><span>" + p.den + "</span></span>";
+  }
+  // SVG: 분수 모양 π 라벨
+  function piLabelSVG(svg, x, y, deg){
+    var p = piParts(deg);
+    var fs = 10.5;
+    if(p.num===0){ var t0 = el("text",{x:x,y:y,"font-size":fs,fill:"#7a6166","text-anchor":"middle"}); t0.textContent="0"; svg.appendChild(t0); return; }
+    var numStr = (p.num===1) ? "" : String(p.num);
+    if(p.den===1){ var t1 = el("text",{x:x,y:y,"font-size":fs,fill:"#7a6166","text-anchor":"middle"}); t1.textContent=p.sign+numStr+"π"; svg.appendChild(t1); return; }
+    var top = p.sign + numStr + "π";
+    var w = Math.max(top.length*6.2, 12);
+    var t2 = el("text",{x:x,y:y-1,"font-size":fs,fill:"#7a6166","text-anchor":"middle"}); t2.textContent=top; svg.appendChild(t2);
+    svg.appendChild(el("line",{x1:x-w/2,y1:y+2.5,x2:x+w/2,y2:y+2.5,stroke:"#7a6166","stroke-width":1}));
+    var t3 = el("text",{x:x,y:y+13,"font-size":fs,fill:"#7a6166","text-anchor":"middle"}); t3.textContent=String(p.den); svg.appendChild(t3);
+  }
+
+  function clipPath(fn, x0, x1, step, ymin, ymax, sx, sy){
+    var d="", pen=false, pv=null, px=null;
+    for(var x=x0; x<=x1+1e-9; x+=step){
+      var v = fn(x*Math.PI/180);
+      var ok = (v!==null && isFinite(v));
+      var inn = ok && v>=ymin && v<=ymax;
+      if(inn){
+        if(!pen){
+          if(px!==null && pv!==null && isFinite(pv) && Math.abs(pv)<1e3){
+            var tg = pv>ymax ? ymax : ymin;
+            var t = (tg-pv)/(v-pv);
+            var xc = px + t*(x-px);
+            d += " M " + sx(xc).toFixed(1) + " " + sy(tg).toFixed(1) + " L ";
+          } else d += " M ";
+          pen = true;
+        } else d += " L ";
+        d += sx(x).toFixed(1) + " " + sy(v).toFixed(1);
+      } else {
+        if(pen && ok){
+          var tg2 = v>ymax ? ymax : ymin;
+          var t2 = (tg2-pv)/(v-pv);
+          var xc2 = px + t2*(x-px);
+          d += " L " + sx(xc2).toFixed(1) + " " + sy(tg2).toFixed(1);
+        }
+        pen = false;
+      }
+      px = x; pv = ok ? v : null;
+    }
+    return d;
+  }
+
   function piFractionLabel(deg){
     var k = Math.round(deg/15); // deg = 15k, rad = k*pi/12
     var num = k, den = 12;
     var g = gcd(num,den);
     num = num/g; den = den/g;
     if(num===0) return "0";
-    var sign = num<0 ? "-" : "";
+    var sign = num<0 ? "−" : "";
     num = Math.abs(num);
     var numStr = (num===1) ? "" : String(num);
     if(den===1) return sign + (numStr||"1") + "π";
@@ -442,16 +506,16 @@
 
   function updateStep1(){
     var deg = parseInt($("degSlider").value,10);
-    $("degVal").textContent = deg + "°";
+    $("degVal").textContent = (deg+"°").replace("-","−");
     drawAngleSVG(deg);
 
     var a = ((deg%360)+360)%360;
     var n = (deg-a)/360;
-    $("decompBox").innerHTML = deg + "° = 360°×(" + n + ") + " + a + "°<span class='small'>일반각 표현: 360°×n + a° (n은 정수)</span>";
+    $("decompBox").innerHTML = (deg + "° = 360°×(" + n + ") + " + a + "°").replace(/-/g,"−") + "<span class='small'>일반각 표현: 360°×n + a° (n은 정수)</span>";
 
     var fracLabel = piFractionLabel(deg);
     var radVal = (deg*Math.PI/180).toFixed(3);
-    $("radBox").innerHTML = "호도법으로는 θ = " + fracLabel + " <span class='mono' style='font-size:13px;'>(≈ " + radVal + ")</span><span class='small'>변환 공식: (라디안) = (도수) × π/180</span>";
+    $("radBox").innerHTML = "호도법으로는 θ = " + piFractionHTML(deg) + " <span class='mono' style='font-size:13px;'>(≈ " + radVal.replace('-','−') + ")</span><span class='small'>변환 공식: (라디안) = (도수) × <span class=fr><span>π</span><span>180</span></span></span>";
 
     var quad = quadrantOfDeg(a);
     var qt = $("quadText");
@@ -482,7 +546,7 @@
   });
 
   function trueSignStr(q){
-    var signs = {1:["+","+","+"],2:["+","-","-"],3:["-","-","+"],4:["-","+","-"]}[q];
+    var signs = {1:["+","+","+"],2:["+","−","−"],3:["−","−","+"],4:["−","+","−"]}[q];
     return "sin " + signs[0] + "&nbsp;&nbsp; cos " + signs[1] + "&nbsp;&nbsp; tan " + signs[2];
   }
 
@@ -499,12 +563,12 @@
     // projections: cos (x) on x-axis, sin (y) on y-axis
     svgUnit.appendChild(el("line",{x1:px,y1:py,x2:px,y2:cy2, stroke:"#1f6fa6","stroke-width":2,"stroke-dasharray":"4,3"}));
     svgUnit.appendChild(el("line",{x1:px,y1:py,x2:cx2,y2:py, stroke:"#c23b6b","stroke-width":2,"stroke-dasharray":"4,3"}));
-    svgUnit.appendChild(el("circle",{cx:px,cy:cy2,r:4,fill:"#1f6fa6"}));
-    svgUnit.appendChild(el("circle",{cx:cx2,cy:py,r:4,fill:"#c23b6b"}));
+    svgUnit.appendChild(el("circle",{cx:px,cy:cy2,r:2.8,fill:"#1f6fa6"}));
+    svgUnit.appendChild(el("circle",{cx:cx2,cy:py,r:2.8,fill:"#c23b6b"}));
 
     // radius OP
     svgUnit.appendChild(el("line",{x1:cx2,y1:cy2,x2:px,y2:py, stroke:"#a62639","stroke-width":3}));
-    svgUnit.appendChild(el("circle",{cx:px,cy:py,r:6,fill:"#a62639"}));
+    svgUnit.appendChild(el("circle",{cx:px,cy:py,r:3.8,fill:"#a62639"}));
 
     var lblPx = Math.max(16, Math.min(264, px+(x>=0?10:-10)));
     var lblP = el("text",{x:lblPx,y:py+(y>=0?-10:18),"font-size":13,"font-weight":700,fill:"#a62639","text-anchor":x>=0?"start":"end"});
@@ -514,24 +578,24 @@
 
   function updateStep2(){
     var deg = parseInt($("thetaSlider").value,10);
-    $("thetaVal").textContent = deg + "°";
+    $("thetaVal").textContent = (deg+"°").replace("-","−");
     drawUnitSVG(deg);
 
     var rad = deg*Math.PI/180;
     var s = Math.sin(rad), c = Math.cos(rad);
     var t = Math.abs(c) < 1e-9 ? NaN : s/c;
 
-    $("sinVal").textContent = s.toFixed(3);
-    $("cosVal").textContent = c.toFixed(3);
-    $("tanVal").textContent = isNaN(t) ? "정의 안됨" : t.toFixed(3);
+    $("sinVal").textContent = s.toFixed(3).replace("-","−");
+    $("cosVal").textContent = c.toFixed(3).replace("-","−");
+    $("tanVal").textContent = isNaN(t) ? "정의 안됨" : t.toFixed(3).replace("-","−");
 
     var a = ((deg%360)+360)%360;
     var quad = quadrantOfDeg(a);
     var qt = $("unitQuadText");
     if(quad===0){
-      qt.innerHTML = deg + "°는 <b>좌표축 위</b>의 각이에요.";
+      qt.innerHTML = (deg+"°").replace("-","−") + "는 <b>좌표축 위</b>의 각이에요.";
     } else {
-      qt.innerHTML = deg + "°는 <b>제" + quad + "사분면</b>의 각이에요.";
+      qt.innerHTML = (deg+"°").replace("-","−") + "는 <b>제" + quad + "사분면</b>의 각이에요.";
       if(!visitedQuads[quad]){
         visitedQuads[quad] = true;
         var cell = $("mcell"+quad);
@@ -565,38 +629,23 @@
     for(var gd=Math.ceil(GX_MIN/90)*90; gd<=GX_MAX; gd+=90){
       var xx = gsx(gd);
       svg.appendChild(el("line",{x1:xx,y1:GM,x2:xx,y2:GH-GM, stroke:"#f1e4e2","stroke-width":1}));
-      var lab = el("text",{x:xx,y:GH-GM+16,"font-size":10.5,fill:"#7a6166","text-anchor":"middle"});
-      lab.textContent = piFractionLabel(gd===0?0:gd);
-      svg.appendChild(lab);
+      piLabelSVG(svg, xx, GH-GM+14, gd===0?0:gd);
     }
     // y=0 and y=+-1 lines
     [0,1,-1].forEach(function(yv){
       if(yv<yMin||yv>yMax) return;
       var yy = gsy(yv);
       svg.appendChild(el("line",{x1:GM,y1:yy,x2:GW-GM,y2:yy, stroke: yv===0?"#d8c4c1":"#f1e4e2", "stroke-width":1, "stroke-dasharray": yv===0?"":"3,3"}));
+      var yl = el("text",{x:GM-5,y:yy+3.5,"font-size":10.5,fill:"#7a6166","text-anchor":"end"}); yl.textContent = (yv<0?"−":"")+Math.abs(yv); svg.appendChild(yl);
     });
     svg.appendChild(el("line",{x1:GM,y1:GM,x2:GM,y2:GH-GM, stroke:"#d8c4c1","stroke-width":1.2}));
   }
 
   function curvePathPoints(fn, step){
-    var d = "";
-    var started=false;
-    for(var x=GX_MIN; x<=GX_MAX; x+=step){
-      var v = fn(x*Math.PI/180);
-      if(v===null || Math.abs(v) > (GY_MAX+1)){ started=false; continue; }
-      var yy = Math.max(gsy(GY_MAX), Math.min(gsy(GY_MIN), gsy(v)));
-      var xx = gsx(x);
-      d += (started ? " L " : " M ") + xx.toFixed(1) + " " + yy.toFixed(1);
-      started = true;
-    }
-    return d;
+    return clipPath(fn, GX_MIN, GX_MAX, step, GY_MIN, GY_MAX, gsx, gsy);
   }
 
-  function tanSafe(rad){
-    var c = Math.cos(rad);
-    if(Math.abs(c) < 0.03) return null;
-    return Math.tan(rad);
-  }
+  function tanSafe(rad){ return Math.tan(rad); }
 
   function drawGraph(){
     while(svgGraph.firstChild) svgGraph.removeChild(svgGraph.firstChild);
@@ -611,48 +660,48 @@
         var ax = gsx(ad);
         svgGraph.appendChild(el("line",{x1:ax,y1:GM,x2:ax,y2:GH-GM, stroke:"#c9a85a","stroke-width":1.3,"stroke-dasharray":"5,4"}));
       }
-      svgGraph.appendChild(el("path",{d:curvePathPoints(tanSafe,2), fill:"none", stroke:"#8a6d1f","stroke-width":2.5}));
+      svgGraph.appendChild(el("path",{d:curvePathPoints(tanSafe,0.5), fill:"none", stroke:"#8a6d1f","stroke-width":2.5}));
     }
     if(showCos){
-      svgGraph.appendChild(el("path",{d:curvePathPoints(function(r){return Math.cos(r);},2), fill:"none", stroke:"#1f6fa6","stroke-width":2.5}));
+      svgGraph.appendChild(el("path",{d:curvePathPoints(function(r){return Math.cos(r);},1), fill:"none", stroke:"#1f6fa6","stroke-width":2.5}));
     }
     if(showSin){
-      svgGraph.appendChild(el("path",{d:curvePathPoints(function(r){return Math.sin(r);},2), fill:"none", stroke:"#c23b6b","stroke-width":2.5}));
+      svgGraph.appendChild(el("path",{d:curvePathPoints(function(r){return Math.sin(r);},1), fill:"none", stroke:"#c23b6b","stroke-width":2.5}));
     }
 
     var deg = parseInt($("graphSlider").value,10);
     var rad = deg*Math.PI/180;
     if(showSin){
       var sy = Math.sin(rad);
-      svgGraph.appendChild(el("circle",{cx:gsx(deg),cy:gsy(sy),r:5.5,fill:"#c23b6b",stroke:"#fff","stroke-width":1.5}));
+      svgGraph.appendChild(el("circle",{cx:gsx(deg),cy:gsy(sy),r:3.6,fill:"#c23b6b",stroke:"#fff","stroke-width":1.5}));
     }
     if(showCos){
       var cy_ = Math.cos(rad);
-      svgGraph.appendChild(el("circle",{cx:gsx(deg),cy:gsy(cy_),r:5.5,fill:"#1f6fa6",stroke:"#fff","stroke-width":1.5}));
+      svgGraph.appendChild(el("circle",{cx:gsx(deg),cy:gsy(cy_),r:3.6,fill:"#1f6fa6",stroke:"#fff","stroke-width":1.5}));
     }
     if(showTan){
-      var tv = tanSafe(rad);
+      var tv = Math.cos(rad)<1e-9 && Math.cos(rad)>-1e-9 ? null : Math.tan(rad);
       if(tv!==null && Math.abs(tv)<=GY_MAX){
-        svgGraph.appendChild(el("circle",{cx:gsx(deg),cy:gsy(tv),r:5.5,fill:"#8a6d1f",stroke:"#fff","stroke-width":1.5}));
+        svgGraph.appendChild(el("circle",{cx:gsx(deg),cy:gsy(tv),r:3.6,fill:"#8a6d1f",stroke:"#fff","stroke-width":1.5}));
       }
     }
     svgGraph.appendChild(el("line",{x1:gsx(deg),y1:GM,x2:gsx(deg),y2:GH-GM, stroke:"#241418","stroke-width":1,"stroke-dasharray":"2,3", opacity:0.35}));
   }
 
   $("graphSlider").addEventListener("input", function(){
-    $("graphVal").textContent = this.value + "°";
+    $("graphVal").textContent = (this.value + "°").replace("-","−");
     drawGraph();
   });
-  $("graphVal").textContent = $("graphSlider").value + "°";
+  $("graphVal").textContent = ($("graphSlider").value + "°").replace("-","−");
   drawGraph();
 
   // =========================================================
   // STEP 4: y = a sin(b(x-c)) + d
   // =========================================================
   var svgT = $("svgTransform");
-  var TX_MIN=-360, TX_MAX=360, TY_MIN=-3.2, TY_MAX=3.2;
+  var TH=340, TX_MIN=-360, TX_MAX=360, TY_MIN=-5.3, TY_MAX=5.3;
   function tsx(deg){ return GM + (deg-TX_MIN)/(TX_MAX-TX_MIN)*(GW-2*GM); }
-  function tsy(v){ return GH-GM - (v-TY_MIN)/(TY_MAX-TY_MIN)*(GH-2*GM); }
+  function tsy(v){ return TH-GM - (v-TY_MIN)/(TY_MAX-TY_MIN)*(TH-2*GM); }
 
   function drawTransform(){
     var a = parseFloat($("aSlider").value);
@@ -661,29 +710,25 @@
     var d = parseFloat($("dSlider").value);
     $("aVal").textContent = a.toFixed(1);
     $("bVal").textContent = b.toFixed(1);
-    $("cVal").textContent = c.toFixed(0)+"°";
-    $("dVal").textContent = d.toFixed(1);
+    $("cVal").textContent = (c.toFixed(0)+"°").replace("-","−");
+    $("dVal").textContent = d.toFixed(1).replace("-","−");
 
     while(svgT.firstChild) svgT.removeChild(svgT.firstChild);
     // gridlines
     for(var gd=Math.ceil(TX_MIN/90)*90; gd<=TX_MAX; gd+=90){
       var xx=tsx(gd);
-      svgT.appendChild(el("line",{x1:xx,y1:GM,x2:xx,y2:GH-GM, stroke:"#f1e4e2","stroke-width":1}));
-      var lab=el("text",{x:xx,y:GH-GM+16,"font-size":10.5,fill:"#7a6166","text-anchor":"middle"});
-      lab.textContent = piFractionLabel(gd);
-      svgT.appendChild(lab);
+      svgT.appendChild(el("line",{x1:xx,y1:GM,x2:xx,y2:TH-GM, stroke:"#f1e4e2","stroke-width":1}));
+      piLabelSVG(svgT, xx, TH-GM+14, gd);
+    }
+    for(var yv=-5; yv<=5; yv++){
+      if(yv!==0) svgT.appendChild(el("line",{x1:GM,y1:tsy(yv),x2:GW-GM,y2:tsy(yv), stroke:"#f6ecea","stroke-width":1}));
+      var ylb=el("text",{x:GM-5,y:tsy(yv)+3.5,"font-size":10,fill:"#7a6166","text-anchor":"end"}); ylb.textContent=(yv<0?"−":"")+Math.abs(yv); svgT.appendChild(ylb);
     }
     svgT.appendChild(el("line",{x1:GM,y1:tsy(0),x2:GW-GM,y2:tsy(0), stroke:"#d8c4c1","stroke-width":1.2}));
-    svgT.appendChild(el("line",{x1:GM,y1:GM,x2:GM,y2:GH-GM, stroke:"#d8c4c1","stroke-width":1.2}));
+    svgT.appendChild(el("line",{x1:GM,y1:GM,x2:GM,y2:TH-GM, stroke:"#d8c4c1","stroke-width":1.2}));
 
     // reference y=sin x (faint)
-    var dRef="", started=false;
-    for(var x=TX_MIN;x<=TX_MAX;x+=2){
-      var v = Math.sin(x*Math.PI/180);
-      var yy = tsy(v), xx2=tsx(x);
-      dRef += (started?" L ":" M ") + xx2.toFixed(1)+" "+yy.toFixed(1);
-      started=true;
-    }
+    var dRef = clipPath(function(r){return Math.sin(r);}, TX_MIN, TX_MAX, 1.5, TY_MIN, TY_MAX, tsx, tsy);
     svgT.appendChild(el("path",{d:dRef, fill:"none", stroke:"#ecdbd9","stroke-width":2}));
 
     // center line y=d
@@ -691,22 +736,13 @@
     svgT.appendChild(el("line",{x1:GM,y1:dy,x2:GW-GM,y2:dy, stroke:"#1f8a8c","stroke-width":1.3,"stroke-dasharray":"5,4"}));
 
     // transformed curve: y = a*sin(b*(x-c)) + d   (x,c in degrees -> convert)
-    var dT="", started2=false;
-    for(var x2=TX_MIN;x2<=TX_MAX;x2+=1.5){
-      var rad = (x2-c)*Math.PI/180*b;
-      var v2 = a*Math.sin(rad)+d;
-      if(Math.abs(v2) > TY_MAX+1){ started2=false; continue; }
-      var yy2 = Math.max(tsy(TY_MAX), Math.min(tsy(TY_MIN), tsy(v2)));
-      var xx3 = tsx(x2);
-      dT += (started2?" L ":" M ") + xx3.toFixed(1)+" "+yy2.toFixed(1);
-      started2=true;
-    }
+    var dT = clipPath(function(r){ return a*Math.sin((r*180/Math.PI-c)*Math.PI/180*b)+d; }, TX_MIN, TX_MAX, 1, TY_MIN, TY_MAX, tsx, tsy);
     svgT.appendChild(el("path",{d:dT, fill:"none", stroke:"#a62639","stroke-width":3}));
 
     var period = 360/Math.abs(b);
     $("ampOut").textContent = Math.abs(a).toFixed(1);
     $("perOut").textContent = period.toFixed(0)+"°";
-    $("rangeOut").textContent = "[" + (d-Math.abs(a)).toFixed(1) + ", " + (d+Math.abs(a)).toFixed(1) + "]";
+    $("rangeOut").textContent = ("[" + (d-Math.abs(a)).toFixed(1) + ", " + (d+Math.abs(a)).toFixed(1) + "]").replace(/-/g,"−");
   }
   ["aSlider","bSlider","cSlider","dSlider"].forEach(function(id){
     $(id).addEventListener("input", drawTransform);
@@ -725,27 +761,27 @@
     },
     {
       q: "150°를 호도법으로 나타내면?",
-      opts: ["π/6","5π/6","π/3","6π/5"],
+      opts: ["<span class=fr><span>π</span><span>6</span></span>","<span class=fr><span>5π</span><span>6</span></span>","<span class=fr><span>π</span><span>3</span></span>","<span class=fr><span>6π</span><span>5</span></span>"],
       correct: 1,
-      exp: "150° = 150 × π/180 = 5π/6 입니다."
+      exp: "150° = 150 × <span class=fr><span>π</span><span>180</span></span> = <span class=fr><span>5π</span><span>6</span></span> 입니다."
     },
     {
       q: "θ가 제3사분면의 각일 때, sin θ, cos θ, tan θ의 부호로 옳은 것은?",
       opts: ["모두 +","sin −, cos −, tan +","sin +, cos −, tan −","sin −, cos +, tan −"],
       correct: 1,
-      exp: "제3사분면은 x<0, y<0이므로 sin θ=y/r<0, cos θ=x/r<0, tan θ=y/x>0 입니다."
+      exp: "제3사분면은 x<0, y<0이므로 sin θ=<span class=fr><span>y</span><span>r</span></span>&lt;0, cos θ=<span class=fr><span>x</span><span>r</span></span>&lt;0, tan θ=<span class=fr><span>y</span><span>x</span></span>&gt;0 입니다."
     },
     {
-      q: "θ = 4/3 π 일 때, cos θ의 값은? (교과서 예제 참고)",
-      opts: ["1/2","-1/2","√3/2","-√3/2"],
+      q: "θ = <span class=fr><span>4</span><span>3</span></span> π 일 때, cos θ의 값은? (교과서 예제 참고)",
+      opts: ["<span class=fr><span>1</span><span>2</span></span>","−<span class=fr><span>1</span><span>2</span></span>","<span class=fr><span><span class=rt>√<span class=rr>3</span></span></span><span>2</span></span>","−<span class=fr><span><span class=rt>√<span class=rr>3</span></span></span><span>2</span></span>"],
       correct: 1,
-      exp: "4π/3는 제3사분면의 각이고, cos(4π/3) = −1/2 입니다."
+      exp: "<span class=fr><span>4π</span><span>3</span></span>는 제3사분면의 각이고, cos<span class=fr><span>4π</span><span>3</span></span> = −<span class=fr><span>1</span><span>2</span></span> 입니다."
     },
     {
       q: "함수 y = 3 sin(2x)의 진폭과 주기는?",
       opts: ["진폭 3, 주기 2π","진폭 3, 주기 π","진폭 2, 주기 π","진폭 2, 주기 2π"],
       correct: 1,
-      exp: "y=a sin(bx)에서 진폭은 |a|=3, 주기는 2π/|b|=2π/2=π 입니다."
+      exp: "y=a sin(bx)에서 진폭은 |a|=3, 주기는 주기는 <span class=fr><span>2π</span><span>|b|</span></span>=<span class=fr><span>2π</span><span>2</span></span>=π 입니다."
     }
   ];
   var score = 0, answered = 0;
@@ -755,17 +791,17 @@
     block.className = "quiz-q";
     var qt = document.createElement("div");
     qt.className = "qtext";
-    qt.textContent = (qi+1) + ". " + item.q;
+    qt.innerHTML = (qi+1) + ". " + item.q;
     block.appendChild(qt);
 
     var exp = document.createElement("div");
     exp.className = "quiz-exp";
-    exp.textContent = item.exp;
+    exp.innerHTML = item.exp;
 
     item.opts.forEach(function(optText, oi){
       var btn = document.createElement("button");
       btn.className = "quiz-opt";
-      btn.textContent = optText;
+      btn.innerHTML = optText;
       btn.addEventListener("click", function(){
         var opts = block.querySelectorAll(".quiz-opt");
         opts.forEach(function(o){ o.disabled = true; });
