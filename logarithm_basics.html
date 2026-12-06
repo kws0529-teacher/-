@@ -48,6 +48,9 @@
 
   .box{background:var(--main-soft);border:1px solid #ddd0ef;border-radius:14px;padding:16px 18px;margin:14px 0;}
   .box.accent{background:var(--accent-soft);border-color:#f0dca3;}
+  .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 2px; line-height:1.25; font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
   .formula{font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;padding:8px 0;}
 
   .dialogue{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
@@ -130,12 +133,12 @@
     <p class="lead">x는 2와 3 사이의 어떤 수일 텐데, 정확히 얼마일까요? 슬라이더로 직접 찾아보세요.</p>
 
     <div class="hunt-bar-wrap">
-      <div class="hunt-bar"><div class="hunt-fill" id="huntFill" style="width:0%"></div><div class="hunt-target" style="left:100%"></div></div>
+      <div class="hunt-bar"><div class="hunt-fill" id="huntFill" style="width:0%"></div><div class="hunt-target" style="left:75%"></div></div>
     </div>
     <div class="hunt-row">
       <input type="range" id="huntSlider" min="200" max="300" value="250" step="1" style="width:260px;">
     </div>
-    <div class="hunt-readout">2<span class="mono" id="huntExp">2.50</span> = <span class="mono" id="huntVal">5.66</span> &nbsp;(목표: 6)</div>
+    <div class="hunt-readout">2<sup class="mono" id="huntExp">2.50</sup> = <span class="mono" id="huntVal">5.66</span> &nbsp;(목표: 6)</div>
 
     <div class="box accent" id="huntResult" style="display:none;">
       아무리 소수점을 조정해도 "정확히 6"이 되는 x를 분수나 소수로 깔끔하게 쓸 수 없어요. 그래서 수학자들은 이 값 자체를 나타내는 <b>새로운 기호</b>를 만들었어요 — 바로 <span class="mono">log₂6</span>!
@@ -147,7 +150,7 @@
     <div class="step-badge">STEP 2 · 로그의 정의</div>
     <h2>지수와 로그는 같은 관계의 두 얼굴</h2>
     <div class="box">
-      <div class="formula">𝑎 &gt; 0, 𝑎 ≠ 1, 𝑁 &gt; 0 일 때&nbsp;&nbsp; 𝑎ˣ = 𝑁 &nbsp;⟺&nbsp; 𝑥 = log_𝑎 𝑁</div>
+      <div class="formula">𝑎 &gt; 0, 𝑎 ≠ 1, 𝑁 &gt; 0 일 때&nbsp;&nbsp; 𝑎ˣ = 𝑁 &nbsp;⟺&nbsp; 𝑥 = log<sub>𝑎</sub> 𝑁</div>
     </div>
     <p class="lead">아래 값을 바꿔보면서 지수 표현과 로그 표현이 같은 식임을 확인해 보세요.</p>
 
@@ -170,13 +173,13 @@
     <p class="lead"><i>a&gt;0, a≠1, M&gt;0, N&gt;0</i>일 때 성립하는 로그의 성질이에요.</p>
 
     <div class="prop-card">
-      <div class="prop-formula">log_𝑎1 = 0,&nbsp;&nbsp; log_𝑎𝑎 = 1</div>
+      <div class="prop-formula">log<sub>𝑎</sub>1 = 0,&nbsp;&nbsp; log<sub>𝑎</sub>𝑎 = 1</div>
       <div class="prop-inputs">𝑎=<input type="number" class="lp-a0" value="5" min="2" max="20"></div>
       <div class="prop-check" data-prop="0"></div>
     </div>
 
     <div class="prop-card">
-      <div class="prop-formula">log_𝑎(𝑀𝑁) = log_𝑎𝑀 + log_𝑎𝑁</div>
+      <div class="prop-formula">log<sub>𝑎</sub>(𝑀𝑁) = log<sub>𝑎</sub>𝑀 + log<sub>𝑎</sub>𝑁</div>
       <div class="prop-inputs">
         𝑎=<input type="number" class="lp-a" value="2" min="2" max="10">
         𝑀=<input type="number" class="lp-m" value="4" min="1" max="100">
@@ -186,7 +189,7 @@
     </div>
 
     <div class="prop-card">
-      <div class="prop-formula">log_𝑎(𝑀÷𝑁) = log_𝑎𝑀 − log_𝑎𝑁</div>
+      <div class="prop-formula">log<sub>𝑎</sub>(𝑀÷𝑁) = log<sub>𝑎</sub>𝑀 − log<sub>𝑎</sub>𝑁</div>
       <div class="prop-inputs">
         𝑎=<input type="number" class="lp-a" value="3" min="2" max="10">
         𝑀=<input type="number" class="lp-m" value="27" min="1" max="200">
@@ -196,7 +199,7 @@
     </div>
 
     <div class="prop-card">
-      <div class="prop-formula">log_𝑎(𝑀ᵏ) = 𝑘 × log_𝑎𝑀</div>
+      <div class="prop-formula">log<sub>𝑎</sub>(𝑀ᵏ) = 𝑘 × log<sub>𝑎</sub>𝑀</div>
       <div class="prop-inputs">
         𝑎=<input type="number" class="lp-a" value="2" min="2" max="10">
         𝑀=<input type="number" class="lp-m" value="3" min="1" max="100">
@@ -211,12 +214,12 @@
     <div class="step-badge">STEP 4 · 밑의 변환</div>
     <h2>로그의 밑을 바꿔도 값은 같다</h2>
     <div class="box">
-      <div class="formula">log_𝑎𝑏 = log_𝑐𝑏 / log_𝑐𝑎 &nbsp; (𝑐&gt;0, 𝑐≠1)</div>
+      <div class="formula">log<sub>𝑎</sub>𝑏 = <span class=fr><span>log<sub>𝑐</sub>𝑏</span><span>log<sub>𝑐</sub>𝑎</span></span> &nbsp; (𝑐&gt;0, 𝑐≠1)</div>
     </div>
     <p class="lead">아래에서 밑을 바꿔보며 log₈16 값이 항상 똑같이 나오는지 확인해 보세요.</p>
 
     <div class="base-chain">
-      log₈16 = log<sub>𝑐</sub>16 / log<sub>𝑐</sub>8 &nbsp;&nbsp; 𝑐 =
+      log₈16 = <span class=fr><span>log<sub>𝑐</sub>16</span><span>log<sub>𝑐</sub>8</span></span> &nbsp;&nbsp; 𝑐 =
       <select id="baseSelect">
         <option value="2">2</option>
         <option value="4">4</option>
@@ -225,13 +228,13 @@
       </select>
     </div>
     <div class="conv-card">
-      <div class="conv-box" id="baseResultForm">log₂16 / log₂8</div>
+      <div class="conv-box" id="baseResultForm"><span class=fr><span>log₂16</span><span>log₂8</span></span></div>
       <div class="conv-arrow">=</div>
-      <div class="conv-box" id="baseResultVal">4 / 3</div>
+      <div class="conv-box" id="baseResultVal"><span class=fr><span>4</span><span>3</span></span></div>
       <div class="conv-arrow">=</div>
       <div class="conv-box" id="baseResultFinal">1.333</div>
     </div>
-    <p class="expr-sub" style="text-align:center;color:var(--ink-soft);font-size:.9rem;">밑 𝑐를 2든 10이든 무엇으로 바꾸든, 최종 값은 log₈16 = log₂16/log₂8 = 4/3 으로 항상 동일해요.</p>
+    <p class="expr-sub" style="text-align:center;color:var(--ink-soft);font-size:.9rem;">밑 𝑐를 2든 10이든 무엇으로 바꾸든, 최종 값은 log₈16 = <span class=fr><span>log₂16</span><span>log₂8</span></span> = <span class=fr><span>4</span><span>3</span></span> 으로 항상 동일해요.</p>
   </section>
 
   <!-- STEP 5: 자가진단 -->
@@ -299,8 +302,10 @@ function renderDef(){
   const a = Number(defA.value), x = Number(defX.value);
   const N = Math.pow(a, x);
   const Nstr = Number.isInteger(N) ? String(N) : N.toFixed(3);
-  document.getElementById('defExpForm').textContent = a + (x<0?('^('+x+')'):('^'+x)) + ' = ' + Nstr;
-  document.getElementById('defLogForm').textContent = 'log' + a + Nstr + ' = ' + x;
+  const NHtml = x<0 ? '<span class=fr><span>1</span><span>' + Math.pow(a,-x) + '</span></span>' : Nstr;
+  const xs = String(x).replace('-','−');
+  document.getElementById('defExpForm').innerHTML = a + '<sup>' + xs + '</sup> = ' + NHtml;
+  document.getElementById('defLogForm').innerHTML = 'log<sub>' + a + '</sub>' + NHtml + ' = ' + xs;
 }
 [defA, defX].forEach(el => el.addEventListener('input', renderDef));
 renderDef();
@@ -310,7 +315,7 @@ function checkProp0(){
   const a = Number(document.querySelector('.lp-a0').value);
   const check = document.querySelector('[data-prop="0"]');
   check.className = 'prop-check ok';
-  check.textContent = 'log_' + a + '1 = 0 ✓ ,  log_' + a + a + ' = ' + (Math.log(a)/Math.log(a)).toFixed(0) + ' ✓';
+  check.innerHTML = 'log<sub>' + a + '</sub>1 = 0 ✓ ,  log<sub>' + a + '</sub>' + a + ' = ' + (Math.log(a)/Math.log(a)).toFixed(0) + ' ✓';
 }
 function checkProp(id){
   const cards = document.querySelectorAll('.prop-card');
@@ -353,8 +358,8 @@ function renderBase(){
   const logFn = cVal === 'e' ? Math.log : (x => Math.log(x)/Math.log(Number(cVal)));
   const num = logFn(16), den = logFn(8);
   const cLabel = cVal === 'e' ? 'e' : cVal;
-  document.getElementById('baseResultForm').textContent = 'log' + cLabel + '16 / log' + cLabel + '8';
-  document.getElementById('baseResultVal').textContent = num.toFixed(3) + ' / ' + den.toFixed(3);
+  document.getElementById('baseResultForm').innerHTML = '<span class=fr><span>log<sub>' + cLabel + '</sub>16</span><span>log<sub>' + cLabel + '</sub>8</span></span>';
+  document.getElementById('baseResultVal').innerHTML = '<span class=fr><span>' + num.toFixed(3) + '</span><span>' + den.toFixed(3) + '</span></span>';
   document.getElementById('baseResultFinal').textContent = (num/den).toFixed(3);
 }
 baseSelect.addEventListener('change', renderBase);
@@ -362,11 +367,11 @@ renderBase();
 
 /* ---------- STEP 5: 퀴즈 ---------- */
 const QUIZ = [
-  { q: '2ˣ = 6 을 만족하는 x를 로그로 나타내면?', opts: ['log₆2', 'log₂6', '6/2', '2/6'], answer: 1, explain: 'aˣ=N ⟺ x=log_a N 이므로 2ˣ=6 ⟺ x=log₂6 이에요.' },
+  { q: '2ˣ = 6 을 만족하는 x를 로그로 나타내면?', opts: ['log₆2', 'log₂6', '<span class=fr><span>6</span><span>2</span></span>', '<span class=fr><span>2</span><span>6</span></span>'], answer: 1, explain: 'aˣ=N ⟺ x=log<sub>a</sub>N 이므로 2ˣ=6 ⟺ x=log₂6 이에요.' },
   { q: 'log₂32 의 값은?', opts: ['4', '5', '6', '16'], answer: 1, explain: '32=2⁵ 이므로 log₂32=5 예요.' },
-  { q: 'log₅1 의 값은?', opts: ['0', '1', '5', '정의되지 않는다'], answer: 0, explain: '밑이 무엇이든(조건 만족 시) log_a1 = 0 이에요.' },
+  { q: 'log₅1 의 값은?', opts: ['0', '1', '5', '정의되지 않는다'], answer: 0, explain: '밑이 무엇이든(조건 만족 시) log<sub>a</sub>1 = 0 이에요.' },
   { q: 'log₂12 를 log₂3 + log₂? 꼴로 나타내려면 ?에 들어갈 수는?', opts: ['3', '4', '9', '12'], answer: 1, explain: 'log₂12 = log₂(3×4) = log₂3 + log₂4 예요.' },
-  { q: 'log₄8 의 값을 밑이 2인 로그로 바꾸면?', opts: ['log₂8 / log₂4', 'log₂4 / log₂8', 'log₂8 × log₂4', 'log₂(8−4)'], answer: 0, explain: '밑의 변환 공식 log_a b = log_c b / log_c a 에 따라 log₄8 = log₂8/log₂4 예요 (계산하면 3/2).' }
+  { q: 'log₄8 의 값을 밑이 2인 로그로 바꾸면?', opts: ['<span class=fr><span>log₂8</span><span>log₂4</span></span>', '<span class=fr><span>log₂4</span><span>log₂8</span></span>', 'log₂8 × log₂4', 'log₂(8−4)'], answer: 0, explain: '밑의 변환 공식 log<sub>a</sub>b = <span class=fr><span>log<sub>c</sub>b</span><span>log<sub>c</sub>a</span></span> 에 따라 log₄8 = <span class=fr><span>log₂8</span><span>log₂4</span></span> 예요 (계산하면 <span class=fr><span>3</span><span>2</span></span>).' }
 ];
 let score = 0, answered = 0;
 function renderQuiz(){
@@ -377,14 +382,14 @@ function renderQuiz(){
     block.className = 'quiz-q';
     const p = document.createElement('p');
     p.className = 'q-text';
-    p.textContent = (qi+1) + '. ' + item.q;
+    p.innerHTML = (qi+1) + '. ' + item.q;
     block.appendChild(p);
     const optsWrap = document.createElement('div');
     optsWrap.className = 'quiz-opts';
     item.opts.forEach((opt, oi)=>{
       const od = document.createElement('div');
       od.className = 'quiz-opt';
-      od.textContent = opt;
+      od.innerHTML = opt;
       od.addEventListener('click', ()=>{
         if(optsWrap.dataset.done) return;
         optsWrap.dataset.done = '1';
@@ -396,7 +401,7 @@ function renderQuiz(){
         if(oi===item.answer) score++;
         const ex = document.createElement('p');
         ex.style.marginTop='8px'; ex.style.color='#6b6480'; ex.style.fontSize='.88rem';
-        ex.textContent = item.explain;
+        ex.innerHTML = item.explain;
         block.appendChild(ex);
         if(answered===QUIZ.length){
           const sc = document.getElementById('quizScore');
