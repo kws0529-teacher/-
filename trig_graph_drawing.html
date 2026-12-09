@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>삼각함수 그래프 그리기 (수업용) | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1b2a36;--ink-soft:#5c6e7a;--paper:#f6f9fb;--card:#fff;--line:#dbe6ec;--main:#1d5c8a;--main-soft:#e2eef5;--accent:#e0772e;--accent-soft:#fbe6d4;--sin:#e0772e;--cos:#2a7fc1;--tan:#2e8b57;--good:#2e8b57;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 70px;}
+  h1,h2,h3{font-family:'Gothic A1',sans-serif;}
+  header.top{text-align:center;padding:18px 10px 6px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);font-size:.85rem;letter-spacing:.04em;}
+  header.top h1{font-size:1.75rem;font-weight:900;margin:6px 0;}
+  header.top p{color:var(--ink-soft);font-size:.95rem;}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 6px;}
+  .tab{border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'Gothic A1',sans-serif;}
+  .tab.on{background:var(--main);color:#fff;}
+  section.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:12px;box-shadow:0 10px 24px -18px rgba(27,42,54,.22);}
+  section.panel.on{display:block;}
+  .panel h2{font-size:1.25rem;font-weight:900;margin-bottom:6px;}
+  .lead{color:var(--ink-soft);margin-bottom:10px;font-size:.95rem;}
+  canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0;}
+  button.b{border:none;background:var(--main);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;font-size:.92rem;}
+  button.b.sub{background:#fff;color:var(--main);border:1.5px solid var(--main);}
+  button.b.acc{background:var(--accent);}
+  button.b.sel{outline:3px solid var(--accent);}
+  .seg{display:inline-flex;border:1.5px solid var(--main);border-radius:10px;overflow:hidden;}
+  .seg button{border:none;background:#fff;color:var(--main);padding:8px 14px;font-weight:700;cursor:pointer;font-family:'Space Mono',monospace;}
+  .seg button.on{background:var(--main);color:#fff;}
+  .sl{display:flex;align-items:center;gap:8px;min-width:230px;}
+  .sl label{font-weight:700;min-width:22px;font-family:'Space Mono',monospace;}
+  .sl input{flex:1;}
+  .val{font-family:'Space Mono',monospace;font-weight:700;color:var(--main);min-width:56px;text-align:center;}
+  .info{background:var(--main-soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.95rem;}
+  .info.acc{background:var(--accent-soft);}
+  .formula{font-family:'Space Mono',monospace;font-size:1.15rem;font-weight:700;text-align:center;margin:6px 0;}
+  .chips span{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 10px;margin:3px;font-family:'Space Mono',monospace;}
+  footer.home{text-align:center;margin-top:26px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+  label.ck{font-size:.9rem;display:inline-flex;gap:4px;align-items:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">대수 · Ⅲ. 삼각함수 · 수업용 (개념학습지 10번)</div>
+    <h1>삼각함수 그래프 그리기</h1>
+    <p>단위원 위의 점이 돌아가는 모습을 따라가며 그래프를 한 점씩 함께 그려 봐요.</p>
+  </header>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="p1">① 단위원으로 그래프 그리기</button>
+    <button class="tab" data-p="p2">② 실수배·주기·평행이동</button>
+    <button class="tab" data-p="p3">③ 삼각함수의 성질(변형)</button>
+    <button class="tab" data-p="p4">④ 방정식과 부등식</button>
+  </div>
+
+  <!-- ① 그리기 -->
+  <section class="panel on" id="p1">
+    <h2>동경이 돌아가면 그래프가 그려져요</h2>
+    <p class="lead">각 θ를 나타내는 동경과 단위원의 교점 P(x, y)에서 <b style="color:var(--sin)">sin θ = y</b>, <b style="color:var(--cos)">cos θ = x</b>, <b style="color:var(--tan)">tan θ = y/x</b> (직선 x=1과 만나는 점 T의 y좌표). <br>‘다음 각’을 누를 때마다 <b>π/6</b>씩 돌며 점이 하나씩 찍혀요.</p>
+    <div class="row">
+      <div class="seg" id="fsel"><button class="on" data-f="sin">y = sin x</button><button data-f="cos">y = cos x</button><button data-f="tan">y = tan x</button></div>
+      <div class="seg" id="ssel"><button class="on" data-s="6">π/6씩</button><button data-s="4">π/4씩</button></div>
+    </div>
+    <canvas id="c1" width="1040" height="420"></canvas>
+    <div class="row">
+      <button class="b" id="next1">다음 각 ▶</button>
+      <button class="b acc" id="play1">▶ 자동으로 그리기</button>
+      <button class="b sub" id="pause1">⏸ 멈춤</button>
+      <button class="b sub" id="reset1">⟲ 처음으로</button>
+      <button class="b sub" id="neg1">음의 방향(−π/2까지)</button>
+      <div class="sl" style="min-width:180px"><label>속도</label><input type="range" id="spd1" min="1" max="10" value="4"></div>
+      <label class="ck"><input type="checkbox" id="ans1"> 완성 그래프 미리 보기</label>
+    </div>
+    <div class="info" id="read1"></div>
+    <div class="info acc" id="note1"></div>
+  </section>
+
+  <!-- ② 변환 -->
+  <section class="panel" id="p2">
+    <h2>y = a·f(bx + c) + d 의 그래프</h2>
+    <p class="lead">기준 그래프(연한 선)에서 출발해 <b>주기(b) → 평행이동(c) → 실수배(a) → 위아래 이동(d)</b> 순서로 한 단계씩 바뀌는 과정을 보여 줘요.</p>
+    <div class="row">
+      <div class="seg" id="f2"><button class="on" data-f="sin">sin</button><button data-f="cos">cos</button><button data-f="tan">tan</button></div>
+      <span style="font-weight:700">강의안 예제 :</span>
+      <button class="b sub" data-pre="sin,2,1,0,0">y=2sin x</button>
+      <button class="b sub" data-pre="sin,1,2,0,0">y=sin 2x</button>
+      <button class="b sub" data-pre="cos,2,2,-1.0471975511965976,1">y=2cos(2x−π/3)+1</button>
+      <button class="b sub" data-pre="tan,3,0.5,0,0">y=3tan(x/2)</button>
+      <button class="b sub" data-pre="cos,1,2,0,1">y=cos 2x+1</button>
+    </div>
+    <div class="row">
+      <div class="sl"><label>a</label><input type="range" id="sa" min="-3" max="3" step="0.5" value="1"><span class="val" id="va"></span></div>
+      <div class="sl"><label>b</label><input type="range" id="sb" min="0.5" max="4" step="0.5" value="1"><span class="val" id="vb"></span></div>
+      <div class="sl"><label>c</label><input type="range" id="sc" min="-12" max="12" step="1" value="0"><span class="val" id="vc"></span></div>
+      <div class="sl"><label>d</label><input type="range" id="sd" min="-2" max="2" step="0.5" value="0"><span class="val" id="vd"></span></div>
+    </div>
+    <div class="formula" id="fx2"></div>
+    <canvas id="c2" width="1040" height="420"></canvas>
+    <div class="row">
+      <button class="b acc" id="anim2">▶ 단계별 변환 보기</button>
+      <label class="ck"><input type="checkbox" id="base2" checked> 기준 그래프</label>
+      <label class="ck"><input type="checkbox" id="keys2" checked> 특이점 표시</label>
+    </div>
+    <div class="info" id="read2"></div>
+    <div class="info acc" id="step2"></div>
+  </section>
+
+  <!-- ③ 성질 -->
+  <section class="panel" id="p3">
+    <h2>평행이동으로 보는 삼각함수의 성질</h2>
+    <p class="lead">강의안 ‘삼각함수의 변형’처럼, 그래프를 x축 방향으로 평행이동하면 어떤 그래프와 겹치는지 확인해요.</p>
+    <div class="row" id="pre3">
+      <button class="b sub" data-k="0">sin(π + x) = −sin x</button>
+      <button class="b sub" data-k="1">cos(π + x) = −cos x</button>
+      <button class="b sub" data-k="2">cos(x − π/2) = sin x</button>
+      <button class="b sub" data-k="3">sin(π/2 + x) = cos x</button>
+      <button class="b sub" data-k="4">cos(π/2 + x) = −sin x</button>
+      <button class="b sub" data-k="5">sin(−x) = −sin x</button>
+      <button class="b sub" data-k="6">cos(−x) = cos x</button>
+    </div>
+    <canvas id="c3" width="1040" height="380"></canvas>
+    <div class="row"><button class="b acc" id="anim3">▶ 이동 애니메이션</button></div>
+    <div class="info" id="read3"></div>
+  </section>
+
+  <!-- ④ 방정식·부등식 -->
+  <section class="panel" id="p4">
+    <h2>그래프와 단위원으로 방정식·부등식 풀기</h2>
+    <p class="lead">0 ≤ x &lt; 2π에서 그래프와 직선 y = k의 교점(방정식), 위·아래 부분(부등식)을 단위원과 함께 확인해요.</p>
+    <div class="row">
+      <div class="seg" id="f4"><button class="on" data-f="sin">sin x</button><button data-f="cos">cos x</button><button data-f="tan">tan x</button></div>
+      <div class="seg" id="r4"><button class="on" data-r="eq">=</button><button data-r="gt">&gt;</button><button data-r="lt">&lt;</button></div>
+      <div class="sl"><label>k</label><input type="range" id="sk" min="0" max="12" step="1" value="9"><span class="val" id="vk"></span></div>
+    </div>
+    <canvas id="c4" width="1040" height="400"></canvas>
+    <div class="formula" id="sol4"></div>
+    <div class="info" id="read4">강의안 예제 : sin x = √3/2, cos x &lt; 1/2 를 각각 설정해서 확인해 보세요.</div>
+  </section>
+
+  <footer class="home"><a href="trigonometric_function_graph.html">일반각·호도법과 삼각함수의 그래프</a> · <a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+const PI = Math.PI;
+// ---------- helpers ----------
+function fracPi(v){ // v in radians -> "kπ/d" string if nice
+  if (Math.abs(v) < 1e-9) return '0';
+  for (const d of [1,2,3,4,6,12]) {
+    const n = v / PI * d;
+    if (Math.abs(n - Math.round(n)) < 1e-6) {
+      let k = Math.round(n), s = k < 0 ? '−' : ''; k = Math.abs(k);
+      let num = (k === 1 ? '' : k) + 'π';
+      return s + (d === 1 ? num : num + '/' + d);
+    }
+  }
+  return (v / PI).toFixed(2) + 'π';
+}
+const NICE = [[0,'0'],[0.5,'1/2'],[Math.SQRT2/2,'√2/2'],[Math.sqrt(3)/2,'√3/2'],[1,'1'],[Math.sqrt(3),'√3'],[1/Math.sqrt(3),'√3/3']];
+function niceVal(v){
+  if (!isFinite(v) || Math.abs(v) > 1e6) return '없음';
+  for (const [x,s] of NICE){ if (Math.abs(Math.abs(v)-x) < 1e-6) return (v < 0 && x !== 0 ? '−' : '') + s; }
+  return v.toFixed(3);
+}
+function setupCanvas(cv){
+  const ctx = cv.getContext('2d'); const W = cv.width, H = cv.height;
+  const r = window.devicePixelRatio || 1;
+  cv.width = W * r; cv.height = H * r; ctx.scale(r, r); cv._W = W; cv._H = H; return ctx;
+}
+function F(f, x){ return f === 'sin' ? Math.sin(x) : f === 'cos' ? Math.cos(x) : Math.tan(x); }
+const COL = {sin:'#e0772e', cos:'#2a7fc1', tan:'#2e8b57'};
+function arrow(ctx, x1, y1, x2, y2){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const a = Math.atan2(y2-y1, x2-x1); ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-9*Math.cos(a-0.35), y2-9*Math.sin(a-0.35)); ctx.lineTo(x2-9*Math.cos(a+0.35), y2-9*Math.sin(a+0.35)); ctx.closePath(); ctx.fill(); }
+function txt(ctx, s, x, y, opt={}){ ctx.font = (opt.b?'700 ':'') + (opt.s||13) + 'px "Space Mono", "Noto Sans KR", monospace'; ctx.fillStyle = opt.c || '#1b2a36'; ctx.textAlign = opt.a || 'center'; ctx.textBaseline = opt.bl || 'middle'; ctx.fillText(s, x, y); }
+
+// a generic graph frame (x in radians)
+function Frame(cv, xmin, xmax, ymin, ymax, left, right, top, bottom){
+  return {cv, xmin, xmax, ymin, ymax, L:left, R:right, T:top, B:bottom,
+    X(x){ return this.L + (x - this.xmin) / (this.xmax - this.xmin) * (this.R - this.L); },
+    Y(y){ return this.B - (y - this.ymin) / (this.ymax - this.ymin) * (this.B - this.T); }};
+}
+function drawAxes(ctx, fr, opt={}){
+  const step = opt.step || PI/6;
+  ctx.lineWidth = 1;
+  // grid verticals at step
+  for (let k = Math.ceil(fr.xmin/step); k*step <= fr.xmax + 1e-9; k++){
+    const x = fr.X(k*step); ctx.strokeStyle = (k % (opt.major||3) === 0) ? '#cfdbe3' : '#eef3f6';
+    ctx.setLineDash(k % (opt.major||3) === 0 ? [] : [3,4]);
+    ctx.beginPath(); ctx.moveTo(x, fr.T); ctx.lineTo(x, fr.B); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (let y = Math.ceil(fr.ymin); y <= fr.ymax; y++){ if (y === 0) continue; ctx.strokeStyle = '#eef3f6'; ctx.beginPath(); ctx.moveTo(fr.L, fr.Y(y)); ctx.lineTo(fr.R, fr.Y(y)); ctx.stroke(); }
+  ctx.strokeStyle = '#1b2a36'; ctx.fillStyle = '#1b2a36'; ctx.lineWidth = 1.3;
+  arrow(ctx, fr.L - 4, fr.Y(0), fr.R + 12, fr.Y(0));
+  if (fr.xmin <= 0 && fr.xmax >= 0) arrow(ctx, fr.X(0), fr.B + 4, fr.X(0), fr.T - 10);
+  txt(ctx, opt.xl || 'x', fr.R + 20, fr.Y(0) - 10, {s:14, b:1});
+  txt(ctx, 'y', fr.X(Math.max(0, fr.xmin)) + 12, fr.T - 6, {s:14, b:1});
+  // tick labels
+  const lab = opt.labStep || PI/2;
+  for (let k = Math.ceil(fr.xmin/lab); k*lab <= fr.xmax + 1e-9; k++){ if (k === 0) continue; txt(ctx, fracPi(k*lab), fr.X(k*lab), fr.Y(0) + 15, {s:12, c:'#5c6e7a'}); }
+  txt(ctx, 'O', fr.X(0) - 10, fr.Y(0) + 13, {s:12, c:'#5c6e7a'});
+  for (let y = Math.ceil(fr.ymin); y <= fr.ymax; y++){ if (y === 0) continue; txt(ctx, String(y).replace('-', '−'), fr.X(Math.max(0, fr.xmin)) - 14, fr.Y(y), {s:12, c:'#5c6e7a'}); }
+}
+function plot(ctx, fr, g, color, lw, dash, x0, x1){
+  x0 = x0 === undefined ? fr.xmin : x0; x1 = x1 === undefined ? fr.xmax : x1;
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []);
+  ctx.save(); ctx.beginPath(); ctx.rect(fr.L - 2, fr.T - 2, fr.R - fr.L + 4, fr.B - fr.T + 4); ctx.clip();
+  ctx.beginPath(); let pen = false, prev = null; const N = 900;
+  for (let i = 0; i <= N; i++){
+    const x = x0 + (x1 - x0) * i / N, y = g(x);
+    if (!isFinite(y) || Math.abs(y) > 50 || (prev !== null && Math.abs(y - prev) > (fr.ymax - fr.ymin))) { pen = false; prev = isFinite(y) ? y : null; continue; }
+    const X = fr.X(x), Y = fr.Y(y); if (!pen) { ctx.moveTo(X, Y); pen = true; } else ctx.lineTo(X, Y); prev = y;
+  }
+  ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, c, r=4, hollow=false){ ctx.beginPath(); ctx.arc(x, y, r, 0, 2*PI); if (hollow){ ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=1.6; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } }
+
+// tabs
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === t.dataset.p));
+  redrawAll();
+});
+function segInit(id, key, cb){ const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset[key]); }); }
+
+// =========================================================
+// ① 단위원으로 그래프 그리기
+// =========================================================
+const c1 = document.getElementById('c1'), x1 = setupCanvas(c1);
+const S1 = {f:'sin', step:PI/6, theta:0, target:0, drawnTo:0, drawnFrom:0, playing:false, pts:[], neg:false};
+const CR = 118, CX = 150, CY = 210; // circle
+const fr1 = Frame(c1, -PI/2, 2*PI, -1.6, 1.6, 330, 1000, 40, 380);
+function setF1(f){ S1.f = f; fr1.ymin = f === 'tan' ? -2.6 : -1.6; fr1.ymax = f === 'tan' ? 2.6 : 1.6; reset1(); }
+function reset1(){ S1.theta = 0; S1.target = 0; S1.drawnTo = 0; S1.drawnFrom = 0; S1.pts = [[0, F(S1.f, 0)]]; S1.playing = false; S1.neg = false; draw1(); }
+function circlePoint(th){ // returns screen coords of P on circle according to mode
+  if (S1.f === 'cos') { // rotated: "x axis" points up, "y axis" points left
+    return [CX - CR * Math.sin(th), CY - CR * Math.cos(th)];
+  }
+  return [CX + CR * Math.cos(th), CY - CR * Math.sin(th)];
+}
+function draw1(){
+  const ctx = x1, W = c1._W, H = c1._H; ctx.clearRect(0, 0, W, H);
+  const f = S1.f, col = COL[f], th = S1.theta;
+  // graph scale for circle must match graph y-scale for projection (sin/cos)
+  const unit = (fr1.B - fr1.T) / (fr1.ymax - fr1.ymin); // px per 1
+  const cr = f === 'tan' ? unit : unit; // circle radius = 1 unit
+  const cy = fr1.Y(0); const cx = 150;
+  // --- circle panel ---
+  ctx.strokeStyle = '#1b2a36'; ctx.fillStyle = '#1b2a36'; ctx.lineWidth = 1.2;
+  if (f === 'cos') {
+    arrow(ctx, cx, cy + cr + 25, cx, cy - cr - 25); txt(ctx, 'x', cx + 12, cy - cr - 22, {s:14, b:1});
+    arrow(ctx, cx + cr + 20, cy, cx - cr - 25, cy); txt(ctx, 'y', cx - cr - 30, cy - 12, {s:14, b:1});
+  } else {
+    arrow(ctx, cx - cr - 20, cy, cx + cr + 30, cy); txt(ctx, 'x', cx + cr + 30, cy - 12, {s:14, b:1});
+    arrow(ctx, cx, cy + cr + 25, cx, cy - cr - 25); txt(ctx, 'y', cx + 12, cy - cr - 22, {s:14, b:1});
+  }
+  ctx.strokeStyle = '#8fa3b0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 2*PI); ctx.stroke();
+  txt(ctx, 'O', cx - 10, cy + 12, {s:12, c:'#5c6e7a'});
+  txt(ctx, '1', f === 'cos' ? cx + 10 : cx + cr + 8, f === 'cos' ? cy - cr - 8 : cy + 12, {s:12, c:'#5c6e7a'});
+  let P;
+  if (f === 'cos') P = [cx - cr*Math.sin(th), cy - cr*Math.cos(th)]; else P = [cx + cr*Math.cos(th), cy - cr*Math.sin(th)];
+  // angle arc
+  ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.5; ctx.beginPath();
+  const base = f === 'cos' ? -PI/2 : 0; // canvas angle of initial side
+  ctx.arc(cx, cy, 22, base, base - th, th > 0); ctx.stroke();
+  txt(ctx, 'θ', cx + 30*Math.cos(base - th/2), cy + 30*Math.sin(base - th/2), {s:13, c:'#c0392b', b:1});
+  // radius
+  ctx.strokeStyle = '#7a8c99'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(P[0], P[1]); ctx.stroke();
+  let projY = P[1];
+  if (f === 'tan') {
+    // tangent line x=1
+    const tx = cx + cr; ctx.strokeStyle = '#9fc9a9'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx, fr1.T); ctx.lineTo(tx, fr1.B); ctx.stroke();
+    txt(ctx, 'x=1', tx + 18, fr1.B - 8, {s:12, c:'#2e8b57'});
+    const t = Math.tan(th);
+    if (Math.abs(Math.cos(th)) > 1e-6 && Math.abs(t) < 2.6) {
+      const T = [tx, fr1.Y(t)];
+      ctx.strokeStyle = col; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(T[0], T[1]); ctx.stroke(); ctx.setLineDash([]);
+      dot(ctx, T[0], T[1], col, 5); txt(ctx, 'T(1, t)', T[0] + 32, T[1] - 10, {s:12, c:col, b:1});
+      projY = T[1];
+    } else projY = null;
+  } else {
+    // perpendicular showing the coordinate
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+    if (f === 'sin') { ctx.beginPath(); ctx.moveTo(P[0], cy); ctx.lineTo(P[0], P[1]); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(cx, P[1]); ctx.lineTo(P[0], P[1]); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, P[1]); ctx.stroke(); }
+  }
+  dot(ctx, P[0], P[1], '#1b2a36', 5); txt(ctx, 'P', P[0] + (P[0] >= cx ? 12 : -12), P[1] - 12, {s:13, b:1});
+  // --- graph panel ---
+  drawAxes(ctx, fr1, {step: S1.step, major: S1.step === PI/6 ? 3 : 2, labStep: S1.step === PI/6 ? PI/6 : PI/4});
+  // horizontal reference values
+  const refs = f === 'tan' ? [1, -1, Math.sqrt(3), -Math.sqrt(3), 1/Math.sqrt(3), -1/Math.sqrt(3)] : [1, -1, 0.5, -0.5, Math.sqrt(3)/2, -Math.sqrt(3)/2, Math.SQRT2/2, -Math.SQRT2/2];
+  ctx.setLineDash([2,5]); ctx.lineWidth = 1;
+  refs.forEach(v => { if (v < fr1.ymin || v > fr1.ymax || Math.abs(Math.abs(v)-1)<1e-9) return; ctx.strokeStyle = '#d7e2e8'; ctx.beginPath(); ctx.moveTo(fr1.L, fr1.Y(v)); ctx.lineTo(fr1.R, fr1.Y(v)); ctx.stroke(); txt(ctx, niceVal(v), fr1.L - 26, fr1.Y(v), {s:11, c:'#8a9aa5'}); });
+  ctx.setLineDash([]);
+  if (f === 'tan') { [-PI/2, PI/2, 3*PI/2].forEach(a => { ctx.strokeStyle = '#b8c7d0'; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(fr1.X(a), fr1.T); ctx.lineTo(fr1.X(a), fr1.B); ctx.stroke(); ctx.setLineDash([]); }); }
+  if (document.getElementById('ans1').checked) plot(ctx, fr1, x => F(f, x), col + '55', 2);
+  // drawn part
+  plot(ctx, fr1, x => F(f, x), col, 3, null, Math.min(S1.drawnFrom, 0), Math.max(S1.drawnTo, 0));
+  S1.pts.forEach(([a, v]) => { if (isFinite(v) && Math.abs(v) < fr1.ymax) dot(ctx, fr1.X(a), fr1.Y(v), col, 4.5); });
+  // projection line from circle to graph
+  const val = F(f, th);
+  if (projY !== null && isFinite(val) && Math.abs(val) < fr1.ymax) {
+    const gx = fr1.X(th), gy = fr1.Y(val);
+    ctx.strokeStyle = col; ctx.setLineDash([5,4]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(f === 'tan' ? cx + cr : P[0], projY); ctx.lineTo(gx, gy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, fr1.Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    dot(ctx, gx, gy, '#c0392b', 6);
+  }
+  // readouts
+  const name = f === 'sin' ? 'sin θ = (P의 y좌표)' : f === 'cos' ? 'cos θ = (P의 x좌표)' : 'tan θ = (T의 y좌표)';
+  document.getElementById('read1').innerHTML = `θ = <b>${fracPi(Math.round(th / (PI/12)) * PI/12)}</b> &nbsp;→&nbsp; ${name} = <b style="color:${col}">${f === 'tan' && Math.abs(Math.cos(th)) < 1e-6 ? '정의되지 않음' : niceVal(val)}</b>`;
+  document.getElementById('note1').innerHTML = f === 'sin' ? '점 P의 <b>높이(y좌표)</b>를 그대로 옆으로 옮기면 y = sin x의 그래프! 한 바퀴(2π)마다 같은 모양이 반복돼요 → 주기 2π, 치역 −1 ≤ y ≤ 1'
+    : f === 'cos' ? '강의안처럼 단위원을 90° 돌려 놓으면 P의 <b>x좌표</b>가 높이가 돼요. y = cos x는 y = sin x를 x축 방향으로 −π/2만큼 평행이동한 모양! 주기 2π, 치역 −1 ≤ y ≤ 1'
+    : '동경의 연장선이 직선 x=1과 만나는 점 T의 y좌표가 tan θ. θ = π/2, 3π/2에서는 만나지 않으므로 <b>점근선</b>이 생겨요. 주기 π, 치역 실수 전체';
+}
+function animateTo(target, done){
+  const startT = S1.theta, dur = 2600 / (+document.getElementById('spd1').value) * Math.abs(target - startT) / (PI/6) ;
+  const t0 = performance.now();
+  function frame(now){
+    let u = Math.min(1, (now - t0) / Math.max(dur, 1)); const th = startT + (target - startT) * u;
+    S1.theta = th; if (th >= 0) S1.drawnTo = Math.max(S1.drawnTo, th); else S1.drawnFrom = Math.min(S1.drawnFrom, th);
+    draw1();
+    if (u < 1) requestAnimationFrame(frame); else { S1.pts.push([target, F(S1.f, target)]); draw1(); done && done(); }
+  }
+  requestAnimationFrame(frame);
+}
+let busy1 = false;
+function next1(cb){
+  if (busy1) return; const lim = S1.neg ? -PI/2 : 2*PI;
+  const tgt = S1.neg ? S1.theta - S1.step : S1.theta + S1.step;
+  if ((!S1.neg && tgt > lim + 1e-9) || (S1.neg && tgt < lim - 1e-9)) { S1.playing = false; return; }
+  busy1 = true; animateTo(tgt, () => { busy1 = false; cb && cb(); });
+}
+function play1(){ S1.playing = true; (function go(){ if (!S1.playing) return; next1(() => setTimeout(go, 120)); })(); }
+document.getElementById('next1').onclick = () => { S1.playing = false; next1(); };
+document.getElementById('play1').onclick = play1;
+document.getElementById('pause1').onclick = () => S1.playing = false;
+document.getElementById('reset1').onclick = reset1;
+document.getElementById('neg1').onclick = () => { if (busy1) return; S1.playing = false; S1.neg = true; S1.theta = 0; draw1(); play1(); };
+document.getElementById('ans1').onchange = draw1;
+segInit('fsel', 'f', setF1);
+segInit('ssel', 's', s => { S1.step = PI / (+s); reset1(); });
+
+// =========================================================
+// ② 변환
+// =========================================================
+const c2 = document.getElementById('c2'), x2 = setupCanvas(c2);
+const fr2 = Frame(c2, -PI, 3*PI, -4.5, 4.5, 50, 1010, 25, 395);
+const S2 = {f:'sin', a:1, b:1, c:0, d:0, anim:null};
+const sa = document.getElementById('sa'), sb = document.getElementById('sb'), sc = document.getElementById('sc'), sd = document.getElementById('sd');
+function read2(){ S2.a = +sa.value; S2.b = +sb.value; S2.c = (+sc.value) * PI/12; S2.d = +sd.value; }
+function fmtNum(v){ return (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(v)).replace('-', '−'); }
+function formula(f, a, b, c, d){
+  let inner = (b === 1 ? '' : (b === 0.5 ? '' : fmtNum(b))) + 'x';
+  if (b === 0.5) inner = 'x/2';
+  if (Math.abs(c) > 1e-9) inner += (c > 0 ? ' + ' : ' − ') + fracPi(Math.abs(c));
+  const fa = a === 1 ? '' : a === -1 ? '−' : fmtNum(a);
+  const needPar = Math.abs(c) > 1e-9;
+  let s = `y = ${fa}${f}${needPar ? '(' + inner + ')' : ' ' + inner}`;
+  if (d) s += (d > 0 ? ' + ' : ' − ') + fmtNum(Math.abs(d));
+  return s;
+}
+function g2(f, a, b, c, d){ return x => a * F(f, b*x + c) + d; }
+function draw2(cur){
+  const ctx = x2; ctx.clearRect(0, 0, c2._W, c2._H);
+  const f = S2.f; const P = cur || S2;
+  drawAxes(ctx, fr2, {step: PI/6, major: 3, labStep: PI/2});
+  if (document.getElementById('base2').checked) plot(ctx, fr2, x => F(f, x), '#9aaab5', 2, [6,5]);
+  const g = g2(f, P.a, P.b, P.c, P.d);
+  if (f !== 'tan') { // max/min lines
+    ctx.setLineDash([3,4]); ctx.strokeStyle = '#e8b892'; ctx.lineWidth = 1;
+    [P.d + Math.abs(P.a), P.d - Math.abs(P.a)].forEach(v => { ctx.beginPath(); ctx.moveTo(fr2.L, fr2.Y(v)); ctx.lineTo(fr2.R, fr2.Y(v)); ctx.stroke(); txt(ctx, fmtNum(+v.toFixed(2)), fr2.R - 14, fr2.Y(v) - 9, {s:11, c:'#c46a28'}); });
+    ctx.setLineDash([]);
+  } else {
+    ctx.setLineDash([6,5]); ctx.strokeStyle = '#a7c9b2';
+    for (let k = -8; k <= 8; k++){ const xa = (PI/2 + k*PI - P.c) / P.b; if (xa > fr2.xmin && xa < fr2.xmax){ ctx.beginPath(); ctx.moveTo(fr2.X(xa), fr2.T); ctx.lineTo(fr2.X(xa), fr2.B); ctx.stroke(); } }
+    ctx.setLineDash([]);
+  }
+  plot(ctx, fr2, g, COL[f], 3.2);
+  if (document.getElementById('keys2').checked) {
+    // 특이점: starting point x0 = -c/b and quarter points of a period
+    const per = (f === 'tan' ? PI : 2*PI) / P.b, x0 = -P.c / P.b;
+    for (let k = -8; k <= 8; k++){ const xx = x0 + k * per / 4; if (xx < fr2.xmin || xx > fr2.xmax) continue; const yy = g(xx); if (!isFinite(yy) || Math.abs(yy) > 4.4) continue; dot(ctx, fr2.X(xx), fr2.Y(yy), '#c0392b', 3.5); }
+  }
+  txt(ctx, formula(f, P.a, P.b, P.c, P.d), fr2.R - 120, fr2.T + 14, {s:15, b:1, c:COL[f]});
+}
+function info2(){
+  const {f, a, b, c, d} = S2;
+  document.getElementById('fx2').textContent = formula(f, a, b, c, d);
+  ['a','b','c','d'].forEach(k => document.getElementById('v' + k).textContent = k === 'c' ? fracPi(S2.c) : fmtNum(S2[k]));
+  const per = (f === 'tan' ? PI : 2*PI) / b;
+  let s = `주기 : <b>${fracPi(per)}</b> &nbsp; (= ${f === 'tan' ? 'π' : '2π'} ÷ |b|)`;
+  if (f === 'tan') s += ` &nbsp;|&nbsp; 최댓값·최솟값 : <b>없음</b> &nbsp;|&nbsp; 점근선 : x = ${fracPi((PI/2 - c)/b)} + ${fracPi(PI/b)}·n`;
+  else s += ` &nbsp;|&nbsp; 최댓값 <b>${fmtNum(+(Math.abs(a) + d).toFixed(2))}</b>, 최솟값 <b>${fmtNum(+(d - Math.abs(a)).toFixed(2))}</b> &nbsp;(= ±|a| + d) &nbsp;|&nbsp; 치역 : ${fmtNum(+(d - Math.abs(a)).toFixed(2))} ≤ y ≤ ${fmtNum(+(d + Math.abs(a)).toFixed(2))}`;
+  if (Math.abs(c) > 1e-9) s += `<br>평행이동 : ${f}(${b === 1 ? '' : fmtNum(b)}x ${c > 0 ? '+' : '−'} ${fracPi(Math.abs(c))}) = ${f} ${b === 1 ? '' : fmtNum(b)}(x ${c > 0 ? '+' : '−'} ${fracPi(Math.abs(c / b))}) → x축 방향으로 <b>${fracPi(-c / b)}</b> 만큼`;
+  document.getElementById('read2').innerHTML = s;
+}
+function upd2(){ read2(); info2(); draw2(); }
+[sa, sb, sc, sd].forEach(el => el.oninput = upd2);
+segInit('f2', 'f', f => { S2.f = f; upd2(); });
+document.getElementById('base2').onchange = () => draw2();
+document.getElementById('keys2').onchange = () => draw2();
+document.querySelectorAll('[data-pre]').forEach(btn => btn.onclick = () => {
+  const [f, a, b, c, d] = btn.dataset.pre.split(','); S2.f = f;
+  document.querySelectorAll('#f2 button').forEach(x => x.classList.toggle('on', x.dataset.f === f));
+  sa.value = a; sb.value = b; sc.value = Math.round(+c / (PI/12)); sd.value = d; upd2();
+});
+document.getElementById('anim2').onclick = () => {
+  read2(); const T = {...S2}; const f = T.f;
+  const stages = [
+    [{a:1,b:1,c:0,d:0}, `기준 : y = ${f} x`],
+    [{a:1,b:T.b,c:0,d:0}, `① 주기 : y = ${f} ${T.b === 1 ? '' : fmtNum(T.b)}x → x축 방향으로 ${T.b === 1 ? '변화 없음' : (1/T.b).toFixed(2).replace(/\.?0+$/, '') + '배'} (주기 ${fracPi((f === 'tan' ? PI : 2*PI) / T.b)})`],
+    [{a:1,b:T.b,c:T.c,d:0}, `② 평행이동 : x축 방향으로 ${fracPi(-T.c / T.b)} 만큼`],
+    [{a:T.a,b:T.b,c:T.c,d:0}, `③ 실수배 : y축 방향으로 ${fmtNum(T.a)}배 ${T.a < 0 ? '(x축 대칭 포함)' : ''}`],
+    [{a:T.a,b:T.b,c:T.c,d:T.d}, `④ y축 방향으로 ${fmtNum(T.d)} 만큼 평행이동 → 완성!`]];
+  let i = 0; const box = document.getElementById('step2');
+  function go(){
+    if (i >= stages.length - 1) return;
+    const A = stages[i][0], B = stages[i+1][0]; box.innerHTML = stages[i+1][1];
+    const t0 = performance.now();
+    (function fr(now){ const u = Math.min(1, (now - t0) / 1300), e = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+      const C = {a: A.a + (B.a - A.a)*e, b: A.b + (B.b - A.b)*e, c: A.c + (B.c - A.c)*e, d: A.d + (B.d - A.d)*e};
+      draw2(C); if (u < 1) requestAnimationFrame(fr); else { i++; setTimeout(go, 700); } })(t0);
+  }
+  box.innerHTML = stages[0][1]; draw2(stages[0][0]); setTimeout(go, 600);
+};
+
+// =========================================================
+// ③ 성질
+// =========================================================
+const c3 = document.getElementById('c3'), x3 = setupCanvas(c3);
+const fr3 = Frame(c3, -2*PI, 2*PI, -1.6, 1.6, 40, 1000, 25, 355);
+const K3 = [
+  {f:'sin', sh: PI, sign:1, tgt:x => -Math.sin(x), tc:'#e66b8f', t:'y = −sin x', d:'y = sin x를 x축 방향으로 −π만큼 평행이동하면 y = sin(x+π), 이것이 y = −sin x와 겹쳐요. → sin(π+x) = −sin x'},
+  {f:'cos', sh: PI, sign:1, tgt:x => -Math.cos(x), tc:'#e66b8f', t:'y = −cos x', d:'y = cos x를 x축 방향으로 −π만큼 평행이동 → cos(π+x) = −cos x'},
+  {f:'cos', sh: -PI/2, sign:1, tgt:x => Math.sin(x), tc:'#e0772e', t:'y = sin x', d:'y = cos x를 x축 방향으로 π/2만큼 평행이동하면 y = sin x와 일치 → cos(x − π/2) = sin x  (강의안 ㉠)'},
+  {f:'sin', sh: PI/2, sign:1, tgt:x => Math.cos(x), tc:'#2a7fc1', t:'y = cos x', d:'㉠에 x 대신 π/2 + x를 대입 → sin(π/2 + x) = cos x  (강의안 ㉡)'},
+  {f:'cos', sh: PI/2, sign:1, tgt:x => -Math.sin(x), tc:'#e66b8f', t:'y = −sin x', d:'㉡에 x 대신 π/2 + x를 대입 → cos(π/2 + x) = −sin x  (강의안 ㉢)'},
+  {f:'sin', refl:true, tgt:x => -Math.sin(x), tc:'#e66b8f', t:'y = −sin x', d:'y = sin x는 원점에 대하여 대칭(기함수) → sin(−x) = −sin x'},
+  {f:'cos', refl:true, tgt:x => Math.cos(x), tc:'#2a7fc1', t:'y = cos x', d:'y = cos x는 y축에 대하여 대칭(우함수) → cos(−x) = cos x'}];
+let k3 = 0;
+function draw3(u){
+  u = u === undefined ? 1 : u; const K = K3[k3], ctx = x3; ctx.clearRect(0, 0, c3._W, c3._H);
+  drawAxes(ctx, fr3, {step: PI/6, major: 3, labStep: PI/2});
+  plot(ctx, fr3, K.tgt, K.tc + '88', 5);
+  plot(ctx, fr3, x => F(K.f, x), '#9aaab5', 2, [6,5]);
+  if (K.refl) { plot(ctx, fr3, x => F(K.f, (1 - 2*u) * x), COL[K.f], 3); }
+  else plot(ctx, fr3, x => F(K.f, x + K.sh * u), COL[K.f], 3);
+  txt(ctx, `연한 굵은 선 : ${K.t}   점선 : y = ${K.f} x`, 60, 40, {s:13, c:'#5c6e7a', a:'left'});
+  document.getElementById('read3').textContent = K.d;
+}
+document.querySelectorAll('#pre3 button').forEach(b => b.onclick = () => { document.querySelectorAll('#pre3 button').forEach(x => x.classList.toggle('sel', x === b)); k3 = +b.dataset.k; draw3(0); });
+document.getElementById('anim3').onclick = () => { const t0 = performance.now(); (function fr(now){ const u = Math.min(1, (now - t0) / 1800); draw3(u); if (u < 1) requestAnimationFrame(fr); })(t0); };
+
+// =========================================================
+// ④ 방정식·부등식
+// =========================================================
+const c4 = document.getElementById('c4'), x4 = setupCanvas(c4);
+const fr4 = Frame(c4, 0, 2*PI, -2.2, 2.2, 340, 1000, 25, 375);
+const S4 = {f:'sin', r:'eq', k:Math.sqrt(3)/2};
+const KS = { // slider index -> value list
+  sin: [-1, -Math.sqrt(3)/2, -Math.SQRT2/2, -0.5, 0, 0.5, Math.SQRT2/2, Math.sqrt(3)/2, 1, 0.3, -0.3, 0.8, 1.2],
+  tan: [-Math.sqrt(3), -1, -1/Math.sqrt(3), 0, 1/Math.sqrt(3), 1, Math.sqrt(3), 0.5, -0.5, 2, -2, 0.3, 1.5]};
+KS.cos = KS.sin;
+function kval(){ return KS[S4.f][+document.getElementById('sk').value]; }
+function draw4(){
+  const ctx = x4; ctx.clearRect(0, 0, c4._W, c4._H); const f = S4.f, k = S4.k, col = COL[f];
+  drawAxes(ctx, fr4, {step: PI/6, major: 3, labStep: PI/6});
+  const g = x => F(f, x);
+  // regions
+  if (S4.r !== 'eq') {
+    ctx.save(); ctx.beginPath(); ctx.rect(fr4.L, fr4.T, fr4.R - fr4.L, fr4.B - fr4.T); ctx.clip();
+    const N = 1200; ctx.lineWidth = 5; ctx.strokeStyle = '#c0392b';
+    for (let i = 0; i < N; i++){ const x = 2*PI*i/N, y = g(x); const ok = S4.r === 'gt' ? y > k : y < k; if (ok && isFinite(y) && !(f === 'tan' && Math.abs(Math.cos(x)) < 0.002)) { ctx.beginPath(); ctx.moveTo(fr4.X(x), fr4.Y(0)); ctx.lineTo(fr4.X(x + 2*PI/N), fr4.Y(0)); ctx.stroke(); } }
+    ctx.restore();
+  }
+  plot(ctx, fr4, g, col, 3);
+  if (f === 'tan') { ctx.setLineDash([6,5]); ctx.strokeStyle = '#a7c9b2'; [PI/2, 3*PI/2].forEach(a => { ctx.beginPath(); ctx.moveTo(fr4.X(a), fr4.T); ctx.lineTo(fr4.X(a), fr4.B); ctx.stroke(); }); ctx.setLineDash([]); }
+  ctx.strokeStyle = '#7b4bb3'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(fr4.L, fr4.Y(k)); ctx.lineTo(fr4.R, fr4.Y(k)); ctx.stroke();
+  txt(ctx, 'y = ' + niceVal(k), fr4.R - 30, fr4.Y(k) - 11, {s:13, c:'#7b4bb3', b:1});
+  // solutions
+  const sols = [];
+  for (let i = 0; i < 24000; i++){ const a = 2*PI*i/24000, b = 2*PI*(i+1)/24000; const ya = g(a) - k, yb = g(b) - k;
+    if (f === 'tan' && (Math.abs(Math.cos(a)) < 0.01 || Math.abs(Math.cos(b)) < 0.01)) continue;
+    if (ya === 0 || ya * yb < 0) { let s = ya === 0 ? a : (a + b)/2; if (!sols.some(z => Math.abs(z - s) < 1e-3)) sols.push(s); } }
+  const snap = s => { const q = Math.round(s / (PI/12)) * PI/12; return Math.abs(q - s) < 2e-3 ? q : s; };
+  const S = sols.map(snap);
+  S.forEach(s => { ctx.setLineDash([4,4]); ctx.strokeStyle = '#7b4bb3'; ctx.beginPath(); ctx.moveTo(fr4.X(s), fr4.Y(k)); ctx.lineTo(fr4.X(s), fr4.Y(0)); ctx.stroke(); ctx.setLineDash([]); dot(ctx, fr4.X(s), fr4.Y(k), '#7b4bb3', 5); txt(ctx, fracPi(s), fr4.X(s), fr4.Y(0) + 30, {s:12, b:1, c:'#7b4bb3'}); });
+  // unit circle
+  const cx = 160, cy = fr4.Y(0), cr = (fr4.B - fr4.T) / (fr4.ymax - fr4.ymin);
+  ctx.strokeStyle = '#1b2a36'; ctx.fillStyle = '#1b2a36'; ctx.lineWidth = 1.2;
+  arrow(ctx, cx - cr - 20, cy, cx + cr + 25, cy); arrow(ctx, cx, cy + cr + 20, cx, cy - cr - 25);
+  ctx.strokeStyle = '#8fa3b0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 2*PI); ctx.stroke();
+  // highlight arc for inequality
+  if (S4.r !== 'eq') { ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 6; const N = 720;
+    for (let i = 0; i < N; i++){ const a = 2*PI*i/N, y = g(a); const ok = S4.r === 'gt' ? y > k : y < k; if (ok && !(f === 'tan' && Math.abs(Math.cos(a)) < 0.004)) { ctx.beginPath(); ctx.arc(cx, cy, cr, -a, -(a + 2*PI/N), true); ctx.stroke(); } } }
+  ctx.strokeStyle = '#7b4bb3'; ctx.lineWidth = 1.6;
+  if (f === 'sin' && Math.abs(k) <= 1.2) { ctx.beginPath(); ctx.moveTo(cx - cr - 10, cy - cr*k); ctx.lineTo(cx + cr + 10, cy - cr*k); ctx.stroke(); txt(ctx, 'y=' + niceVal(k), cx + cr + 34, cy - cr*k, {s:11, c:'#7b4bb3'}); }
+  if (f === 'cos' && Math.abs(k) <= 1.2) { ctx.beginPath(); ctx.moveTo(cx + cr*k, cy - cr - 10); ctx.lineTo(cx + cr*k, cy + cr + 10); ctx.stroke(); txt(ctx, 'x=' + niceVal(k), cx + cr*k, cy + cr + 22, {s:11, c:'#7b4bb3'}); }
+  if (f === 'tan') { ctx.beginPath(); ctx.moveTo(cx + cr, fr4.T); ctx.lineTo(cx + cr, fr4.B); ctx.stroke(); dot(ctx, cx + cr, cy - cr*k, '#7b4bb3', 4); txt(ctx, 'x=1', cx + cr + 16, fr4.B - 8, {s:11, c:'#2e8b57'}); }
+  S.forEach(s => { const P = [cx + cr*Math.cos(s), cy - cr*Math.sin(s)]; ctx.strokeStyle = '#7b4bb3'; ctx.lineWidth = 1.4; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(f === 'tan' ? cx + cr : P[0], f === 'tan' ? cy - cr*k : P[1]); ctx.stroke(); ctx.setLineDash([]); dot(ctx, P[0], P[1], '#7b4bb3', 5); });
+  // text
+  const rel = S4.r === 'eq' ? '=' : S4.r === 'gt' ? '>' : '<';
+  let ans = '';
+  if (S4.r === 'eq') ans = S.length ? 'x = ' + S.map(fracPi).join(', ') : '해가 없다';
+  else {
+    // build intervals
+    const N = 4800, iv = []; let st = null;
+    for (let i = 0; i <= N; i++){ const x = 2*PI*i/N; const y = g(x); let ok = i < N && isFinite(y) && !(f === 'tan' && Math.abs(Math.cos(x)) < 1e-9) && (S4.r === 'gt' ? y > k : y < k);
+      if (ok && st === null) st = x; if (!ok && st !== null) { iv.push([st, x]); st = null; } }
+    const tanBreak = x => f === 'tan' && (Math.abs(x - PI/2) < 3e-3 || Math.abs(x - 3*PI/2) < 3e-3);
+    ans = iv.length ? iv.map(([a, b]) => { const A = snap(a), B = snap(b); const lo = A < 1e-9 ? '0 ≤ x' : fracPi(A) + ' < x'; const hi = B > 2*PI - 1e-6 ? ' < 2π' : (tanBreak(B) ? ' < ' : ' < ') + fracPi(B); return lo + hi; }).join('  또는  ') : '해가 없다';
+  }
+  document.getElementById('sol4').innerHTML = `${f} x ${rel} ${niceVal(k)} &nbsp;⟹&nbsp; <span style="color:#7b4bb3">${ans}</span>`;
+  document.getElementById('vk').textContent = niceVal(k);
+}
+function upd4(){ S4.k = kval(); draw4(); }
+document.getElementById('sk').oninput = upd4;
+segInit('f4', 'f', f => { S4.f = f; upd4(); });
+segInit('r4', 'r', r => { S4.r = r; draw4(); });
+
+function redrawAll(){ draw1(); draw2(); draw3(); draw4(); }
+reset1(); upd2(); draw3(); upd4();
+</script>
+</body>
+</html>
