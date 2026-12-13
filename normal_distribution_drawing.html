@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정규분포 그리기 (수업용) | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2a1f2b;--ink-soft:#6b5a68;--paper:#fbf7fa;--card:#fff;--line:#ecdde7;--main:#a23b72;--main-soft:#f7e3ee;--accent:#2a7fc1;--accent-soft:#dcebf7;--good:#2e8b57;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 14px 70px;}
+  h1,h2,h3{font-family:'Gothic A1',sans-serif;}
+  header.top{text-align:center;padding:18px 10px 6px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);font-size:.85rem;letter-spacing:.04em;}
+  header.top h1{font-size:1.75rem;font-weight:900;margin:6px 0;}
+  header.top p{color:var(--ink-soft);font-size:.95rem;}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 6px;}
+  .tab{border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'Gothic A1',sans-serif;}
+  .tab.on{background:var(--main);color:#fff;}
+  section.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:12px;box-shadow:0 10px 24px -18px rgba(27,42,54,.22);}
+  section.panel.on{display:block;}
+  .panel h2{font-size:1.25rem;font-weight:900;margin-bottom:6px;}
+  .lead{color:var(--ink-soft);margin-bottom:10px;font-size:.95rem;}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0;}
+  button.b{border:none;background:var(--main);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;font-size:.92rem;}
+  button.b.sub{background:#fff;color:var(--main);border:1.5px solid var(--main);}
+  button.b.acc{background:var(--accent);}
+  button.b:disabled{opacity:.45;cursor:default;}
+  .seg{display:inline-flex;border:1.5px solid var(--main);border-radius:10px;overflow:hidden;flex-wrap:wrap;}
+  .seg button{border:none;background:#fff;color:var(--main);padding:8px 13px;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;font-size:.92rem;}
+  .seg button.on{background:var(--main);color:#fff;}
+  .sl{display:flex;align-items:center;gap:8px;min-width:230px;}
+  .sl label{font-weight:700;min-width:22px;font-family:'Space Mono',monospace;}
+  .sl input{flex:1;min-width:0;accent-color:var(--main);}
+  .val{font-family:'Space Mono',monospace;font-weight:700;color:var(--main);min-width:52px;text-align:center;font-size:.92rem;}
+  .info{background:var(--main-soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.95rem;}
+  .info.acc{background:var(--accent-soft);}
+  .box{border:2px solid var(--main);border-radius:12px;padding:10px 14px;margin:10px 0;background:#fff;text-align:center;font-size:1.05rem;font-weight:700;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .cap{font-weight:700;font-size:.92rem;margin:2px 0 6px;text-align:center;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:.85rem;color:var(--ink-soft);margin:6px 0;}
+  .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+  .scroll{overflow-x:auto;}
+  table.vt{border-collapse:collapse;margin:10px auto;font-size:.95rem;}
+  table.vt td,table.vt th{border:1.5px solid var(--main);padding:5px 12px;text-align:center;min-width:54px;}
+  table.vt th{background:var(--main-soft);}
+  table.vt td.hl{background:var(--accent-soft);font-weight:700;}
+  table.tt{border-collapse:collapse;margin:8px auto;font-size:.9rem;}
+  table.tt td,table.tt th{border:1px solid var(--line);padding:4px 8px;text-align:center;min-width:44px;}
+  table.tt th{background:var(--main-soft);}
+  table.tt td.hl{background:var(--accent);color:#fff;font-weight:700;}
+  table.tt td.rowhl{background:var(--accent-soft);}
+  footer.home{text-align:center;margin-top:26px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+  label.ck{font-size:.9rem;display:inline-flex;gap:4px;align-items:center;}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.25;font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{white-space:nowrap;}
+  .rt .rr{border-top:1.5px solid currentColor;padding:0 1px;margin-left:1px;}
+  .ok{color:var(--good);font-weight:700;} .no{color:#d1495b;font-weight:700;}
+  @media (max-width:720px){
+    .grid2{grid-template-columns:1fr;}
+    header.top h1{font-size:1.45rem;}
+    .sl{min-width:100%;}
+    .tab{font-size:.84rem;padding:6px 11px;}
+    section.panel{padding:16px 12px;}
+    table.tt{font-size:.72rem;} table.tt td,table.tt th{padding:3px 2px;min-width:0;}
+    table.vt{font-size:.85rem;} table.vt td,table.vt th{padding:4px 6px;min-width:38px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">확률과 통계 · Ⅲ. 통계 · 수업용 (개념학습지 확통-11번)</div>
+    <h1>정규분포 그리기</h1>
+    <p>히스토그램이 종 모양 곡선이 되는 과정부터 표준정규분포표 읽기, 표준화, 이항분포의 근사까지 직접 움직이며 확인해요.</p>
+  </header>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="p1">① 히스토그램 → 곡선</button>
+    <button class="tab" data-p="p2">② 곡선의 성질 (m, σ)</button>
+    <button class="tab" data-p="p3">③ 표준정규분포표 읽기</button>
+    <button class="tab" data-p="p4">④ 표준화 X → Z</button>
+    <button class="tab" data-p="p5">⑤ 이항분포와 정규분포</button>
+  </div>
+
+  <section class="panel on" id="p1">
+    <h2>계급의 크기를 줄이면 곡선이 나타나요</h2>
+    <p class="lead">학부모의 하루 대화 시간을 조사한 자료예요. <b>계급의 크기</b>를 줄이고 <b>자료의 수</b>를 늘리면 도수분포다각형이 어떤 모양에 가까워지는지 보세요. (세로축은 상대도수 ÷ 계급의 크기라서 막대의 넓이의 합이 1이에요.)</p>
+    <div class="row">
+      <span style="font-weight:700">계급의 크기</span>
+      <div class="seg" id="w1"><button data-w="4">4분</button><button class="on" data-w="2">2분</button><button data-w="1">1분</button><button data-w="0.5">0.5분</button><button data-w="0.25">0.25분</button></div>
+      <span style="font-weight:700">자료의 수</span>
+      <div class="seg" id="n1"><button class="on" data-n="300">300명</button><button data-n="3000">3000명</button><button data-n="30000">30000명</button></div>
+    </div>
+    <div class="row">
+      <label class="ck"><input type="checkbox" id="poly1" checked> 도수분포다각형</label>
+      <label class="ck"><input type="checkbox" id="curve1"> 정규분포곡선(정답 곡선)</label>
+    </div>
+    <canvas id="c1"></canvas>
+    <div class="info" id="read1"></div>
+  </section>
+
+  <section class="panel" id="p2">
+    <h2>정규분포곡선 y = f(x) 의 성질</h2>
+    <div class="box" id="fx2"></div>
+    <div class="row">
+      <div class="sl"><label>m</label><input type="range" id="m2" min="40" max="60" step="1" value="50"><span class="val" id="vm2"></span></div>
+      <div class="sl"><label>σ</label><input type="range" id="s2" min="2" max="8" step="0.5" value="4"><span class="val" id="vs2"></span></div>
+    </div>
+    <div class="row">
+      <label class="ck"><input type="checkbox" id="cmp2"> 비교 곡선(점선) 보기</label>
+      <div class="seg" id="cm2"><button class="on" data-c="m">σ는 같고 m이 달라요</button><button data-c="s">m은 같고 σ가 달라요</button></div>
+      <label class="ck"><input type="checkbox" id="fill2" checked> 곡선과 x축 사이 넓이 칠하기</label>
+    </div>
+    <canvas id="c2"></canvas>
+    <div class="info" id="read2"></div>
+    <h3 style="margin:14px 0 4px">보기&gt; 평균이 가장 큰 것, 표준편차가 가장 큰 것은?</h3>
+    <canvas id="c2q"></canvas>
+    <div class="row"><span style="font-weight:700">평균이 가장 큰 것</span><div class="seg" id="qm"><button data-k="1">(1)</button><button data-k="2">(2)</button><button data-k="3">(3)</button><button data-k="4">(4)</button></div>
+      <span style="font-weight:700">표준편차가 가장 큰 것</span><div class="seg" id="qs"><button data-k="1">(1)</button><button data-k="2">(2)</button><button data-k="3">(3)</button><button data-k="4">(4)</button></div></div>
+    <div class="info acc" id="qr">각각 하나씩 골라 보세요.</div>
+  </section>
+
+  <section class="panel" id="p3">
+    <h2>표준정규분포표 읽는 법</h2>
+    <p class="lead">표준정규분포 N(0, 1)의 표에는 <b>P(0 ≤ Z ≤ z)</b> 값이 들어 있어요. z를 움직여 표의 어느 칸을 읽는지 확인하세요.</p>
+    <div class="row"><div class="sl"><label>z</label><input type="range" id="z3" min="0" max="3.49" step="0.01" value="1.32"><span class="val" id="vz3"></span></div></div>
+    <canvas id="c3a"></canvas>
+    <div class="scroll"><div id="tb3"></div></div>
+    <div class="info" id="read3a"></div>
+    <h3 style="margin:16px 0 4px">대칭을 이용해 확률 구하기</h3>
+    <div class="row">
+      <div class="seg" id="md3"><button class="on" data-m="le">P(Z ≤ b)</button><button data-m="ge">P(Z ≥ a)</button><button data-m="bt">P(a ≤ Z ≤ b)</button></div>
+      <button class="b sub" data-pre="le,0,1">예제1(1) P(Z≤1)</button>
+      <button class="b sub" data-pre="bt,-2,0.5">예제1(2) P(−2≤Z≤0.5)</button>
+      <button class="b sub" data-pre="ge,1.5,0">P(Z≥1.5)</button>
+    </div>
+    <div class="row">
+      <div class="sl" id="swa"><label>a</label><input type="range" id="a3" min="-3" max="3" step="0.05" value="-2"><span class="val" id="va3"></span></div>
+      <div class="sl" id="swb"><label>b</label><input type="range" id="b3" min="-3" max="3" step="0.05" value="0.5"><span class="val" id="vb3"></span></div>
+    </div>
+    <canvas id="c3b"></canvas>
+    <div class="box" id="calc3"></div>
+    <div class="info acc" id="read3b"></div>
+  </section>
+
+  <section class="panel" id="p4">
+    <h2>X가 정규분포를 따르면 Z = (X − m)/σ 는 표준정규분포</h2>
+    <div class="row">
+      <div class="seg" id="pr4">
+        <button class="on" data-i="0">예제2 &nbsp;N(70, 5²)</button>
+        <button data-i="1">예제3 &nbsp;N(1500, 50²)</button>
+        <button data-i="2">기출 &nbsp;N(68, 10²)</button>
+        <button data-i="3">연습 &nbsp;N(50, 8²)</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="sl"><label>a</label><input type="range" id="a4" min="0" max="1" step="0.1" value="0"><span class="val" id="va4"></span></div>
+      <div class="sl"><label>b</label><input type="range" id="b4" min="0" max="1" step="0.1" value="0"><span class="val" id="vb4"></span></div>
+    </div>
+    <div class="cap" id="capx4"></div>
+    <canvas id="c4a"></canvas>
+    <div class="cap" style="margin-top:8px">표준정규분포 N(0, 1) — 같은 넓이예요</div>
+    <canvas id="c4b"></canvas>
+    <div class="box" id="calc4"></div>
+    <div class="info" id="read4"></div>
+    <div class="info acc" id="ez4"></div>
+  </section>
+
+  <section class="panel" id="p5">
+    <h2>n이 충분히 크면 B(n, p) ≈ N(np, npq)</h2>
+    <p class="lead">이항분포의 막대그래프(점)와 평균 np, 분산 npq인 정규분포곡선을 겹쳐 봐요. n과 p를 바꾸면서 곡선이 얼마나 잘 맞는지 보세요.</p>
+    <div class="row">
+      <button class="b sub" data-pre="10,0.1667,0">B(10, 1/6)</button>
+      <button class="b sub" data-pre="25,0.1667,0">B(25, 1/6)</button>
+      <button class="b sub" data-pre="50,0.1667,0">B(50, 1/6)</button>
+      <button class="b sub" data-pre="50,0.2,0">B(50, 1/5)</button>
+      <button class="b sub" data-pre="150,0.6,99">예제4 &nbsp;B(150, 3/5), X≥99</button>
+    </div>
+    <div class="row">
+      <div class="sl"><label>n</label><input type="range" id="n5" min="5" max="150" step="1" value="50"><span class="val" id="vn5"></span></div>
+      <div class="sl"><label>p</label><input type="range" id="p5" min="0.05" max="0.95" step="0.01" value="0.2"><span class="val" id="vp5"></span></div>
+    </div>
+    <div class="row">
+      <label class="ck"><input type="checkbox" id="curve5" checked> 정규분포곡선 겹치기</label>
+      <label class="ck"><input type="checkbox" id="tail5"> P(X ≥ k) 구하기</label>
+      <div class="sl" id="swk"><label>k</label><input type="range" id="k5" min="0" max="150" step="1" value="99"><span class="val" id="vk5"></span></div>
+    </div>
+    <canvas id="c5"></canvas>
+    <div class="info" id="read5"></div>
+    <div class="info acc" id="tail5r" style="display:none"></div>
+  </section>
+
+  <footer class="home"><a href="probability_distribution.html">확률분포 (이항분포·정규분포)</a> · <a href="statistical_estimation.html">통계적 추정</a> · <a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+const PI = Math.PI;
+function $(id){ return document.getElementById(id); }
+function fmt(v, d){ d = d === undefined ? 2 : d; let r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); if (Object.is(r, -0)) r = 0; return String(r).replace('-', '−'); }
+// canvas fit: logical size follows container width (crisp on retina, readable text on phones)
+function fit(cv, asp, aspM){
+  const W = Math.max(260, Math.floor(cv.clientWidth || cv.parentElement.clientWidth || 600));
+  const a = (W < 520 && aspM) ? aspM : asp;
+  const H = Math.round(W * a), r = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(r, 0, 0, r, 0, 0); cv._W = W; cv._H = H; return ctx;
+}
+function Fr(L, R, T, B, x0, x1, y0, y1){
+  return {L:L, R:R, T:T, B:B, x0:x0, x1:x1, y0:y0, y1:y1,
+    X:function(x){ return L + (x - x0) / (x1 - x0) * (R - L); },
+    Y:function(y){ return B - (y - y0) / (y1 - y0) * (B - T); }};
+}
+function niceStep(span, n){ const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function line(ctx, x1, y1, x2, y2, col, lw, dash){ ctx.save(); ctx.strokeStyle = col || '#1b2a36'; ctx.lineWidth = lw || 1; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function arrow(ctx, x1, y1, x2, y2){ ctx.save(); ctx.strokeStyle = '#1b2a36'; ctx.fillStyle = '#1b2a36'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 8 * Math.cos(a - 0.35), y2 - 8 * Math.sin(a - 0.35)); ctx.lineTo(x2 - 8 * Math.cos(a + 0.35), y2 - 8 * Math.sin(a + 0.35)); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function txt(ctx, s, x, y, o){ o = o || {}; ctx.save(); ctx.font = (o.b ? '700 ' : '500 ') + (o.s || 12) + 'px "Noto Sans KR", sans-serif'; ctx.fillStyle = o.c || '#1b2a36'; ctx.textAlign = o.a || 'center'; ctx.textBaseline = o.bl || 'middle'; ctx.fillText(s, x, y); ctx.restore(); }
+function dot(ctx, x, y, c, r, hollow){ r = r || 3.4; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); if (hollow){ ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } ctx.restore(); }
+// grid + axes. o.sx, o.sy: tick steps; o.noY: no y axis; o.xlab / o.ylab
+function axes(ctx, fr, o){
+  o = o || {};
+  const sx = o.sx || niceStep(fr.x1 - fr.x0, 8), sy = o.sy || niceStep(fr.y1 - fr.y0, 6);
+  ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = '#e8eff3';
+  for (let k = Math.ceil(fr.x0 / sx - 1e-9); k * sx <= fr.x1 + 1e-9; k++){ const x = fr.X(k * sx); ctx.beginPath(); ctx.moveTo(x, fr.T); ctx.lineTo(x, fr.B); ctx.stroke(); }
+  if (!o.noGridY) for (let k = Math.ceil(fr.y0 / sy - 1e-9); k * sy <= fr.y1 + 1e-9; k++){ const y = fr.Y(k * sy); ctx.beginPath(); ctx.moveTo(fr.L, y); ctx.lineTo(fr.R, y); ctx.stroke(); }
+  ctx.restore();
+  const ay = (fr.y0 < 0 && fr.y1 > 0) ? fr.Y(0) : fr.B, ax = (fr.x0 < 0 && fr.x1 > 0) ? fr.X(0) : fr.L;
+  if (!o.noX) arrow(ctx, fr.L - 4, ay, fr.R + 10, ay);
+  if (!o.noY) arrow(ctx, ax, fr.B + 4, ax, fr.T - 8);
+  if (!o.noX) txt(ctx, o.xlab || 'x', fr.R + 10, ay - 11, {b:1, s:13});
+  if (!o.noY) txt(ctx, o.ylab || 'y', ax + 11, fr.T - 9, {b:1, s:13});
+  if (!o.noTicks){
+    for (let k = Math.ceil(fr.x0 / sx - 1e-9); k * sx <= fr.x1 + 1e-9; k++){ if (Math.abs(k) < 1e-9) continue; if (o.skipX && o.skipX(k * sx)) continue; if (!o.noX) txt(ctx, fmt(k * sx, 3), fr.X(k * sx), ay + 12, {s:11, c:'#5c6e7a'}); }
+    if (!o.noY) for (let k = Math.ceil(fr.y0 / sy - 1e-9); k * sy <= fr.y1 + 1e-9; k++){ if (Math.abs(k) < 1e-9) continue; txt(ctx, fmt(k * sy, 3), ax - 8, fr.Y(k * sy), {s:11, c:'#5c6e7a', a:'right'}); }
+    if (!o.noX && !o.noY) txt(ctx, 'O', ax - 8, ay + 11, {s:11, c:'#5c6e7a', a:'right'});
+  }
+}
+// plot with exact clipping to the frame (no value clamps)
+function plotFn(ctx, fr, g, col, lw, o){
+  o = o || {}; ctx.save(); ctx.beginPath(); ctx.rect(fr.L, fr.T, fr.R - fr.L, fr.B - fr.T); ctx.clip();
+  ctx.strokeStyle = col; ctx.lineWidth = lw || 2.4; ctx.lineJoin = 'round'; ctx.setLineDash(o.dash || []);
+  const a = o.a === undefined ? fr.x0 : o.a, b = o.b === undefined ? fr.x1 : o.b, N = o.N || 800; ctx.beginPath(); let pen = false;
+  for (let i = 0; i <= N; i++){ const x = a + (b - a) * i / N, y = g(x); if (!isFinite(y)){ pen = false; continue; } const X = fr.X(x), Y = fr.Y(y); if (!pen){ ctx.moveTo(X, Y); pen = true; } else ctx.lineTo(X, Y); }
+  ctx.stroke(); ctx.restore();
+}
+function tabsInit(redraw){
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t){ t.onclick = function(){ tabs.forEach(function(x){ x.classList.toggle('on', x === t); }); document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.id === t.dataset.p); }); redraw(); }; });
+}
+function segInit(id, key, cb){ const el = $(id); el.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ el.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); }); cb(b.dataset[key]); }; }); }
+function debounce(fn, ms){ let t; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
+// standard normal helpers (series, ~1e-15 accuracy)
+function pdfN(z){ return Math.exp(-z * z / 2) / Math.sqrt(2 * PI); }
+function phi0(z){ // P(0 <= Z <= z) for z >= 0 ; odd for negative
+  const s = z < 0 ? -1 : 1, a = Math.abs(z); let term = a, sum = a;
+  for (let n = 1; n < 200; n++){ term *= a * a / (2 * n + 1); sum += term; if (term < 1e-17) break; }
+  return s * pdfN(a) * sum;
+}
+function Phi(z){ return 0.5 + phi0(z); }
+function tbl(z){ return Math.round(phi0(Math.abs(z)) * 1e4 + 1e-9) / 1e4; } // textbook-table value P(0<=Z<=|z|), 4 decimals
+
+const C_MAIN = '#a23b72', C_BLUE = '#2a7fc1', C_GOLD = 'rgba(246,201,69,.6)', C_GOLD_S = '#d9a21b';
+const FRH = function(n, d){ return '<span class="fr"><span>' + n + '</span><span>' + d + '</span></span>'; };
+const SQ = function(s){ return '<span class="rt">√<span class="rr">' + s + '</span></span>'; };
+function clampText(x, W, pad){ return Math.max(pad, Math.min(W - pad, x)); }
+function pdfG(x, m, s){ const z = (x - m) / s; return Math.exp(-z * z / 2) / (s * Math.sqrt(2 * PI)); }
+function f4(v){ return v.toFixed(4); }
+function r2(v){ return Math.round(v * 100) / 100; }
+function shade(ctx, fr, g, a, b, col){
+  ctx.save(); ctx.beginPath(); ctx.rect(fr.L, fr.T, fr.R - fr.L, fr.B - fr.T); ctx.clip();
+  const xa = Math.max(a, fr.x0), xb = Math.min(b, fr.x1); if (xb <= xa){ ctx.restore(); return; }
+  ctx.beginPath(); ctx.moveTo(fr.X(xa), fr.Y(0));
+  for (let i = 0; i <= 160; i++){ const x = xa + (xb - xa) * i / 160; ctx.lineTo(fr.X(x), fr.Y(g(x))); }
+  ctx.lineTo(fr.X(xb), fr.Y(0)); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+}
+
+// ============================================================ ① 히스토그램 → 곡선
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const DATA = (function(){ const rnd = mulberry32(20261213), d = []; for (let i = 0; i < 30000; i++){ const u = rnd() || 1e-12, v = rnd(); d.push(45 + 3 * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * PI * v)); } return d; })();
+const S1 = {w:2, n:300};
+function draw1(){
+  const cv = $('c1'), ctx = fit(cv, 0.46, 0.8), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const X0 = 33, X1 = 57, w = S1.w, N = S1.n, nb = Math.round((X1 - X0) / w), cnt = new Array(nb).fill(0);
+  for (let i = 0; i < N; i++){ const k = Math.floor((DATA[i] - X0) / w); if (k >= 0 && k < nb) cnt[k]++; }
+  const dens = cnt.map(function(c){ return c / (N * w); });
+  const peak = Math.max(Math.max.apply(null, dens), pdfG(45, 45, 3)) * 1.18;
+  const fr = Fr(50, W - 20, 22, H - 30, X0, X1, 0, peak);
+  axes(ctx, fr, {sx:3, sy:niceStep(peak, 5), xlab:'분', ylab:''});
+  txt(ctx, '상대도수 ÷ 계급의 크기', fr.L + 24, fr.T - 8, {s:11, c:'#5c6e7a', a:'left'});
+  ctx.save(); ctx.fillStyle = 'rgba(162,59,114,.22)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = nb > 60 ? 0.6 : 1;
+  for (let i = 0; i < nb; i++){ if (!cnt[i]) continue; const x1 = fr.X(X0 + i * w), x2 = fr.X(X0 + (i + 1) * w), y = fr.Y(dens[i]); ctx.fillRect(x1, y, x2 - x1, fr.B - y); ctx.strokeRect(x1, y, x2 - x1, fr.B - y); }
+  ctx.restore();
+  if ($('poly1').checked){
+    ctx.save(); ctx.strokeStyle = C_MAIN; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(fr.X(X0 - w / 2 + 0 * w), fr.Y(0)); ctx.lineTo(fr.X(X0 + w / 2), fr.Y(dens[0]));
+    for (let i = 1; i < nb; i++) ctx.lineTo(fr.X(X0 + (i + 0.5) * w), fr.Y(dens[i]));
+    ctx.lineTo(fr.X(X1 + w / 2 - w / 2 + w / 2), fr.Y(0)); ctx.stroke(); ctx.restore();
+  }
+  if ($('curve1').checked) plotFn(ctx, fr, function(x){ return pdfG(x, 45, 3); }, C_BLUE, 2.4, {dash:[7, 5]});
+  const area = dens.reduce(function(a, d){ return a + d * w; }, 0);
+  let msg = '계급의 크기 <b>' + w + '분</b> · 자료 <b>' + N.toLocaleString() + '개</b> · 막대의 넓이의 합 ≈ <b>' + area.toFixed(3) + '</b> (상대도수의 총합 1)';
+  if (w <= 0.5 && N >= 3000) msg += '<br>계급의 크기가 충분히 작고 자료가 많으면 도수분포다각형은 <b>좌우대칭인 매끄러운 종 모양 곡선</b>에 가까워져요. 이 곡선이 정규분포곡선이에요.';
+  else msg += '<br>계급의 크기를 줄이고 자료의 수를 늘려 보세요.';
+  $('read1').innerHTML = msg;
+}
+segInit('w1', 'w', function(v){ S1.w = parseFloat(v); draw1(); });
+segInit('n1', 'n', function(v){ S1.n = parseInt(v, 10); draw1(); });
+$('poly1').onchange = draw1; $('curve1').onchange = draw1;
+
+// ============================================================ ② 성질
+const S2 = {m:50, s:4, cmp:false, cm:'m', fill:true, qm:0, qs:0};
+const QC = [{m:40, s:4, c:'#2a7fc1'}, {m:47, s:2, c:'#2e8b57'}, {m:53, s:6, c:'#e0772e'}, {m:60, s:3, c:C_MAIN}];
+function formula2(){
+  const ex = '<span style="display:inline-flex;align-items:center;gap:2px">−' + FRH('(x−m)²', '2σ²') + '</span>';
+  $('fx2').innerHTML = 'f(x) = ' + FRH('1', 'σ' + SQ('2π')) + ' e<sup style="font-size:.9em;vertical-align:.7em;line-height:1">' + ex + '</sup>';
+}
+function draw2(){
+  const cv = $('c2'), ctx = fit(cv, 0.42, 0.75), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const m = S2.m, s = S2.s; $('vm2').textContent = m; $('vs2').textContent = fmt(s, 1);
+  const fr = Fr(54, W - 20, 22, H - 28, 25, 75, 0, 0.22);
+  axes(ctx, fr, {sx:5, sy:0.05, skipX:function(x){ return false; }});
+  if (S2.fill) shade(ctx, fr, function(x){ return pdfG(x, m, s); }, 25, 75, 'rgba(246,201,69,.45)');
+  let m2 = m, s2 = s;
+  if (S2.cmp){ if (S2.cm === 'm') m2 = m + 8; else s2 = s >= 5 ? s - 3 : s + 3; plotFn(ctx, fr, function(x){ return pdfG(x, m2, s2); }, C_BLUE, 2.4, {dash:[7, 5]}); line(ctx, fr.X(m2), fr.T, fr.X(m2), fr.B, C_BLUE, 1, [3, 4]); }
+  plotFn(ctx, fr, function(x){ return pdfG(x, m, s); }, C_MAIN, 3);
+  line(ctx, fr.X(m), fr.T, fr.X(m), fr.B, C_MAIN, 1.2, [6, 4]);
+  const pk = pdfG(m, m, s); dot(ctx, fr.X(m), fr.Y(pk), C_MAIN, 3.6);
+  txt(ctx, 'x = ' + m, fr.X(m), fr.B + 14 + 10, {s:12, b:1, c:C_MAIN});
+  txt(ctx, '최댓값 ' + pk.toFixed(3), clampText(fr.X(m) + 10, W, 50), fr.Y(pk) - 12, {s:12, b:1, c:C_MAIN, a:S2.m > 56 ? 'right' : 'left'});
+  let area = 0; const a0 = m - 10 * s, a1 = m + 10 * s, K = 4000; for (let i = 0; i < K; i++){ const x = a0 + (i + 0.5) * (a1 - a0) / K; area += pdfG(x, m, s) * (a1 - a0) / K; }
+  let h = '<b>성질</b> ① 직선 <b>x=' + m + '</b> 에 대칭 &nbsp;② 곡선과 x축 사이의 넓이 = <b>' + area.toFixed(3) + '</b> (σ가 달라져도 항상 1)<br>③ x=m 일 때 최댓값 ' + FRH('1', 'σ' + SQ('2π')) + ' ≈ <b>' + pk.toFixed(3) + '</b> &nbsp;④ x축을 점근선으로 하며 좌우로 갈수록 0에 가까워져요';
+  if (S2.cmp) h += '<br>' + (S2.cm === 'm' ? '<b>σ가 같고 m이 다르면</b> 모양은 똑같고 대칭축의 위치만 바뀌어요 (m: ' + m + ' → ' + m2 + ').' : '<b>m이 같고 σ가 다르면</b> 대칭축은 그대로이고, σ가 클수록 가운데 부분이 낮아지고 양쪽으로 넓게 퍼져요 (σ: ' + fmt(s, 1) + ' → ' + fmt(s2, 1) + '). σ가 작으면 평균 가까이에 몰려 있어요.');
+  $('read2').innerHTML = h;
+  // quiz canvas
+  const cq = $('c2q'), cx = fit(cq, 0.3, 0.55), Wq = cq._W, Hq = cq._H; cx.clearRect(0, 0, Wq, Hq);
+  const fq = Fr(20, Wq - 20, 18, Hq - 20, 25, 75, 0, 0.22);
+  axes(cx, fq, {noTicks:true, noGridY:true});
+  QC.forEach(function(c, i){ plotFn(cx, fq, function(x){ return pdfG(x, c.m, c.s); }, c.c, 2.6); txt(cx, '(' + (i + 1) + ')', fq.X(c.m), fq.Y(pdfG(c.m, c.m, c.s)) - 11, {s:13, b:1, c:c.c}); });
+}
+function quizCheck(){
+  const a = S2.qm, b = S2.qs, el = $('qr');
+  if (!a || !b){ el.innerHTML = a || b ? '나머지 하나도 골라 보세요.' : '각각 하나씩 골라 보세요.'; return; }
+  const okM = a === 4, okS = b === 3;
+  el.innerHTML = '평균: ' + (okM ? '<span class="ok">정답 (4)</span>' : '<span class="no">다시 생각해 보세요</span>') + ' &nbsp;|&nbsp; 표준편차: ' + (okS ? '<span class="ok">정답 (3)</span>' : '<span class="no">다시 생각해 보세요</span>')
+    + '<br><span style="color:var(--ink-soft)">평균 = 대칭축의 위치(가장 오른쪽에 있는 곡선), 표준편차 = 퍼진 정도(가장 낮고 넓게 퍼진 곡선)</span>';
+}
+$('m2').oninput = function(){ S2.m = parseInt(this.value, 10); draw2(); };
+$('s2').oninput = function(){ S2.s = parseFloat(this.value); draw2(); };
+$('cmp2').onchange = function(){ S2.cmp = this.checked; draw2(); };
+$('fill2').onchange = function(){ S2.fill = this.checked; draw2(); };
+segInit('cm2', 'c', function(v){ S2.cm = v; if (!S2.cmp){ S2.cmp = true; $('cmp2').checked = true; } draw2(); });
+segInit('qm', 'k', function(v){ S2.qm = parseInt(v, 10); quizCheck(); });
+segInit('qs', 'k', function(v){ S2.qs = parseInt(v, 10); quizCheck(); });
+document.querySelectorAll('#qm button, #qs button').forEach(function(b){ b.classList.remove('on'); });
+
+// ============================================================ ③ 표 읽기 + 대칭
+const S3 = {z:1.32, mode:'bt', a:-2, b:0.5};
+function stdFrame(ctx, W, H){ const fr = Fr(30, W - 24, 22, H - 28, -4, 4, 0, 0.45); axes(ctx, fr, {sx:1, sy:0.1, noGridY:true, noTicks:false, skipX:function(){ return false; }}); return fr; }
+function drawStd3a(){
+  const cv = $('c3a'), ctx = fit(cv, 0.4, 0.7), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const fr = Fr(30, W - 24, 22, H - 28, -4, 4, 0, 0.45); axes(ctx, fr, {sx:1, sy:1, noGridY:true, noY:false, skipX:function(){ return false; }});
+  const z = S3.z; shade(ctx, fr, pdfN, 0, z, C_GOLD); plotFn(ctx, fr, pdfN, C_MAIN, 2.8);
+  line(ctx, fr.X(z), fr.Y(pdfN(z)), fr.X(z), fr.Y(0), C_GOLD_S, 1.5, [4, 3]); txt(ctx, 'z=' + z.toFixed(2), fr.X(z), fr.Y(0) + 24, {s:12, b:1, c:C_GOLD_S});
+  txt(ctx, 'P(0 ≤ Z ≤ z)', fr.X(z / 2), fr.Y(0.1), {s:12, b:1, c:'#7a5a00'});
+  $('vz3').textContent = z.toFixed(2);
+  // table rows
+  const zi = Math.round(z * 100), ri = Math.floor(zi / 10), ci = zi % 10;
+  const rs = Math.min(Math.max(ri - 2, 0), 30), rows = [rs, rs + 1, rs + 2, rs + 3, rs + 4];
+  let t = '<table class="tt"><tr><th>z</th>'; for (let c = 0; c < 10; c++) t += '<th' + (c === ci ? ' style="background:var(--accent);color:#fff"' : '') + '>0.0' + c + '</th>'; t += '</tr>';
+  rows.forEach(function(r){ t += '<tr><th' + (r === ri ? ' style="background:var(--accent);color:#fff"' : '') + '>' + (r / 10).toFixed(1) + '</th>'; for (let c = 0; c < 10; c++){ const v = tbl((r * 10 + c) / 100); t += '<td class="' + (r === ri && c === ci ? 'hl' : r === ri ? 'rowhl' : '') + '">' + f4(v) + '</td>'; } t += '</tr>'; });
+  $('tb3').innerHTML = t + '</table>';
+  $('read3a').innerHTML = 'z = ' + z.toFixed(2) + ' → 표의 <b>' + (ri / 10).toFixed(1) + '</b> 행, <b>0.0' + ci + '</b> 열 &nbsp;⇒&nbsp; <b>P(0 ≤ Z ≤ ' + z.toFixed(2) + ') = ' + f4(tbl(z)) + '</b>' + (zi === 132 ? ' &nbsp;(강의안의 예: 1.3행, 0.02열 → 0.4066)' : '');
+}
+// interval probability by symmetry (table values); returns {html, val}
+function intervalCalc(mode, a, b){
+  const T = function(v){ return tbl(v); }, S = function(v){ return v.toFixed(2).replace('-', '−'); };
+  let html, val;
+  if (mode === 'le'){
+    if (b >= 0){ val = 0.5 + T(b); html = 'P(Z ≤ ' + S(b) + ') = P(Z ≤ 0) + P(0 ≤ Z ≤ ' + S(b) + ') = 0.5 + ' + f4(T(b)) + ' = <b>' + f4(val) + '</b>'; }
+    else { val = 0.5 - T(b); html = 'P(Z ≤ ' + S(b) + ') = P(Z ≥ ' + S(-b) + ') = 0.5 − P(0 ≤ Z ≤ ' + S(-b) + ') = 0.5 − ' + f4(T(b)) + ' = <b>' + f4(val) + '</b>'; }
+  } else if (mode === 'ge'){
+    if (a >= 0){ val = 0.5 - T(a); html = 'P(Z ≥ ' + S(a) + ') = P(Z ≥ 0) − P(0 ≤ Z ≤ ' + S(a) + ') = 0.5 − ' + f4(T(a)) + ' = <b>' + f4(val) + '</b>'; }
+    else { val = 0.5 + T(a); html = 'P(Z ≥ ' + S(a) + ') = P(' + S(a) + ' ≤ Z ≤ 0) + P(Z ≥ 0) = P(0 ≤ Z ≤ ' + S(-a) + ') + 0.5 = ' + f4(T(a)) + ' + 0.5 = <b>' + f4(val) + '</b>'; }
+  } else {
+    if (a < 0 && b > 0){ val = T(a) + T(b); html = 'P(' + S(a) + ' ≤ Z ≤ ' + S(b) + ') = P(' + S(a) + ' ≤ Z ≤ 0) + P(0 ≤ Z ≤ ' + S(b) + ') = P(0 ≤ Z ≤ ' + S(-a) + ') + P(0 ≤ Z ≤ ' + S(b) + ') = ' + f4(T(a)) + ' + ' + f4(T(b)) + ' = <b>' + f4(val) + '</b>'; }
+    else if (a === 0){ val = T(b); html = 'P(0 ≤ Z ≤ ' + S(b) + ') = <b>' + f4(val) + '</b> (표에서 바로 읽어요)'; }
+    else if (b === 0){ val = T(a); html = 'P(' + S(a) + ' ≤ Z ≤ 0) = P(0 ≤ Z ≤ ' + S(-a) + ') = <b>' + f4(val) + '</b>'; }
+    else if (a >= 0){ val = T(b) - T(a); html = 'P(' + S(a) + ' ≤ Z ≤ ' + S(b) + ') = P(0 ≤ Z ≤ ' + S(b) + ') − P(0 ≤ Z ≤ ' + S(a) + ') = ' + f4(T(b)) + ' − ' + f4(T(a)) + ' = <b>' + f4(val) + '</b>'; }
+    else { val = T(a) - T(b); html = 'P(' + S(a) + ' ≤ Z ≤ ' + S(b) + ') = P(0 ≤ Z ≤ ' + S(-a) + ') − P(0 ≤ Z ≤ ' + S(-b) + ') = ' + f4(T(a)) + ' − ' + f4(T(b)) + ' = <b>' + f4(val) + '</b>'; }
+  }
+  return {html:html, val:val};
+}
+function drawStd3b(){
+  const cv = $('c3b'), ctx = fit(cv, 0.4, 0.7), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const fr = Fr(30, W - 24, 22, H - 28, -4, 4, 0, 0.45); axes(ctx, fr, {sx:1, sy:1, noGridY:true});
+  const md = S3.mode, a = S3.a, b = S3.b; $('va3').textContent = fmt(a, 2); $('vb3').textContent = fmt(b, 2);
+  $('swa').style.display = md === 'le' ? 'none' : ''; $('swb').style.display = md === 'ge' ? 'none' : '';
+  const lo = md === 'le' ? -4 : a, hi = md === 'ge' ? 4 : b;
+  shade(ctx, fr, pdfN, lo, hi, C_GOLD); plotFn(ctx, fr, pdfN, C_MAIN, 2.8);
+  if (md !== 'le'){ line(ctx, fr.X(a), fr.Y(pdfN(a)), fr.X(a), fr.Y(0), C_GOLD_S, 1.5, [4, 3]); txt(ctx, 'a=' + fmt(a, 2), fr.X(a), fr.Y(0) + 24, {s:12, b:1, c:C_GOLD_S}); }
+  if (md !== 'ge'){ line(ctx, fr.X(b), fr.Y(pdfN(b)), fr.X(b), fr.Y(0), C_GOLD_S, 1.5, [4, 3]); txt(ctx, 'b=' + fmt(b, 2), fr.X(b), fr.Y(0) + 24, {s:12, b:1, c:C_GOLD_S}); }
+  line(ctx, fr.X(0), fr.Y(0.43), fr.X(0), fr.Y(0), '#9db2bf', 1, [3, 3]); txt(ctx, '대칭축 z=0', fr.X(0) - 10, fr.T - 8, {s:11, c:'#5c6e7a', a:'right'});
+  const r = intervalCalc(md, r2(a), r2(b));
+  $('calc3').innerHTML = r.html;
+  $('read3b').innerHTML = '표준정규분포곡선은 직선 <b>z=0</b>에 대칭이라서 &nbsp;P(Z ≤ 0) = P(Z ≥ 0) = 0.5, &nbsp;P(−z ≤ Z ≤ 0) = P(0 ≤ Z ≤ z) 가 성립해요. 표에는 0 ≤ Z ≤ z 값만 있으므로, <b>그림에서 구하는 넓이를 0을 기준으로 쪼개서</b> 계산해요.';
+}
+$('z3').oninput = function(){ S3.z = parseFloat(this.value); drawStd3a(); };
+segInit('md3', 'm', function(v){ S3.mode = v; drawStd3b(); });
+document.querySelectorAll('#p3 [data-pre]').forEach(function(btn){ btn.onclick = function(){ const p = btn.dataset.pre.split(','); S3.mode = p[0]; S3.a = parseFloat(p[1]); S3.b = parseFloat(p[2]); $('a3').value = S3.a; $('b3').value = S3.b;
+  document.querySelectorAll('#md3 button').forEach(function(x){ x.classList.toggle('on', x.dataset.m === S3.mode); }); drawStd3b(); }; });
+$('a3').oninput = function(){ S3.a = parseFloat(this.value); if (S3.mode === 'bt' && S3.a > S3.b - 0.05){ S3.b = Math.min(3, S3.a + 0.05); $('b3').value = S3.b; if (S3.a > S3.b - 0.05){ S3.a = S3.b - 0.05; $('a3').value = S3.a; } } drawStd3b(); };
+$('b3').oninput = function(){ S3.b = parseFloat(this.value); if (S3.mode === 'bt' && S3.b < S3.a + 0.05){ S3.a = Math.max(-3, S3.b - 0.05); $('a3').value = S3.a; if (S3.b < S3.a + 0.05){ S3.b = S3.a + 0.05; $('b3').value = S3.b; } } drawStd3b(); };
+
+// ============================================================ ④ 표준화
+const P4 = [{m:70, s:5, a:70, b:75, tag:'예제2'}, {m:1500, s:50, a:1400, b:1580, tag:'예제3'}, {m:68, s:10, a:55, b:78, tag:'2023학년도 9월 확통26'}, {m:50, s:8, a:42, b:66, tag:'연습'}];
+const S4 = {i:0, a:70, b:75};
+function setP4(i){ S4.i = i; const d = P4[i]; S4.a = d.a; S4.b = d.b; const lo = d.m - 3.5 * d.s, hi = d.m + 3.5 * d.s, st = d.s / 10;
+  ['a4', 'b4'].forEach(function(id){ const e = $(id); e.min = lo; e.max = hi; e.step = st; }); $('a4').value = S4.a; $('b4').value = S4.b; draw4(); }
+function draw4(){
+  const d = P4[S4.i], m = d.m, s = d.s, a = S4.a, b = S4.b;
+  $('va4').textContent = fmt(a, 1); $('vb4').textContent = fmt(b, 1);
+  $('capx4').innerHTML = 'X ~ N(' + m + ', ' + s + '²) &nbsp; ' + (a === b ? '' : 'P(' + fmt(a, 1) + ' ≤ X ≤ ' + fmt(b, 1) + ')');
+  const za = r2((a - m) / s), zb = r2((b - m) / s);
+  const ca = $('c4a'), xa = fit(ca, 0.3, 0.55), W = ca._W, H = ca._H; xa.clearRect(0, 0, W, H);
+  const fa = Fr(24, W - 24, 18, H - 28, m - 4 * s, m + 4 * s, 0, pdfG(m, m, s) * 1.2);
+  axes(xa, fa, {noTicks:true, noGridY:true, noY:false});
+  for (let k = -3; k <= 3; k++){ txt(xa, fmt(m + k * s, 1), fa.X(m + k * s), fa.Y(0) + 13, {s:11, c:'#5c6e7a'}); line(xa, fa.X(m + k * s), fa.Y(0) - 3, fa.X(m + k * s), fa.Y(0) + 3, '#1b2a36', 1); }
+  shade(xa, fa, function(x){ return pdfG(x, m, s); }, a, b, C_GOLD); plotFn(xa, fa, function(x){ return pdfG(x, m, s); }, C_BLUE, 2.8);
+  [a, b].forEach(function(v, j){ line(xa, fa.X(v), fa.Y(pdfG(v, m, s)), fa.X(v), fa.Y(0), C_GOLD_S, 1.4, [4, 3]); });
+  txt(xa, 'a=' + fmt(a, 1), clampText(fa.X(a), W, 30), fa.T + 4, {s:12, b:1, c:C_GOLD_S, a:'right'}); txt(xa, 'b=' + fmt(b, 1), clampText(fa.X(b), W, 30), fa.T + 4, {s:12, b:1, c:C_GOLD_S, a:'left'});
+  const cb = $('c4b'), xb = fit(cb, 0.3, 0.55), Wb = cb._W, Hb = cb._H; xb.clearRect(0, 0, Wb, Hb);
+  const fb = Fr(24, Wb - 24, 18, Hb - 28, -4, 4, 0, 0.45); axes(xb, fb, {sx:1, sy:1, noGridY:true, noTicks:false});
+  shade(xb, fb, pdfN, za, zb, C_GOLD); plotFn(xb, fb, pdfN, C_MAIN, 2.8);
+  [za, zb].forEach(function(v){ line(xb, fb.X(v), fb.Y(pdfN(v)), fb.X(v), fb.Y(0), C_GOLD_S, 1.4, [4, 3]); });
+  txt(xb, 'z=' + fmt(za, 2), clampText(fb.X(za), Wb, 34), fb.T + 4, {s:12, b:1, c:C_GOLD_S, a:'right'}); txt(xb, 'z=' + fmt(zb, 2), clampText(fb.X(zb), Wb, 34), fb.T + 4, {s:12, b:1, c:C_GOLD_S, a:'left'});
+  const mode = (za < 0 && zb > 0) ? 'bt' : 'bt';
+  const r = intervalCalc('bt', za, zb);
+  $('calc4').innerHTML = 'P(' + fmt(a, 1) + ' ≤ X ≤ ' + fmt(b, 1) + ') = P(' + FRH(fmt(a, 1) + '−' + m, String(s)) + ' ≤ Z ≤ ' + FRH(fmt(b, 1) + '−' + m, String(s)) + ') = P(' + fmt(za, 2) + ' ≤ Z ≤ ' + fmt(zb, 2) + ')<div style="margin-top:6px;font-size:.95rem">' + r.html + '</div>';
+  $('read4').innerHTML = '<b>' + d.tag + '</b> &nbsp;X의 구간 [' + fmt(a, 1) + ', ' + fmt(b, 1) + '] 이 Z의 구간 [' + fmt(za, 2) + ', ' + fmt(zb, 2) + '] 로 옮겨져요. 그림의 색칠한 <b>넓이는 같아요</b>.' + (Math.abs(za * 100 - Math.round(za * 100)) > 1e-6 ? '' : '');
+  $('ez4').innerHTML = '<b>왜 표준정규분포일까?</b> &nbsp; E(Z) = E(' + FRH('X−m', 'σ') + ') = ' + FRH('1', 'σ') + '{E(X) − m} = ' + FRH('1', 'σ') + '(m − m) = <b>0</b>, &nbsp; V(Z) = V(' + FRH('X−m', 'σ') + ') = ' + FRH('1', 'σ²') + ' V(X) = ' + FRH('σ²', 'σ²') + ' = <b>1</b>';
+}
+segInit('pr4', 'i', function(i){ setP4(parseInt(i, 10)); });
+$('a4').oninput = function(){ S4.a = r2(parseFloat(this.value)); if (S4.a >= S4.b){ S4.b = r2(S4.a + P4[S4.i].s / 10); $('b4').value = S4.b; } draw4(); };
+$('b4').oninput = function(){ S4.b = r2(parseFloat(this.value)); if (S4.b <= S4.a){ S4.a = r2(S4.b - P4[S4.i].s / 10); $('a4').value = S4.a; } draw4(); };
+
+// ============================================================ ⑤ 이항분포 → 정규분포
+const S5 = {n:50, p:0.2, pl:'1/5', curve:true, tail:false, k:99};
+function pmf5(n, p){ const q = 1 - p, a = new Array(n + 1); a[0] = Math.pow(q, n); for (let k = 1; k <= n; k++) a[k] = a[k - 1] * (n - k + 1) / k * p / q; return a; }
+function draw5(){
+  const n = S5.n, p = S5.p, q = 1 - p, m = n * p, s = Math.sqrt(n * p * q), pm = pmf5(n, p);
+  $('vn5').textContent = n; $('vp5').textContent = S5.pl || fmt(p, 2); $('k5').max = n; S5.k = Math.min(S5.k, n); $('k5').value = S5.k; $('vk5').textContent = S5.k;
+  $('swk').style.display = S5.tail ? '' : 'none';
+  const cv = $('c5'), ctx = fit(cv, 0.45, 0.8), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const lo = Math.max(-0.5, m - 4.6 * s), hi = Math.min(n + 0.5, m + 4.6 * s);
+  const peak = Math.max(Math.max.apply(null, pm), 1 / (s * Math.sqrt(2 * PI))) * 1.2;
+  const fr = Fr(48, W - 20, 22, H - 28, lo, hi, 0, peak);
+  const sxs = Math.max(1, Math.round(niceStep(hi - lo, 8)));
+  axes(ctx, fr, {sx:sxs, sy:niceStep(peak, 5), xlab:'x', ylab:' '});
+  txt(ctx, 'P(X=x)', fr.L + 12, fr.T - 9, {s:12, b:1, a:'left'});
+  const unit = (fr.R - fr.L) / (hi - lo), bw = Math.max(1.6, unit * 0.78);
+  for (let k = Math.ceil(lo - 0.5); k <= Math.floor(hi + 0.5); k++){ if (k < 0 || k > n) continue; const hit = S5.tail && k >= S5.k; ctx.fillStyle = hit ? 'rgba(217,162,27,.85)' : 'rgba(42,127,193,.55)'; const y = fr.Y(pm[k]); ctx.fillRect(fr.X(k) - bw / 2, y, bw, fr.B - y); }
+  if (S5.curve){ if (S5.tail) shade(ctx, fr, function(x){ return pdfG(x, m, s); }, S5.k, hi, 'rgba(162,59,114,.18)'); plotFn(ctx, fr, function(x){ return pdfG(x, m, s); }, C_MAIN, 2.6); }
+  if (S5.tail){ line(ctx, fr.X(S5.k), fr.T, fr.X(S5.k), fr.B, C_GOLD_S, 1.5, [5, 4]); txt(ctx, 'k=' + S5.k, clampText(fr.X(S5.k), W, 26), fr.T - 8, {s:12, b:1, c:C_GOLD_S}); }
+  const ok = n * p >= 5 && n * q >= 5;
+  $('read5').innerHTML = 'B(' + n + ', ' + (S5.pl || fmt(p, 2)) + ') &nbsp;→&nbsp; 평균 np = <b>' + fmt(m, 2) + '</b>, 분산 npq = <b>' + fmt(n * p * q, 2) + '</b>, 표준편차 σ = ' + fmt(s, 3) + ' &nbsp;⇒&nbsp; N(' + fmt(m, 2) + ', ' + fmt(n * p * q, 2) + ')'
+    + '<br>np = ' + fmt(m, 2) + ' ' + (n * p >= 5 ? '≥ 5 ✓' : '&lt; 5 ✗') + ', &nbsp;nq = ' + fmt(n * q, 2) + ' ' + (n * q >= 5 ? '≥ 5 ✓' : '&lt; 5 ✗') + ' &nbsp;→ ' + (ok ? '<span class="ok">정규분포로 근사해도 좋아요 (보통 n ≥ 30)</span>' : '<span class="no">아직 좌우대칭이 아니에요. n을 키우거나 p를 1/2에 가깝게 해 보세요.</span>');
+  const tr = $('tail5r'); tr.style.display = S5.tail ? '' : 'none';
+  if (S5.tail){
+    let ex = 0; for (let k = S5.k; k <= n; k++) ex += pm[k];
+    const z = r2((S5.k - m) / s), T = tbl(z), ap = z >= 0 ? 0.5 - T : 0.5 + T;
+    tr.innerHTML = '<b>P(X ≥ ' + S5.k + ')</b> &nbsp;① 이항분포로 정확히 계산: <b>' + ex.toFixed(4) + '</b> &nbsp;(계산이 아주 힘들어요)<br>② 정규분포로 근사: Z = ' + FRH('X−' + fmt(m, 2), fmt(s, 3)) + ' → P(Z ≥ ' + fmt(z, 2) + ') = ' + (z >= 0 ? '0.5 − ' + f4(T) : '0.5 + ' + f4(T)) + ' = <b>' + f4(ap) + '</b>' + (S5.n === 150 && S5.k === 99 && Math.abs(p - 0.6) < 1e-9 ? ' &nbsp;← 예제4의 답' : '') + '<br><span style="color:var(--ink-soft)">근사값이라서 정확한 값과 조금 차이가 나요. n이 커질수록 차이는 줄어들어요.</span>';
+  }
+}
+$('n5').oninput = function(){ S5.n = parseInt(this.value, 10); draw5(); };
+$('p5').oninput = function(){ S5.p = parseFloat(this.value); S5.pl = ''; draw5(); };
+$('k5').oninput = function(){ S5.k = parseInt(this.value, 10); draw5(); };
+$('curve5').onchange = function(){ S5.curve = this.checked; draw5(); };
+$('tail5').onchange = function(){ S5.tail = this.checked; draw5(); };
+document.querySelectorAll('#p5 [data-pre]').forEach(function(btn){ btn.onclick = function(){ const p = btn.dataset.pre.split(','); S5.n = parseInt(p[0], 10); S5.p = parseFloat(p[1]); const lab = btn.textContent.match(/\(\s*\d+\s*,\s*([^)]+)\)/); S5.pl = lab ? lab[1].trim() : '';
+  if (S5.pl === '1/6') S5.p = 1 / 6; if (S5.pl === '1/5') S5.p = 0.2; if (S5.pl === '3/5') S5.p = 0.6;
+  const k = parseInt(p[2], 10); S5.tail = k > 0; S5.k = k > 0 ? k : S5.k; $('tail5').checked = S5.tail; $('n5').value = S5.n; $('p5').value = Math.round(S5.p * 100) / 100; draw5(); }; });
+
+// ============================================================ 공통
+function redrawAll(){ const on = document.querySelector('.panel.on').id; if (on === 'p1') draw1(); else if (on === 'p2') draw2(); else if (on === 'p3'){ drawStd3a(); drawStd3b(); } else if (on === 'p4') draw4(); else if (on === 'p5') draw5(); }
+tabsInit(redrawAll);
+window.addEventListener('resize', debounce(redrawAll, 120));
+formula2(); setP4(0); quizCheck(); draw5(); draw2(); drawStd3a(); drawStd3b(); draw1();
+
+</script>
+</body>
+</html>

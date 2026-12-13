@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>함수의 그래프 그리기 (수업용) | 우성쌤의 수학 수업 자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1b2a36;--ink-soft:#5c6e7a;--paper:#f5faf9;--card:#fff;--line:#d8e8e5;--main:#0f766e;--main-soft:#dff3f0;--accent:#e0772e;--accent-soft:#fbe6d4;--up:#2e8b57;--down:#d1495b;--good:#2e8b57;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 14px 70px;}
+  h1,h2,h3{font-family:'Gothic A1',sans-serif;}
+  header.top{text-align:center;padding:18px 10px 6px;}
+  header.top .eyebrow{font-weight:700;color:var(--main);font-size:.85rem;letter-spacing:.04em;}
+  header.top h1{font-size:1.75rem;font-weight:900;margin:6px 0;}
+  header.top p{color:var(--ink-soft);font-size:.95rem;}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 6px;}
+  .tab{border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'Gothic A1',sans-serif;}
+  .tab.on{background:var(--main);color:#fff;}
+  section.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:12px;box-shadow:0 10px 24px -18px rgba(27,42,54,.22);}
+  section.panel.on{display:block;}
+  .panel h2{font-size:1.25rem;font-weight:900;margin-bottom:6px;}
+  .lead{color:var(--ink-soft);margin-bottom:10px;font-size:.95rem;}
+  canvas{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0;}
+  button.b{border:none;background:var(--main);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;font-size:.92rem;}
+  button.b.sub{background:#fff;color:var(--main);border:1.5px solid var(--main);}
+  button.b.acc{background:var(--accent);}
+  button.b:disabled{opacity:.45;cursor:default;}
+  .seg{display:inline-flex;border:1.5px solid var(--main);border-radius:10px;overflow:hidden;flex-wrap:wrap;}
+  .seg button{border:none;background:#fff;color:var(--main);padding:8px 13px;font-weight:700;cursor:pointer;font-family:'Gothic A1',sans-serif;font-size:.92rem;}
+  .seg button.on{background:var(--main);color:#fff;}
+  .sl{display:flex;align-items:center;gap:8px;min-width:230px;}
+  .sl label{font-weight:700;min-width:22px;font-family:'Space Mono',monospace;}
+  .sl input{flex:1;min-width:0;accent-color:var(--main);}
+  .val{font-family:'Space Mono',monospace;font-weight:700;color:var(--main);min-width:52px;text-align:center;font-size:.92rem;}
+  .info{background:var(--main-soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.95rem;}
+  .info.acc{background:var(--accent-soft);}
+  .box{border:2px solid var(--main);border-radius:12px;padding:10px 14px;margin:10px 0;background:#fff;text-align:center;font-size:1.05rem;font-weight:700;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .cap{font-weight:700;font-size:.92rem;margin:2px 0 6px;text-align:center;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:.85rem;color:var(--ink-soft);margin:6px 0;}
+  .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+  .scroll{overflow-x:auto;}
+  table.vt{border-collapse:collapse;margin:10px auto;font-size:.95rem;}
+  table.vt td,table.vt th{border:1.5px solid var(--main);padding:5px 12px;text-align:center;min-width:54px;}
+  table.vt th{background:var(--main-soft);}
+  table.vt td.hl{background:var(--accent-soft);font-weight:700;}
+  table.tt{border-collapse:collapse;margin:8px auto;font-size:.9rem;}
+  table.tt td,table.tt th{border:1px solid var(--line);padding:4px 8px;text-align:center;min-width:44px;}
+  table.tt th{background:var(--main-soft);}
+  table.tt td.hl{background:var(--accent);color:#fff;font-weight:700;}
+  table.tt td.rowhl{background:var(--accent-soft);}
+  footer.home{text-align:center;margin-top:26px;}
+  footer.home a{color:var(--ink-soft);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line);}
+  label.ck{font-size:.9rem;display:inline-flex;gap:4px;align-items:center;}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.25;font-size:.95em;}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px;}
+  .fr>span:last-child{padding:1px 3px 0;}
+  .rt{white-space:nowrap;}
+  .rt .rr{border-top:1.5px solid currentColor;padding:0 1px;margin-left:1px;}
+  .ok{color:var(--good);font-weight:700;} .no{color:#d1495b;font-weight:700;}
+  @media (max-width:720px){
+    .grid2{grid-template-columns:1fr;}
+    header.top h1{font-size:1.45rem;}
+    .sl{min-width:100%;}
+    .tab{font-size:.84rem;padding:6px 11px;}
+    section.panel{padding:16px 12px;}
+    table.tt{font-size:.72rem;} table.tt td,table.tt th{padding:3px 2px;min-width:0;}
+    table.vt{font-size:.85rem;} table.vt td,table.vt th{padding:4px 6px;min-width:38px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">미적분Ⅰ · Ⅱ. 미분 · 수업용 (개념학습지 미적-10번)</div>
+    <h1>함수의 그래프 그리기</h1>
+    <p>증감표·도함수의 그래프로 개형을 한 단계씩 그려 보고, 최댓값·최솟값까지 이어서 확인해요.</p>
+  </header>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="p1">① 4단계로 개형 그리기</button>
+    <button class="tab" data-p="p2">② 차수에 따른 모양</button>
+    <button class="tab" data-p="p3">③ 도함수 그래프로 개형 추론</button>
+    <button class="tab" data-p="p4">④ 최댓값과 최솟값</button>
+    <button class="tab" data-p="p5">⑤ 상자의 최대 부피</button>
+  </div>
+
+  <section class="panel on" id="p1">
+    <h2>개형은 이 순서로 그려요</h2>
+    <p class="lead">❶ <b>f′(x)=0</b>인 x 구하기 → ❷ <b>증감표</b>로 증가·감소와 극값 → ❸ <b>좌표축과의 교점</b> → ❹ <b>개형</b>. 단계 버튼을 눌러 한 단계씩 그려 보세요.</p>
+    <div class="row">
+      <div class="seg" id="pre1">
+        <button class="on" data-i="0">예제1 &nbsp;x³−6x²+9x−2</button>
+        <button data-i="1">예제2 &nbsp;2x⁴−4x²−1</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="seg" id="st1">
+        <button data-s="1">❶ f′(x)=0</button>
+        <button data-s="2">❷ 증감표</button>
+        <button data-s="3">❸ 교점·극값 점</button>
+        <button data-s="4">❹ 개형</button>
+      </div>
+      <button class="b acc" id="next1">다음 단계 ▶</button>
+      <button class="b sub" id="reset1">⟲ 처음으로</button>
+      <label class="ck"><input type="checkbox" id="prev1"> 완성 그래프 미리 보기</label>
+    </div>
+    <canvas id="c1"></canvas>
+    <div class="info" id="read1"></div>
+    <div class="scroll"><div id="t1"></div></div>
+  </section>
+
+  <section class="panel" id="p2">
+    <h2>(x−α)<sup>2n</sup> 과 (x−α)<sup>2n−1</sup> 의 모양</h2>
+    <p class="lead">같은 인수가 <b>짝수 번</b> 곱해지면 x축에 <b>접하고</b>, <b>홀수 번</b> 곱해지면 x축을 <b>뚫고 지나가요</b>. n과 α를 바꿔 보세요.</p>
+    <div class="row">
+      <div class="sl"><label>n</label><input type="range" id="n2" min="1" max="4" step="1" value="1"><span class="val" id="vn2"></span></div>
+      <div class="sl"><label>α</label><input type="range" id="a2" min="-2" max="2" step="0.5" value="0"><span class="val" id="va2"></span></div>
+      <div class="seg" id="sg2"><button class="on" data-v="1">최고차항 +</button><button data-v="-1">최고차항 −</button></div>
+      <label class="ck"><input type="checkbox" id="cmp2" checked> 2차수 더 큰 그래프(점선) 비교</label>
+    </div>
+    <div class="grid2">
+      <div><div class="cap" id="cap2a"></div><canvas id="c2a"></canvas><div class="info" id="read2a"></div></div>
+      <div><div class="cap" id="cap2b"></div><canvas id="c2b"></canvas><div class="info acc" id="read2b"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p3">
+    <h2>f′(x)의 그래프로 f(x)의 개형 추론하기</h2>
+    <p class="lead">위쪽은 <b>y=f′(x)</b>, 아래쪽은 <b>y=f(x)</b>예요. f′의 부호가 <b style="color:var(--up)">+이면 증가</b>, <b style="color:var(--down)">−이면 감소</b>. 최고차항 계수가 양수인 경우를 기본으로 보여 줘요.</p>
+    <div class="row">
+      <div class="seg" id="dg3"><button class="on" data-d="3">삼차함수</button><button data-d="4">사차함수</button></div>
+      <div class="seg" id="cs3"></div>
+    </div>
+    <div class="row" id="slrow3">
+      <div class="sl" id="sw3a"><label>α</label><input type="range" id="s3a" min="-2.4" max="2.4" step="0.1" value="-1.5"><span class="val" id="v3a"></span></div>
+      <div class="sl" id="sw3b"><label>β</label><input type="range" id="s3b" min="-2.4" max="2.4" step="0.1" value="1.5"><span class="val" id="v3b"></span></div>
+      <div class="sl" id="sw3c"><label>γ</label><input type="range" id="s3c" min="-2.4" max="2.4" step="0.1" value="0.5"><span class="val" id="v3c"></span></div>
+    </div>
+    <div class="row">
+      <button class="b acc" id="play3">▶ f(x) 그리기</button>
+      <label class="ck"><input type="checkbox" id="neg3"> 최고차항 계수가 음수일 때(위아래 뒤집기)</label>
+    </div>
+    <div class="cap">y = f′(x)</div>
+    <canvas id="c3a"></canvas>
+    <div class="cap" style="margin-top:10px">y = f(x)</div>
+    <canvas id="c3b"></canvas>
+    <div class="legend"><span><i style="background:var(--up)"></i>증가 (f′&gt;0)</span><span><i style="background:var(--down)"></i>감소 (f′&lt;0)</span><span>※ f의 위아래 위치(상수항)는 정해지지 않아요. 모양만 같으면 돼요.</span></div>
+    <div class="info" id="read3"></div>
+  </section>
+
+  <section class="panel" id="p4">
+    <h2>닫힌구간 [a, b]에서의 최댓값·최솟값</h2>
+    <p class="lead">후보는 <b>끝점의 함숫값 f(a), f(b)</b>와 구간 안에 있는 <b>극값</b>이에요. 이 중 가장 큰 값이 최댓값, 가장 작은 값이 최솟값이에요.</p>
+    <div class="row">
+      <div class="seg" id="pre4"><button class="on" data-i="0">예제3 &nbsp;2x³−6x²+5</button><button data-i="1">x³−6x²+9x−2</button></div>
+      <div class="sl"><label>a</label><input type="range" id="a4" min="-2" max="4" step="0.5" value="-1"><span class="val" id="va4"></span></div>
+      <div class="sl"><label>b</label><input type="range" id="b4" min="-2" max="4" step="0.5" value="1"><span class="val" id="vb4"></span></div>
+    </div>
+    <canvas id="c4"></canvas>
+    <div class="info" id="df4"></div>
+    <div class="scroll"><div id="t4"></div></div>
+    <div class="info acc" id="read4"></div>
+  </section>
+
+  <section class="panel" id="p5">
+    <h2>예제4 &nbsp;뚜껑 없는 상자의 최대 부피</h2>
+    <p class="lead">한 변이 12 cm인 정사각형 종이의 네 귀퉁이에서 한 변이 x cm인 정사각형을 잘라 내고 접어요. x를 움직이며 부피 V(x)가 어떻게 변하는지 보세요.</p>
+    <div class="row">
+      <div class="sl"><label>x</label><input type="range" id="x5" min="0.1" max="5.9" step="0.1" value="1"><span class="val" id="vx5"></span></div>
+      <button class="b acc" id="max5">미분으로 최댓값 찾기</button>
+    </div>
+    <div class="grid2">
+      <div><div class="cap">종이 (접는 선 점선)</div><canvas id="c5a"></canvas></div>
+      <div><div class="cap">y = V(x)</div><canvas id="c5b"></canvas></div>
+    </div>
+    <div class="info" id="read5"></div>
+    <div class="info acc" id="der5" style="display:none"></div>
+  </section>
+
+  <footer class="home"><a href="function_increase_decrease_extremum.html">함수의 증가·감소와 극대·극소</a> · <a href="equation_inequality_application.html">방정식과 부등식에의 활용</a> · <a href="index.html">← 수업 자료 목록으로</a></footer>
+</div>
+
+<script>
+const PI = Math.PI;
+function $(id){ return document.getElementById(id); }
+function fmt(v, d){ d = d === undefined ? 2 : d; let r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); if (Object.is(r, -0)) r = 0; return String(r).replace('-', '−'); }
+// canvas fit: logical size follows container width (crisp on retina, readable text on phones)
+function fit(cv, asp, aspM){
+  const W = Math.max(260, Math.floor(cv.clientWidth || cv.parentElement.clientWidth || 600));
+  const a = (W < 520 && aspM) ? aspM : asp;
+  const H = Math.round(W * a), r = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(r, 0, 0, r, 0, 0); cv._W = W; cv._H = H; return ctx;
+}
+function Fr(L, R, T, B, x0, x1, y0, y1){
+  return {L:L, R:R, T:T, B:B, x0:x0, x1:x1, y0:y0, y1:y1,
+    X:function(x){ return L + (x - x0) / (x1 - x0) * (R - L); },
+    Y:function(y){ return B - (y - y0) / (y1 - y0) * (B - T); }};
+}
+function niceStep(span, n){ const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function line(ctx, x1, y1, x2, y2, col, lw, dash){ ctx.save(); ctx.strokeStyle = col || '#1b2a36'; ctx.lineWidth = lw || 1; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function arrow(ctx, x1, y1, x2, y2){ ctx.save(); ctx.strokeStyle = '#1b2a36'; ctx.fillStyle = '#1b2a36'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 8 * Math.cos(a - 0.35), y2 - 8 * Math.sin(a - 0.35)); ctx.lineTo(x2 - 8 * Math.cos(a + 0.35), y2 - 8 * Math.sin(a + 0.35)); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function txt(ctx, s, x, y, o){ o = o || {}; ctx.save(); ctx.font = (o.b ? '700 ' : '500 ') + (o.s || 12) + 'px "Noto Sans KR", sans-serif'; ctx.fillStyle = o.c || '#1b2a36'; ctx.textAlign = o.a || 'center'; ctx.textBaseline = o.bl || 'middle'; ctx.fillText(s, x, y); ctx.restore(); }
+function dot(ctx, x, y, c, r, hollow){ r = r || 3.4; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); if (hollow){ ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } ctx.restore(); }
+// grid + axes. o.sx, o.sy: tick steps; o.noY: no y axis; o.xlab / o.ylab
+function axes(ctx, fr, o){
+  o = o || {};
+  const sx = o.sx || niceStep(fr.x1 - fr.x0, 8), sy = o.sy || niceStep(fr.y1 - fr.y0, 6);
+  ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = '#e8eff3';
+  for (let k = Math.ceil(fr.x0 / sx - 1e-9); k * sx <= fr.x1 + 1e-9; k++){ const x = fr.X(k * sx); ctx.beginPath(); ctx.moveTo(x, fr.T); ctx.lineTo(x, fr.B); ctx.stroke(); }
+  if (!o.noGridY) for (let k = Math.ceil(fr.y0 / sy - 1e-9); k * sy <= fr.y1 + 1e-9; k++){ const y = fr.Y(k * sy); ctx.beginPath(); ctx.moveTo(fr.L, y); ctx.lineTo(fr.R, y); ctx.stroke(); }
+  ctx.restore();
+  const ay = (fr.y0 < 0 && fr.y1 > 0) ? fr.Y(0) : fr.B, ax = (fr.x0 < 0 && fr.x1 > 0) ? fr.X(0) : fr.L;
+  if (!o.noX) arrow(ctx, fr.L - 4, ay, fr.R + 10, ay);
+  if (!o.noY) arrow(ctx, ax, fr.B + 4, ax, fr.T - 8);
+  if (!o.noX) txt(ctx, o.xlab || 'x', fr.R + 10, ay - 11, {b:1, s:13});
+  if (!o.noY) txt(ctx, o.ylab || 'y', ax + 11, fr.T - 9, {b:1, s:13});
+  if (!o.noTicks){
+    for (let k = Math.ceil(fr.x0 / sx - 1e-9); k * sx <= fr.x1 + 1e-9; k++){ if (Math.abs(k) < 1e-9) continue; if (o.skipX && o.skipX(k * sx)) continue; if (!o.noX) txt(ctx, fmt(k * sx, 3), fr.X(k * sx), ay + 12, {s:11, c:'#5c6e7a'}); }
+    if (!o.noY) for (let k = Math.ceil(fr.y0 / sy - 1e-9); k * sy <= fr.y1 + 1e-9; k++){ if (Math.abs(k) < 1e-9) continue; txt(ctx, fmt(k * sy, 3), ax - 8, fr.Y(k * sy), {s:11, c:'#5c6e7a', a:'right'}); }
+    if (!o.noX && !o.noY) txt(ctx, 'O', ax - 8, ay + 11, {s:11, c:'#5c6e7a', a:'right'});
+  }
+}
+// plot with exact clipping to the frame (no value clamps)
+function plotFn(ctx, fr, g, col, lw, o){
+  o = o || {}; ctx.save(); ctx.beginPath(); ctx.rect(fr.L, fr.T, fr.R - fr.L, fr.B - fr.T); ctx.clip();
+  ctx.strokeStyle = col; ctx.lineWidth = lw || 2.4; ctx.lineJoin = 'round'; ctx.setLineDash(o.dash || []);
+  const a = o.a === undefined ? fr.x0 : o.a, b = o.b === undefined ? fr.x1 : o.b, N = o.N || 800; ctx.beginPath(); let pen = false;
+  for (let i = 0; i <= N; i++){ const x = a + (b - a) * i / N, y = g(x); if (!isFinite(y)){ pen = false; continue; } const X = fr.X(x), Y = fr.Y(y); if (!pen){ ctx.moveTo(X, Y); pen = true; } else ctx.lineTo(X, Y); }
+  ctx.stroke(); ctx.restore();
+}
+function tabsInit(redraw){
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t){ t.onclick = function(){ tabs.forEach(function(x){ x.classList.toggle('on', x === t); }); document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.id === t.dataset.p); }); redraw(); }; });
+}
+function segInit(id, key, cb){ const el = $(id); el.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ el.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); }); cb(b.dataset[key]); }; }); }
+function debounce(fn, ms){ let t; return function(){ clearTimeout(t); t = setTimeout(fn, ms); }; }
+// standard normal helpers (series, ~1e-15 accuracy)
+function pdfN(z){ return Math.exp(-z * z / 2) / Math.sqrt(2 * PI); }
+function phi0(z){ // P(0 <= Z <= z) for z >= 0 ; odd for negative
+  const s = z < 0 ? -1 : 1, a = Math.abs(z); let term = a, sum = a;
+  for (let n = 1; n < 200; n++){ term *= a * a / (2 * n + 1); sum += term; if (term < 1e-17) break; }
+  return s * pdfN(a) * sum;
+}
+function Phi(z){ return 0.5 + phi0(z); }
+function tbl(z){ return Math.round(phi0(Math.abs(z)) * 1e4 + 1e-9) / 1e4; } // textbook-table value P(0<=Z<=|z|), 4 decimals
+
+const C_MAIN = '#0f766e', C_UP = '#2e8b57', C_DOWN = '#d1495b', C_ACC = '#e0772e';
+const FRH = function(n, d){ return '<span class="fr"><span>' + n + '</span><span>' + d + '</span></span>'; };
+const SQ = function(s){ return '<span class="rt">√<span class="rr">' + s + '</span></span>'; };
+function clampText(x, W, pad){ return Math.max(pad, Math.min(W - pad, x)); }
+
+// ============================================================ ① 4단계
+const P1 = [
+  { fn:function(x){ return x*x*x - 6*x*x + 9*x - 2; }, df:function(x){ return 3*x*x - 12*x + 9; }, view:[-1,5,-6,6], sy:2, crit:[1,3],
+    dfHTML:'f′(x) = 3x²−12x+9 = 3(x−1)(x−3)', yint:-2,
+    xint:[2-Math.sqrt(3), 2, 2+Math.sqrt(3)],
+    xintHTML:'x절편은 f(x)=(x−2)(x²−4x+1)=0 에서 x = 2−' + SQ('3') + ', 2, 2+' + SQ('3') + ' (구하기 어려우면 개형에서는 생략해도 돼요)' },
+  { fn:function(x){ return 2*x*x*x*x - 4*x*x - 1; }, df:function(x){ return 8*x*x*x - 8*x; }, view:[-2.2,2.2,-5,4], sy:1, crit:[-1,0,1],
+    dfHTML:'f′(x) = 8x³−8x = 8x(x−1)(x+1)', yint:-1,
+    xint:[-Math.sqrt(1+Math.sqrt(6)/2), Math.sqrt(1+Math.sqrt(6)/2)],
+    xintHTML:'x절편은 2x⁴−4x²−1=0 에서 x² = 1+' + FRH(SQ('6'), '2') + ' ≈ 2.22 이므로 x ≈ ±1.49 (두 점)' }
+];
+const S1 = {p:0, step:0, prog:1, raf:null};
+function kind1(d, i){ // crit index -> 극대/극소
+  const c = d.crit[i], l = d.df(c - 0.01 * 0 - 0.2) > 0 ? 1 : -1, r = d.df(c + 0.2) > 0 ? 1 : -1;
+  return (l > 0 && r < 0) ? '극대' : '극소';
+}
+function intervalsSign1(d){
+  const b = [d.view[0]].concat(d.crit).concat([d.view[1]]), out = [];
+  for (let i = 0; i < b.length - 1; i++){ const m = (b[i] + b[i+1]) / 2; out.push({a:b[i], b:b[i+1], s:d.df(m) > 0 ? 1 : -1}); }
+  return out;
+}
+function buildTable1(){
+  const d = P1[S1.p], iv = intervalsSign1(d);
+  let r1 = '<th>x</th>', r2 = '<th>f′(x)</th>', r3 = '<th>f(x)</th>';
+  for (let i = 0; i < iv.length; i++){
+    r1 += '<td>⋯</td>'; r2 += '<td>' + (iv[i].s > 0 ? '+' : '−') + '</td>'; r3 += '<td>' + (iv[i].s > 0 ? '↗' : '↘') + '</td>';
+    if (i < d.crit.length){ const c = d.crit[i]; r1 += '<td class="hl">' + fmt(c) + '</td>'; r2 += '<td>0</td>'; r3 += '<td class="hl">' + kind1(d, i) + '<br>' + fmt(d.fn(c)) + '</td>'; }
+  }
+  $('t1').innerHTML = '<table class="vt"><tr>' + r1 + '</tr><tr>' + r2 + '</tr><tr>' + r3 + '</tr></table>';
+}
+function readText1(){
+  const d = P1[S1.p], s = S1.step;
+  if (s === 0) return '위의 <b>다음 단계 ▶</b>를 눌러 ❶부터 차례로 그려 보세요.';
+  if (s === 1) return '❶ 도함수를 구하고 인수분해해요. &nbsp;<b>' + d.dfHTML + '</b> &nbsp;→ f′(x)=0 인 x는 <b>' + d.crit.map(function(c){ return fmt(c); }).join(', ') + '</b> (점선).';
+  if (s === 2) return '❷ f′의 부호가 <b>+ → −</b> 로 바뀌는 곳이 극대, <b>− → +</b> 로 바뀌는 곳이 극소예요. 위쪽 띠는 증가(초록)·감소(빨강) 구간이에요.';
+  if (s === 3) return '❸ 극값을 갖는 점 ' + d.crit.map(function(c){ return '(' + fmt(c) + ', ' + fmt(d.fn(c)) + ')'; }).join(', ') + ' 와 y절편 (0, ' + fmt(d.yint) + ') 을 찍어요. ' + d.xintHTML;
+  return '❹ 증가·감소 구간과 극값 점을 부드럽게 이어 개형을 완성해요. 극값에서는 접선이 수평(기울기 0)이에요.';
+}
+function draw1(){
+  const cv = $('c1'), ctx = fit(cv, 0.5, 0.85), W = cv._W, H = cv._H, d = P1[S1.p], s = S1.step;
+  ctx.clearRect(0, 0, W, H);
+  const fr = Fr(44, W - 22, 44, H - 26, d.view[0], d.view[1], d.view[2], d.view[3]);
+  const critSet = function(x){ return s >= 1 && d.crit.some(function(c){ return Math.abs(c - x) < 1e-9; }); };
+  axes(ctx, fr, {sx:1, sy:d.sy, skipX:critSet});
+  const ay = fr.Y(0);
+  if (s >= 2){
+    iv = intervalsSign1(d);
+    iv.forEach(function(v){ const x1 = fr.X(v.a), x2 = fr.X(v.b); ctx.save(); ctx.fillStyle = v.s > 0 ? 'rgba(46,139,87,.18)' : 'rgba(209,73,91,.18)'; ctx.fillRect(x1, fr.T - 34, x2 - x1, 16); ctx.restore();
+      txt(ctx, v.s > 0 ? '증가 ↗' : '감소 ↘', (x1 + x2) / 2, fr.T - 26, {s:11, b:1, c:v.s > 0 ? C_UP : C_DOWN}); });
+  }
+  if (s >= 1){ d.crit.forEach(function(c){ line(ctx, fr.X(c), fr.T - (s >= 2 ? 18 : 0), fr.X(c), fr.B, C_MAIN, 1.2, [5, 4]); txt(ctx, fmt(c), fr.X(c), ay + 12, {s:12, b:1, c:C_MAIN}); }); }
+  if (S1.step >= 4 || $('prev1').checked){
+    const prog = S1.step >= 4 ? S1.prog : 1;
+    if (S1.step < 4) plotFn(ctx, fr, d.fn, '#9fcfc9', 2.2, {dash:[6, 5]});
+    else plotFn(ctx, fr, d.fn, C_MAIN, 2.8, {b:fr.x0 + (fr.x1 - fr.x0) * prog});
+  }
+  if (s >= 3){
+    d.crit.forEach(function(c, i){ const y = d.fn(c), X = fr.X(c), Y = fr.Y(y), k = kind1(d, i);
+      dot(ctx, X, Y, k === '극대' ? C_DOWN : '#2a7fc1', 3.6);
+      const lab = k + ' (' + fmt(c) + ', ' + fmt(y) + ')';
+      txt(ctx, lab, clampText(X, W, 62), k === '극대' ? Y - 11 : Y + 13, {s:12, b:1, c:k === '극대' ? C_DOWN : '#2a7fc1'}); });
+    const isCrit0 = d.crit.indexOf(0) >= 0;
+    if (!isCrit0){ dot(ctx, fr.X(0), fr.Y(d.yint), C_ACC, 3.4, true); txt(ctx, '(0, ' + fmt(d.yint) + ')', fr.X(0) + 8, fr.Y(d.yint) + 12, {s:12, b:1, c:C_ACC, a:'left'}); }
+    d.xint.forEach(function(x){ dot(ctx, fr.X(x), ay, C_ACC, 3.2, true); });
+  }
+}
+function setStep1(n){
+  S1.step = n; document.querySelectorAll('#st1 button').forEach(function(b){ b.classList.toggle('on', parseInt(b.dataset.s, 10) === n); });
+  $('read1').innerHTML = readText1(); $('t1').style.display = n >= 2 ? '' : 'none'; if (n >= 2) buildTable1();
+  $('next1').disabled = n >= 4;
+  if (S1.raf) cancelAnimationFrame(S1.raf);
+  if (n === 4){ const t0 = performance.now(); S1.prog = 0; const tick = function(t){ S1.prog = Math.min(1, (t - t0) / 1300); draw1(); if (S1.prog < 1) S1.raf = requestAnimationFrame(tick); }; S1.raf = requestAnimationFrame(tick); }
+  else { S1.prog = 1; draw1(); }
+}
+segInit('pre1', 'i', function(i){ S1.p = parseInt(i, 10); setStep1(0); });
+$('st1').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ setStep1(parseInt(b.dataset.s, 10)); }; });
+$('next1').onclick = function(){ setStep1(Math.min(4, S1.step + 1)); };
+$('reset1').onclick = function(){ setStep1(0); };
+$('prev1').onchange = function(){ draw1(); };
+
+// ============================================================ ② (x−α)^k
+const S2 = {n:1, al:0, sg:1};
+function powHTML(al, k, sg){
+  const base = al === 0 ? 'x' : '(x' + (al > 0 ? '−' + fmt(al, 1) : '+' + fmt(-al, 1)) + ')';
+  const core = k === 1 ? base : base + '<sup>' + k + '</sup>';
+  return 'y = ' + (sg < 0 ? '−' : '') + core;
+}
+function drawPow(id, k){
+  const cv = $(id), ctx = fit(cv, 0.8, 0.9), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const fr = Fr(30, W - 16, 14, H - 22, -4, 4, -4, 4);
+  axes(ctx, fr, {sx:1, sy:1});
+  if ($('cmp2').checked) plotFn(ctx, fr, function(x){ return S2.sg * Math.pow(x - S2.al, k + 2); }, '#b6c4cc', 2, {dash:[6, 5]});
+  plotFn(ctx, fr, function(x){ return S2.sg * Math.pow(x - S2.al, k); }, k % 2 === 0 ? C_ACC : '#2a7fc1', 2.8);
+  dot(ctx, fr.X(S2.al), fr.Y(0), '#1b2a36', 3.4);
+  const lx = fr.X(S2.al), ly = fr.Y(0), lt = '(' + fmt(S2.al, 1) + ', 0)';
+  if (k % 2 === 0) txt(ctx, lt, clampText(lx, W, 30), S2.sg > 0 ? ly + 15 : ly - 13, {s:12, b:1});
+  else txt(ctx, lt, clampText(lx - 8, W, 30), S2.sg > 0 ? ly - 13 : ly + 15, {s:12, b:1, a:'right'});
+}
+function draw2(){
+  const n = S2.n; $('vn2').textContent = n; $('va2').textContent = fmt(S2.al, 1);
+  const k1 = 2 * n, k2 = 2 * n - 1;
+  $('cap2a').innerHTML = powHTML(S2.al, k1, S2.sg) + ' &nbsp;<span style="color:var(--ink-soft)">(2n=' + k1 + ', 짝수 제곱)</span>';
+  $('cap2b').innerHTML = powHTML(S2.al, k2, S2.sg) + ' &nbsp;<span style="color:var(--ink-soft)">(2n−1=' + k2 + ', 홀수 제곱)</span>';
+  drawPow('c2a', k1); drawPow('c2b', k2);
+  $('read2a').innerHTML = 'x=' + fmt(S2.al, 1) + ' 에서 x축에 <b>접해요</b>. ' + (S2.sg > 0 ? '(' + fmt(S2.al, 1) + ', 0) 에서 <b>극솟값 0</b>, 그래프는 U자 모양.' : '(' + fmt(S2.al, 1) + ', 0) 에서 <b>극댓값 0</b>, 그래프는 ∩자 모양.') + (n > 1 ? ' 지수가 클수록 이 점 근처가 더 납작해져요.' : '');
+  $('read2b').innerHTML = k2 === 1 ? '직선이에요. x축을 <b>뚫고 지나가며</b> 극값이 없어요.' : 'x=' + fmt(S2.al, 1) + ' 에서 x축을 <b>뚫고 지나가요</b>. 이 점에서 접선이 x축과 평행(평탄)하지만 <b>극값은 없어요</b>(증가만 하거나 감소만 해요).';
+}
+$('n2').oninput = function(){ S2.n = parseInt(this.value, 10); draw2(); };
+$('a2').oninput = function(){ S2.al = parseFloat(this.value); draw2(); };
+$('cmp2').onchange = draw2;
+segInit('sg2', 'v', function(v){ S2.sg = parseInt(v, 10); draw2(); });
+
+// ============================================================ ③ f′ → f
+const S3 = {deg:3, cs:0, r:[-1.5, 1.5, 0.5], neg:false, prog:1, raf:null};
+const CASES3 = {3:['서로 다른 두 실근', '중근', '실근 없음'], 4:['서로 다른 세 실근', '단근 + 중근(오른쪽)', '중근(왼쪽) + 단근', '실근 1개']};
+const NR3 = {3:[2, 1, 1], 4:[3, 2, 2, 1]};
+const NAMES3 = ['α', 'β', 'γ'];
+const X3a = -3.2, X3b = 3.2;
+function roots3(){ const n = NR3[S3.deg][S3.cs]; return S3.r.slice(0, n); }
+function df3(x){
+  const r = S3.r, sg = S3.neg ? -1 : 1; let v;
+  if (S3.deg === 3){ v = S3.cs === 0 ? 3 * (x - r[0]) * (x - r[1]) : S3.cs === 1 ? 3 * (x - r[0]) * (x - r[0]) : 3 * ((x - r[0]) * (x - r[0]) + 0.8); }
+  else { v = S3.cs === 0 ? 4 * (x - r[0]) * (x - r[1]) * (x - r[2]) : S3.cs === 1 ? 4 * (x - r[0]) * (x - r[1]) * (x - r[1]) : S3.cs === 2 ? 4 * (x - r[0]) * (x - r[0]) * (x - r[1]) : 4 * (x - r[0]) * ((x - r[0]) * (x - r[0]) + 0.8); }
+  return sg * v;
+}
+let F3 = [];
+function buildF3(){ const N = 1280, h = (X3b - X3a) / N; F3 = [0]; let prev = df3(X3a); for (let i = 1; i <= N; i++){ const cur = df3(X3a + i * h); F3.push(F3[i - 1] + (prev + cur) / 2 * h); prev = cur; } }
+function f3(x){ const N = F3.length - 1, t = (x - X3a) / (X3b - X3a) * N, i = Math.max(0, Math.min(N - 1, Math.floor(t))); return F3[i] + (F3[i + 1] - F3[i]) * (t - i); }
+// root structure: [{x, mult, name}] sorted
+function struct3(){
+  const r = S3.r, d = S3.deg, c = S3.cs; let out = [];
+  if (d === 3){ if (c === 0) out = [{x:r[0], m:1, n:0}, {x:r[1], m:1, n:1}]; else if (c === 1) out = [{x:r[0], m:2, n:0}]; }
+  else { if (c === 0) out = [{x:r[0], m:1, n:0}, {x:r[1], m:1, n:1}, {x:r[2], m:1, n:2}]; else if (c === 1) out = [{x:r[0], m:1, n:0}, {x:r[1], m:2, n:1}]; else if (c === 2) out = [{x:r[0], m:2, n:0}, {x:r[1], m:1, n:1}]; else out = [{x:r[0], m:1, n:0}]; }
+  return out;
+}
+function intervals3(){
+  const st = struct3(), b = [X3a].concat(st.map(function(o){ return o.x; })).concat([X3b]), out = [];
+  for (let i = 0; i < b.length - 1; i++){ const m = (b[i] + b[i + 1]) / 2; out.push({a:b[i], b:b[i + 1], s:df3(m) > 0 ? 1 : -1}); }
+  return out;
+}
+function draw3(){
+  buildF3();
+  const ca = $('c3a'), cb = $('c3b'), cta = fit(ca, 0.38, 0.6), ctb = fit(cb, 0.42, 0.65), W = ca._W, Ha = ca._H, Hb = cb._H;
+  cta.clearRect(0, 0, W, Ha); ctb.clearRect(0, 0, W, Hb);
+  const st = struct3(), iv = intervals3();
+  // value ranges from the interesting region only, tails are clipped exactly
+  const rx = st.length ? [Math.min.apply(null, st.map(function(o){ return o.x; })) - 0.7, Math.max.apply(null, st.map(function(o){ return o.x; })) + 0.7] : [-2, 2];
+  let a0 = Math.max(X3a, rx[0]), a1 = Math.min(X3b, rx[1]), dmin = 0, dmax = 0, fmin = 1e9, fmax = -1e9;
+  for (let i = 0; i <= 200; i++){ const x = a0 + (a1 - a0) * i / 200, v = df3(x), w = f3(x); dmin = Math.min(dmin, v); dmax = Math.max(dmax, v); fmin = Math.min(fmin, w); fmax = Math.max(fmax, w); }
+  const dp = (dmax - dmin) * 0.18 || 1, fp = (fmax - fmin) * 0.2 || 1;
+  const fra = Fr(34, W - 18, 16, Ha - 22, X3a, X3b, dmin - dp, dmax + dp), frb = Fr(34, W - 18, 16, Hb - 14, X3a, X3b, fmin - fp, fmax + fp);
+  axes(cta, fra, {sx:1, noTicks:true, ylab:'y', noGridY:true}); axes(ctb, frb, {sx:1, noTicks:true, noX:true, noGridY:true});
+  const xr = X3a + (X3b - X3a) * S3.prog;
+  // f' : sign fills
+  iv.forEach(function(v){ const xa = Math.max(v.a, X3a), xb = Math.min(v.b, X3b); cta.save(); cta.beginPath(); cta.rect(fra.L, fra.T, fra.R - fra.L, fra.B - fra.T); cta.clip(); cta.beginPath(); cta.moveTo(fra.X(xa), fra.Y(0));
+    for (let i = 0; i <= 60; i++){ const x = xa + (xb - xa) * i / 60; cta.lineTo(fra.X(x), fra.Y(df3(x))); } cta.lineTo(fra.X(xb), fra.Y(0)); cta.closePath(); cta.fillStyle = v.s > 0 ? 'rgba(46,139,87,.16)' : 'rgba(209,73,91,.16)'; cta.fill(); cta.restore();
+    const m = (xa + xb) / 2; if (fra.X(xb) - fra.X(xa) > 36) txt(cta, v.s > 0 ? '+' : '−', fra.X(m), fra.Y(0) + (v.s > 0 ? -16 : 18), {s:24, b:1, c:v.s > 0 ? C_UP : C_DOWN}); });
+  plotFn(cta, fra, df3, '#1b2a36', 2.4);
+  // f : colored by sign
+  iv.forEach(function(v){ plotFn(ctb, frb, f3, v.s > 0 ? C_UP : C_DOWN, 3, {a:Math.max(v.a, X3a), b:Math.min(v.b, X3b, xr), N:300}); });
+  if (S3.prog >= 1) iv.forEach(function(v){}); 
+  // roots + extremes
+  st.forEach(function(o){
+    const X = fra.X(o.x); line(cta, X, fra.T, X, fra.B, '#9db2bf', 1, [4, 4]); line(ctb, X, frb.T, X, frb.B, '#9db2bf', 1, [4, 4]);
+    dot(cta, X, fra.Y(0), '#1b2a36', 3.4, true);
+    txt(cta, NAMES3[o.n] + (o.m === 2 ? ' (중근)' : ''), X, fra.Y(0) + (dmin < -1e-9 && df3(o.x - 0.3) < 0 && df3(o.x + 0.3) < 0 ? -26 : 26), {s:12, b:1});
+    if (o.x <= xr){
+      const iL = iv.filter(function(v){ return Math.abs(v.b - o.x) < 1e-9; })[0], iR = iv.filter(function(v){ return Math.abs(v.a - o.x) < 1e-9; })[0];
+      const Y = frb.Y(f3(o.x)); let lab, col;
+      if (iL.s !== iR.s){ lab = iL.s > 0 ? '극대' : '극소'; col = iL.s > 0 ? C_DOWN : '#2a7fc1'; dot(ctb, X, Y, col, 3.8); txt(ctb, lab, X, Y + (iL.s > 0 ? -12 : 14), {s:12, b:1, c:col}); }
+      else { dot(ctb, X, Y, '#6b7c88', 3.4, true); txt(ctb, '극값 아님', X, Y + (iL.s > 0 ? -12 : 14), {s:11, b:1, c:'#6b7c88'}); }
+    }
+  });
+  if (S3.prog < 1){ line(cta, fra.X(xr), fra.T, fra.X(xr), fra.B, C_ACC, 1.6); line(ctb, frb.X(xr), frb.T, frb.X(xr), frb.B, C_ACC, 1.6); dot(ctb, frb.X(xr), frb.Y(f3(xr)), C_ACC, 3.6); dot(cta, fra.X(xr), fra.Y(df3(xr)), C_ACC, 3.6); }
+  readText3();
+}
+function readText3(){
+  const st = struct3(), iv = intervals3(), d = S3.deg, c = S3.cs, sgTxt = S3.neg ? '음수' : '양수';
+  let h = '<b>' + (d === 3 ? '삼차함수' : '사차함수') + '</b> (최고차항 계수 ' + sgTxt + ') · f′은 ' + (d === 3 ? '이차' : '삼차') + '함수, <b>' + CASES3[d][c] + '</b><br>';
+  if (!st.length){ h += 'f′(x)=0 인 실근이 없고 f′의 부호가 항상 ' + (iv[0].s > 0 ? '<b style="color:var(--up)">+</b> 이므로 f는 <b>증가하기만</b> 해요(극값 없음).' : '<b style="color:var(--down)">−</b> 이므로 f는 <b>감소하기만</b> 해요(극값 없음).'); }
+  else {
+    const parts = [];
+    st.forEach(function(o){
+      const iL = iv.filter(function(v){ return Math.abs(v.b - o.x) < 1e-9; })[0], iR = iv.filter(function(v){ return Math.abs(v.a - o.x) < 1e-9; })[0];
+      if (iL.s !== iR.s) parts.push('x=' + NAMES3[o.n] + ' 에서 f′의 부호가 ' + (iL.s > 0 ? '+→−' : '−→+') + ' → <b>' + (iL.s > 0 ? '극대' : '극소') + '</b>');
+      else parts.push('x=' + NAMES3[o.n] + ' 에서 f′=0 이지만 부호가 바뀌지 않아(중근) → <b>극값 없음</b>');
+    });
+    h += parts.join('<br>');
+  }
+  $('read3').innerHTML = h;
+}
+function buildCases3(){
+  const box = $('cs3'); box.innerHTML = '';
+  CASES3[S3.deg].forEach(function(nm, i){ const b = document.createElement('button'); b.textContent = nm; b.dataset.c = i; if (i === S3.cs) b.className = 'on'; b.onclick = function(){ S3.cs = i; S3.prog = 1; buildCases3(); refreshSliders3(); draw3(); }; box.appendChild(b); });
+}
+function refreshSliders3(){
+  const n = NR3[S3.deg][S3.cs];
+  ['a', 'b', 'c'].forEach(function(k, i){ $('sw3' + k).style.display = i < n ? '' : 'none'; $('s3' + k).value = S3.r[i]; $('v3' + k).textContent = fmt(S3.r[i], 1); });
+  const lab = n === 1 ? ['α'] : null; if (lab) $('sw3a').querySelector('label').textContent = 'α';
+}
+function norm3(i){
+  const n = NR3[S3.deg][S3.cs], G = 0.6, r = S3.r;
+  for (let j = i + 1; j < n; j++) if (r[j] < r[j - 1] + G) r[j] = r[j - 1] + G;
+  for (let j = Math.min(i, n - 1) - 1; j >= 0; j--) if (r[j] > r[j + 1] - G) r[j] = r[j + 1] - G;
+  const over = r[n - 1] - 2.4; if (over > 0) for (let j = 0; j < n; j++) r[j] -= over;
+  const under = -2.4 - r[0]; if (under > 0) for (let j = 0; j < n; j++) r[j] += under;
+  for (let j = 0; j < 3; j++) r[j] = Math.round(r[j] * 10) / 10;
+}
+['a', 'b', 'c'].forEach(function(k, i){ $('s3' + k).oninput = function(){ S3.r[i] = parseFloat(this.value); norm3(i); S3.prog = 1; refreshSliders3(); draw3(); }; });
+segInit('dg3', 'd', function(d){ S3.deg = parseInt(d, 10); S3.cs = 0; S3.prog = 1; if (S3.deg === 4) S3.r = [-1.6, 0, 1.6]; else S3.r = [-1.5, 1.5, 0.5]; buildCases3(); refreshSliders3(); draw3(); });
+$('neg3').onchange = function(){ S3.neg = this.checked; S3.prog = 1; draw3(); };
+$('play3').onclick = function(){ if (S3.raf) cancelAnimationFrame(S3.raf); const t0 = performance.now(); const tick = function(t){ S3.prog = Math.min(1, (t - t0) / 3200); draw3(); if (S3.prog < 1) S3.raf = requestAnimationFrame(tick); }; S3.prog = 0; S3.raf = requestAnimationFrame(tick); };
+
+// ============================================================ ④ 최댓값·최솟값
+const P4 = [
+  { fn:function(x){ return 2*x*x*x - 6*x*x + 5; }, crit:[0, 2], view:[-2, 4, -14, 14], sy:4, rng:[-2, 4], ab:[-1, 1], df:'f(x) = 2x³−6x²+5 &nbsp;→&nbsp; f′(x) = 6x²−12x = 6x(x−2) &nbsp;→&nbsp; f′(x)=0 : x = 0, 2' },
+  { fn:function(x){ return x*x*x - 6*x*x + 9*x - 2; }, crit:[1, 3], view:[-1, 5, -8, 8], sy:2, rng:[-1, 5], ab:[0, 4], df:'f(x) = x³−6x²+9x−2 &nbsp;→&nbsp; f′(x) = 3(x−1)(x−3) &nbsp;→&nbsp; f′(x)=0 : x = 1, 3' }
+];
+const S4 = {p:0, a:-1, b:1};
+function draw4(){
+  const d = P4[S4.p], cv = $('c4'), ctx = fit(cv, 0.46, 0.8), W = cv._W, H = cv._H; ctx.clearRect(0, 0, W, H);
+  const a = S4.a, b = S4.b; $('va4').textContent = fmt(a, 1); $('vb4').textContent = fmt(b, 1);
+  const fr = Fr(46, W - 20, 18, H - 24, d.view[0], d.view[1], d.view[2], d.view[3]);
+  ctx.save(); ctx.fillStyle = 'rgba(15,118,110,.08)'; ctx.fillRect(fr.X(a), fr.T, fr.X(b) - fr.X(a), fr.B - fr.T); ctx.restore();
+  axes(ctx, fr, {sx:1, sy:d.sy});
+  line(ctx, fr.X(a), fr.T, fr.X(a), fr.B, C_MAIN, 1.4, [6, 4]); line(ctx, fr.X(b), fr.T, fr.X(b), fr.B, C_MAIN, 1.4, [6, 4]);
+  plotFn(ctx, fr, d.fn, '#b6c4cc', 2.2); plotFn(ctx, fr, d.fn, C_MAIN, 3, {a:a, b:b, N:500});
+  const cand = [{x:a, t:'끝점'}].concat(d.crit.filter(function(c){ return c > a + 1e-9 && c < b - 1e-9; }).map(function(c){ return {x:c, t:'극값'}; })).concat([{x:b, t:'끝점'}]);
+  cand.forEach(function(c){ c.v = d.fn(c.x); });
+  const mx = Math.max.apply(null, cand.map(function(c){ return c.v; })), mn = Math.min.apply(null, cand.map(function(c){ return c.v; }));
+  line(ctx, fr.L, fr.Y(mx), fr.R, fr.Y(mx), C_DOWN, 1.2, [3, 4]); line(ctx, fr.L, fr.Y(mn), fr.R, fr.Y(mn), '#2a7fc1', 1.2, [3, 4]);
+  cand.forEach(function(c){ const ismax = Math.abs(c.v - mx) < 1e-9, ismin = Math.abs(c.v - mn) < 1e-9; dot(ctx, fr.X(c.x), fr.Y(c.v), ismax ? C_DOWN : ismin ? '#2a7fc1' : '#1b2a36', 3.8, c.t === '끝점' && !ismax && !ismin); });
+  txt(ctx, '최댓값 ' + fmt(mx), fr.R - 6, fr.Y(mx) - 10, {s:12, b:1, c:C_DOWN, a:'right'}); txt(ctx, '최솟값 ' + fmt(mn), fr.R - 6, fr.Y(mn) + 12, {s:12, b:1, c:'#2a7fc1', a:'right'});
+  txt(ctx, 'a', fr.X(a), fr.B + 14, {s:12, b:1, c:C_MAIN}); txt(ctx, 'b', fr.X(b), fr.B + 14, {s:12, b:1, c:C_MAIN});
+  $('df4').innerHTML = d.df;
+  let t = '<table class="vt"><tr><th>후보</th>'; cand.forEach(function(c){ t += '<td>' + (c.t === '끝점' ? (c.x === a ? 'f(a)' : 'f(b)') : '극값 f(' + fmt(c.x, 1) + ')') + '</td>'; }); t += '</tr><tr><th>x</th>'; cand.forEach(function(c){ t += '<td>' + fmt(c.x, 1) + '</td>'; }); t += '</tr><tr><th>f(x)</th>'; cand.forEach(function(c){ const ismax = Math.abs(c.v - mx) < 1e-9, ismin = Math.abs(c.v - mn) < 1e-9; t += '<td class="' + (ismax || ismin ? 'hl' : '') + '">' + fmt(c.v) + (ismax ? '<br>최대' : ismin ? '<br>최소' : '') + '</td>'; }); t += '</tr></table>';
+  $('t4').innerHTML = t;
+  const xm = cand.filter(function(c){ return Math.abs(c.v - mx) < 1e-9; }).map(function(c){ return fmt(c.x, 1); }).join(', '), xn = cand.filter(function(c){ return Math.abs(c.v - mn) < 1e-9; }).map(function(c){ return fmt(c.x, 1); }).join(', ');
+  $('read4').innerHTML = '닫힌구간 [' + fmt(a, 1) + ', ' + fmt(b, 1) + '] 에서 <b>최댓값 ' + fmt(mx) + '</b> (x=' + xm + '), <b>최솟값 ' + fmt(mn) + '</b> (x=' + xn + ')' + (S4.p === 0 && a === -1 && b === 1 ? ' &nbsp;← 예제3의 답' : '');
+}
+function setP4(i){ S4.p = i; const d = P4[i]; ['a4', 'b4'].forEach(function(id){ $(id).min = d.rng[0]; $(id).max = d.rng[1]; }); S4.a = d.ab[0]; S4.b = d.ab[1]; $('a4').value = S4.a; $('b4').value = S4.b; draw4(); }
+segInit('pre4', 'i', function(i){ setP4(parseInt(i, 10)); });
+$('a4').oninput = function(){ S4.a = parseFloat(this.value); if (S4.a > S4.b - 0.5){ S4.b = S4.a + 0.5; if (S4.b > P4[S4.p].rng[1]){ S4.b = P4[S4.p].rng[1]; S4.a = S4.b - 0.5; } $('b4').value = S4.b; $('a4').value = S4.a; } draw4(); };
+$('b4').oninput = function(){ S4.b = parseFloat(this.value); if (S4.b < S4.a + 0.5){ S4.a = S4.b - 0.5; if (S4.a < P4[S4.p].rng[0]){ S4.a = P4[S4.p].rng[0]; S4.b = S4.a + 0.5; } $('a4').value = S4.a; $('b4').value = S4.b; } draw4(); };
+
+// ============================================================ ⑤ 상자
+const S5 = {x:1, max:false};
+function V5(x){ return x * (12 - 2 * x) * (12 - 2 * x); }
+function draw5(){
+  const x = S5.x; $('vx5').textContent = fmt(x, 1);
+  // net
+  const ca = $('c5a'), ctx = fit(ca, 1, 1), W = ca._W; ctx.clearRect(0, 0, W, ca._H);
+  const m = 26, s = (W - 2 * m) / 12, X = function(u){ return m + u * s; }, Y = function(u){ return m + u * s; };
+  ctx.fillStyle = '#e6f4f2'; ctx.fillRect(X(0), Y(0), 12 * s, 12 * s);
+  ctx.fillStyle = '#fbe0e3'; [[0, 0], [12 - x, 0], [0, 12 - x], [12 - x, 12 - x]].forEach(function(p){ ctx.fillRect(X(p[0]), Y(p[1]), x * s, x * s); });
+  ctx.strokeStyle = '#1b2a36'; ctx.lineWidth = 1.6; ctx.strokeRect(X(0), Y(0), 12 * s, 12 * s);
+  [[0, 0], [12 - x, 0], [0, 12 - x], [12 - x, 12 - x]].forEach(function(p){ ctx.save(); ctx.strokeStyle = C_DOWN; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.strokeRect(X(p[0]), Y(p[1]), x * s, x * s); ctx.restore(); });
+  line(ctx, X(x), Y(x), X(12 - x), Y(x), C_MAIN, 1.6, [6, 4]); line(ctx, X(x), Y(12 - x), X(12 - x), Y(12 - x), C_MAIN, 1.6, [6, 4]);
+  line(ctx, X(x), Y(x), X(x), Y(12 - x), C_MAIN, 1.6, [6, 4]); line(ctx, X(12 - x), Y(x), X(12 - x), Y(12 - x), C_MAIN, 1.6, [6, 4]);
+  txt(ctx, '밑면 ' + fmt(12 - 2 * x, 1) + ' × ' + fmt(12 - 2 * x, 1), X(6), Y(6), {s:13, b:1, c:C_MAIN});
+  txt(ctx, '높이 ' + fmt(x, 1), X(6), Y(x / 2) + (x < 1 ? 0 : 0), {s:12, b:1, c:C_DOWN});
+  txt(ctx, '12 cm', X(6), 12, {s:12, b:1}); ctx.save(); ctx.translate(12, Y(6)); ctx.rotate(-PI / 2); txt(ctx, '12 cm', 0, 0, {s:12, b:1}); ctx.restore();
+  txt(ctx, 'x', X(x / 2), Y(x / 2), {s:12, b:1, c:C_DOWN});
+  // graph
+  const cb = $('c5b'), cx = fit(cb, 1, 1), W2 = cb._W, H2 = cb._H; cx.clearRect(0, 0, W2, H2);
+  const fr = Fr(46, W2 - 18, 18, H2 - 26, 0, 6, 0, 150);
+  axes(cx, fr, {sx:1, sy:25, xlab:'x', ylab:'V'});
+  plotFn(cx, fr, V5, C_MAIN, 2.8, {a:0, b:6, N:400});
+  const px = fr.X(x), py = fr.Y(V5(x));
+  line(cx, px, py, px, fr.B, C_ACC, 1.2, [4, 4]); line(cx, fr.L, py, px, py, C_ACC, 1.2, [4, 4]);
+  dot(cx, px, py, C_ACC, 4);
+  if (!(S5.max && Math.abs(x - 2) < 0.31)) txt(cx, 'V=' + fmt(V5(x), 1), clampText(px, W2, 36), py - 12, {s:12, b:1, c:C_ACC});
+  if (S5.max){ const mx = fr.X(2), my = fr.Y(128); dot(cx, mx, my, C_DOWN, 4.2); line(cx, fr.L, my, mx, my, C_DOWN, 1.2, [3, 4]); txt(cx, '최대 128', mx + 8, my - 11, {s:12, b:1, c:C_DOWN, a:'left'}); }
+  $('read5').innerHTML = '밑면의 한 변 <b>12−2x = ' + fmt(12 - 2 * x, 1) + '</b>, 높이 <b>x = ' + fmt(x, 1) + '</b> &nbsp;→&nbsp; V(x) = x(12−2x)² = <b>' + fmt(V5(x), 2) + '</b> cm³ &nbsp;<span style="color:var(--ink-soft)">(0 &lt; x &lt; 6)</span>';
+}
+$('x5').oninput = function(){ S5.x = parseFloat(this.value); draw5(); };
+$('max5').onclick = function(){ S5.max = !S5.max; this.textContent = S5.max ? '숨기기' : '미분으로 최댓값 찾기'; const el = $('der5'); el.style.display = S5.max ? '' : 'none';
+  el.innerHTML = 'V(x) = x(12−2x)² = 4x³−48x²+144x &nbsp;(0&lt;x&lt;6)<br>V′(x) = 12x²−96x+144 = 12(x−2)(x−6) &nbsp;→&nbsp; 구간 안에서 V′(x)=0 인 x = <b>2</b><br>0&lt;x&lt;2 에서 V′&gt;0 (증가), 2&lt;x&lt;6 에서 V′&lt;0 (감소) → x=2 에서 극대이면서 최대<br><b>최댓값 V(2) = 2·8² = 128 (cm³)</b>';
+  if (S5.max){ S5.x = 2; $('x5').value = 2; } draw5(); };
+
+// ============================================================ 공통
+function redrawAll(){ const on = document.querySelector('.panel.on').id; if (on === 'p1') draw1(); else if (on === 'p2') draw2(); else if (on === 'p3') draw3(); else if (on === 'p4') draw4(); else if (on === 'p5') draw5(); }
+tabsInit(redrawAll);
+window.addEventListener('resize', debounce(redrawAll, 120));
+function bootCalc(){ setStep1(0); buildCases3(); refreshSliders3(); setP4(0); $('vn2').textContent = 1; $('va2').textContent = '0'; draw5(); draw2(); draw3(); draw1(); }
+bootCalc();
+
+</script>
+</body>
+</html>
