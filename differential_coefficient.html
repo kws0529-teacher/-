@@ -327,6 +327,36 @@
       </div>
     </div>
 
+    <div class="card">
+      <h2><span class="num">8</span> 곱의 미분법은 왜 f′g + fg′ 일까?</h2>
+      <p class="sub">가로 f(x), 세로 g(x)인 직사각형에서 x가 Δx만큼 변하면 넓이가 어떻게 커지는지 보세요. 틀리기 쉬운 f′g′ 와 비교해 봐요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s8ChipA">예제3 &nbsp;f=2x−3, g=x²+x</div>
+        <div class="toggle-chip" id="s8ChipB">f=x, g=x²</div>
+      </div>
+      <div class="ctrl-row"><label>x</label><input type="range" id="s8X" min="20" max="40" step="1" value="30"><span class="val mono" id="s8XVal">3.0</span></div>
+      <div class="ctrl-row"><label>Δx</label><input type="range" id="s8D" min="1" max="10" step="1" value="5"><span class="val mono" id="s8DVal">0.5</span></div>
+      <div class="svg-wrap"><svg id="s8Svg" viewBox="0 0 300 210" style="width:100%;height:auto;"></svg></div>
+      <div class="formula-box" id="s8Note" style="font-size:14px;"></div>
+      <div class="verify-row">
+        <div class="verify-cell ok" id="s8CellA"><div class="lab">{fg}′ (정의로 계산)</div><div class="num" id="s8A">-</div></div>
+        <div class="verify-cell ok" id="s8CellB"><div class="lab">f′g + fg′</div><div class="num" id="s8B">-</div></div>
+        <div class="verify-cell" id="s8CellC"><div class="lab">f′ × g′ (틀린 식)</div><div class="num" id="s8C">-</div></div>
+      </div>
+      <div class="verify-badge" id="s8Badge">-</div>
+      <div class="formula-box" id="s8Ex"></div>
+      <div class="formula-box" style="font-size:14px;text-align:left;">
+        <b>예제4</b> 다항식 x¹⁰−5x³+7 을 (x−1)² 으로 나눈 나머지는?
+        <div style="margin:8px 0;"><button class="toggle-chip" id="s8Show" style="cursor:pointer;">풀이 보기</button></div>
+        <div id="s8Sol" style="display:none;">
+          P(x) = x¹⁰−5x³+7 = (x−1)²Q(x) + ax + b 로 놓고, 양변을 미분하면<br>
+          P′(x) = 2(x−1)Q(x) + (x−1)²Q′(x) + a<br>
+          x=1 을 대입: P(1) = 1−5+7 = 3 = a+b, &nbsp;P′(1) = 10−15 = −5 = a<br>
+          ⇒ a = −5, b = 8 &nbsp;⇒ 나머지는 <b>−5x+8</b>
+        </div>
+      </div>
+    </div>
+
     <div class="nav-row">
       <button class="nav-btn prev" data-go="4">이전</button>
       <button class="nav-btn next" data-go="6">다음</button>
@@ -336,7 +366,7 @@
   <!-- STEP 6: QUIZ -->
   <section class="step" data-step="6">
     <div class="card">
-      <h2><span class="num">8</span> 확인 퀴즈</h2>
+      <h2><span class="num">9</span> 확인 퀴즈</h2>
       <p class="sub">미분계수와 도함수의 개념을 잘 이해했는지 확인해 보세요.</p>
       <div id="quizArea"></div>
       <div class="score-box" id="scoreBox" style="display:none;">
@@ -676,6 +706,48 @@
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
+
+  // ---- 곱의 미분법 (카드 8) ----
+  var S8 = {p:0};
+  var P8 = [
+    {f:function(x){return 2*x-3;}, df:function(x){return 2;}, g:function(x){return x*x+x;}, dg:function(x){return 2*x+1;}, lo:20, hi:40,
+     ex:'y=(2x−3)(x²+x) 이면 y′ = 2(x²+x) + (2x−3)(2x+1) = <b>6x²−2x−3</b><span class="small">전개해서 미분해도 같아요: y = 2x³−x²−3x → y′ = 6x²−2x−3</span>'},
+    {f:function(x){return x;}, df:function(x){return 1;}, g:function(x){return x*x;}, dg:function(x){return 2*x;}, lo:10, hi:30,
+     ex:'y=x·x² 이면 y′ = 1·x² + x·2x = <b>3x²</b> &nbsp;(= (x³)′ 와 같아요)<span class="small">f′g′ = 1·2x = 2x 는 3x² 과 달라요</span>'}
+  ];
+  function draw8(){
+    var d = P8[S8.p], x = parseInt($("s8X").value,10)/10, dx = parseInt($("s8D").value,10)/10;
+    $("s8XVal").textContent = x.toFixed(1); $("s8DVal").textContent = dx.toFixed(1);
+    var f=d.f(x), g=d.g(x), f2=d.f(x+dx), g2=d.g(x+dx);
+    var svg=$("s8Svg"); while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var L=52, B=186, T=14, R=290, sx=(R-L)/f2, sy=(B-T)/g2, sc=Math.min(sx,sy*1.0); sx=(R-L)/f2*0.92; sy=(B-T)/g2*0.92;
+    function X(v){return L+v*sx;} function Y(v){return B-v*sy;}
+    svg.appendChild(el("rect",{x:X(0),y:Y(g),width:f*sx,height:g*sy,fill:"#f1e0cd",stroke:"#78350f","stroke-width":1.5}));
+    svg.appendChild(el("rect",{x:X(f),y:Y(g),width:(f2-f)*sx,height:g*sy,fill:"#0d9488","fill-opacity":.55,stroke:"#0d9488"}));
+    svg.appendChild(el("rect",{x:X(0),y:Y(g2),width:f*sx,height:(g2-g)*sy,fill:"#b45309","fill-opacity":.5,stroke:"#b45309"}));
+    svg.appendChild(el("rect",{x:X(f),y:Y(g2),width:(f2-f)*sx,height:(g2-g)*sy,fill:"#c23b3b","fill-opacity":.65,stroke:"#c23b3b"}));
+    function T_(txt,xx,yy,col,anc,sz){ var t=el("text",{x:xx,y:yy,"text-anchor":anc||"middle","font-size":sz||11,"font-weight":700,fill:col||"#241f1a"}); t.textContent=txt; svg.appendChild(t); }
+    T_("f(x)·g(x)", X(f/2), Y(g/2)+4, "#78350f");
+    T_("f(x)="+f.toFixed(1), X(f/2), B+14, "#78350f");
+    T_("g(x)="+g.toFixed(1), L-4, Y(g/2), "#78350f", "end");
+    if((f2-f)*sx>26) T_("Δf·g", X(f)+(f2-f)*sx/2, Y(g/2)+4, "#0b6e64", "middle", 10.5);
+    if((g2-g)*sy>14) T_("f·Δg", X(f/2), Y(g)-(g2-g)*sy/2+4, "#7c3a05", "middle", 10.5);
+    T_("Δf·Δg", X(f)+(f2-f)*sx/2, Y(g)-(g2-g)*sy-3, "#c23b3b", "middle", 10);
+    var h=0.0001, num=(d.f(x+h)*d.g(x+h)-d.f(x)*d.g(x))/h, prod=d.df(x)*d.g(x)+d.f(x)*d.dg(x), wrong=d.df(x)*d.dg(x);
+    $("s8A").textContent=num.toFixed(2); $("s8B").textContent=prod.toFixed(2); $("s8C").textContent=wrong.toFixed(2);
+    var okW = Math.abs(wrong-prod)<0.005;
+    $("s8CellC").className = "verify-cell" + (okW ? " ok" : "");
+    $("s8Badge").className = "verify-badge " + (okW ? "ok" : "bad");
+    $("s8Badge").textContent = okW ? "이번 x에서는 우연히 같아요. x를 바꿔 보세요!" : "f′g+fg′ 는 정의로 구한 값과 같고, f′×g′ 는 달라요 ✗";
+    $("s8Note").innerHTML = "넓이의 증가량 Δ(fg) = <span style='color:#0b6e64'>Δf·g</span> + <span style='color:#7c3a05'>f·Δg</span> + <span style='color:#c23b3b'>Δf·Δg</span> = " + ((f2*g2-f*g)).toFixed(2) + "<br><span style='font-size:12.5px;font-weight:500;color:var(--ink-soft)'>Δx→0 이면 빨간 모서리 Δf·Δg 는 (Δx)² 꼴이라 사라지고, 남는 건 f′g + fg′ 예요.</span>";
+    $("s8Ex").innerHTML = d.ex;
+  }
+  function setP8(i){ S8.p=i; $("s8ChipA").classList.toggle("on", i===0); $("s8ChipB").classList.toggle("on", i===1); var r=$("s8X"); r.min=P8[i].lo; r.max=P8[i].hi; r.value=Math.round((P8[i].lo+P8[i].hi)/2); draw8(); }
+  $("s8ChipA").addEventListener("click", function(){ setP8(0); });
+  $("s8ChipB").addEventListener("click", function(){ setP8(1); });
+  $("s8X").addEventListener("input", draw8); $("s8D").addEventListener("input", draw8);
+  $("s8Show").addEventListener("click", function(){ var s=$("s8Sol"); var on = s.style.display==="none"; s.style.display = on?"block":"none"; this.textContent = on?"풀이 숨기기":"풀이 보기"; });
+  setP8(0);
 
 })();
 </script>

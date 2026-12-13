@@ -165,6 +165,30 @@
     </div>
 
     <div class="card">
+      <h2><span class="num">★</span> 정적분의 정의 — 넓이와 ∫</h2>
+      <p class="sub">y=f(x)와 x축, 두 직선 x=a, x=b로 둘러싸인 도형의 넓이를 이용해 정적분을 정의해요. x축 <b style="color:#0b7285">위쪽</b>은 +, <b style="color:#c23b3b">아래쪽</b>은 −로 계산해요.</p>
+      <div class="toggle-row">
+        <div class="toggle-chip on" id="s0ChipA">y=2x−2</div>
+        <div class="toggle-chip" id="s0ChipB">y=−x+2</div>
+        <div class="toggle-chip" id="s0ChipC">y=x²−x−2</div>
+      </div>
+      <div class="ctrl-row"><label>아래끝 a</label><input type="range" id="s0A" min="0" max="8" step="1" value="0"><span class="val mono" id="s0AVal">0.0</span></div>
+      <div class="ctrl-row"><label>위끝 b</label><input type="range" id="s0B" min="0" max="8" step="1" value="6"><span class="val mono" id="s0BVal">3.0</span></div>
+      <div class="ctrl-row"><label><input type="checkbox" id="s0Rect"> 직사각형 근사</label><input type="range" id="s0N" min="2" max="40" step="1" value="8"><span class="val mono" id="s0NVal">8개</span></div>
+      <div class="svg-wrap"><svg id="s0Svg" viewBox="0 0 300 190" style="width:100%;height:auto;"></svg></div>
+      <div class="verify-row">
+        <div class="verify-cell" id="s0CellP"><div class="lab">위쪽 넓이 S₁</div><div class="num" id="s0P">-</div></div>
+        <div class="verify-cell" id="s0CellN"><div class="lab">아래쪽 넓이 S₂</div><div class="num" id="s0M">-</div></div>
+        <div class="verify-cell ok" id="s0CellI"><div class="lab">∫ f(x)dx = S₁ − S₂</div><div class="num" id="s0I">-</div></div>
+      </div>
+      <div class="verify-row">
+        <div class="verify-cell ok"><div class="lab">F(b) − F(a)</div><div class="num" id="s0F">-</div></div>
+        <div class="verify-cell" id="s0CellR" style="display:none"><div class="lab">직사각형 합</div><div class="num" id="s0R">-</div></div>
+      </div>
+      <div class="note" id="s0Note"></div>
+    </div>
+
+    <div class="card">
       <h2><span class="num">1</span> ∫ₐᵇ 3x²dx 값 확인하기</h2>
       <p class="sub">a=−1로 고정하고 b를 움직여 정적분 값이 [x³]의 계산과 일치하는지 확인해요.</p>
       <div class="ctrl-row">
@@ -558,6 +582,61 @@
     qdiv.appendChild(exp);
     quizArea.appendChild(qdiv);
   });
+
+  // ---- 정적분의 정의: 넓이와 ∫ (카드 ★) ----
+  var P0 = [
+    {f:function(x){return 2*x-2;}, F:function(x){return x*x-2*x;}, xr:[-0.5,4.5], yr:[-3,7], lo:0, hi:4, a:0, b:3, name:"y=2x−2"},
+    {f:function(x){return -x+2;}, F:function(x){return -x*x/2+2*x;}, xr:[-0.5,6.5], yr:[-5,3], lo:0, hi:6, a:0, b:6, name:"y=−x+2"},
+    {f:function(x){return x*x-x-2;}, F:function(x){return x*x*x/3-x*x/2-2*x;}, xr:[-2.5,4.5], yr:[-3,11], lo:-2, hi:4, a:-1, b:3, name:"y=x²−x−2"}
+  ];
+  var S0 = {p:0, a:0, b:3};
+  function f1(v){ return (Math.round(v*1000)/1000).toString().replace("-","−"); }
+  function draw0(){
+    var d=P0[S0.p], a=S0.a, b=S0.b;
+    $("s0AVal").textContent=a.toFixed(1); $("s0BVal").textContent=b.toFixed(1);
+    var nR=parseInt($("s0N").value,10); $("s0NVal").textContent=nR+"개";
+    var svg=$("s0Svg"); while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var L=26,R=292,T=12,B=178,xs=(R-L)/(d.xr[1]-d.xr[0]), ys=(B-T)/(d.yr[1]-d.yr[0]);
+    function X(v){return L+(v-d.xr[0])*xs;} function Y(v){return B-(v-d.yr[0])*ys;}
+    var k;
+    for(k=Math.ceil(d.xr[0]); k<=d.xr[1]; k++){ svg.appendChild(el("line",{x1:X(k),y1:T,x2:X(k),y2:B,stroke:"#eef0f3","stroke-width":1})); }
+    for(k=Math.ceil(d.yr[0]); k<=d.yr[1]; k+=(d.yr[1]-d.yr[0]>12?2:1)){ svg.appendChild(el("line",{x1:L,y1:Y(k),x2:R,y2:Y(k),stroke:"#eef0f3","stroke-width":1})); }
+    // areas by sign runs
+    var N=300, h=(b-a)/N, run=[], sgn=0, P=0, M=0, i;
+    function flush(){ if(run.length<2) {run=[];return;} var pts=run.slice(); var path="M"+X(pts[0][0])+" "+Y(0); pts.forEach(function(q){ path+=" L"+X(q[0])+" "+Y(q[1]); }); path+=" L"+X(pts[pts.length-1][0])+" "+Y(0)+" Z";
+      svg.appendChild(el("path",{d:path,fill:sgn>0?"rgba(6,182,212,.35)":"rgba(194,59,59,.32)",stroke:"none"})); run=[]; }
+    for(i=0;i<=N;i++){
+      var x=a+i*h, y=d.f(x), s=y>0?1:(y<0?-1:0);
+      if(i>0){ var xp=a+(i-1)*h, yp=d.f(xp), sp=yp>0?1:(yp<0?-1:0);
+        if(sp!==0 && s!==0 && sp!==s){ var xc=xp+(x-xp)*(yp/(yp-y)); run.push([xc,0]); flush(); sgn=s; run=[[xc,0]]; }
+        var mid=d.f((x+xp)/2); if(mid>0) P+=mid*h; else M+=-mid*h;
+      }
+      if(s!==0){ if(sgn===0 || run.length===0) sgn=s; run.push([x,y]); }
+    }
+    flush();
+    if($("s0Rect").checked){ var w=(b-a)/nR, tot=0; for(i=0;i<nR;i++){ var xm=a+(i+0.5)*w, ym=d.f(xm); tot+=ym*w; svg.appendChild(el("rect",{x:X(a+i*w),y:Math.min(Y(0),Y(ym)),width:w*xs,height:Math.abs(Y(ym)-Y(0)),fill:"none",stroke:"#9d174d","stroke-width":1})); }
+      $("s0CellR").style.display=""; $("s0R").textContent=f1(tot); } else { $("s0CellR").style.display="none"; }
+    // axes + curve
+    svg.appendChild(el("line",{x1:L-4,y1:Y(0),x2:R+6,y2:Y(0),stroke:"#1c2128","stroke-width":1.2}));
+    svg.appendChild(el("line",{x1:X(0),y1:B+4,x2:X(0),y2:T-6,stroke:"#1c2128","stroke-width":1.2}));
+    var pts=[]; for(i=0;i<=120;i++){ var xx=d.xr[0]+(d.xr[1]-d.xr[0])*i/120, yy=d.f(xx); pts.push(X(xx)+","+Math.max(T-2,Math.min(B+2,Y(yy)))); }
+    // clip curve to frame with clipPath (exact crossing)
+    var cid="s0clip"; var defs=el("defs",{}); var cp=el("clipPath",{id:cid}); cp.appendChild(el("rect",{x:L,y:T,width:R-L,height:B-T})); defs.appendChild(cp); svg.appendChild(defs);
+    var cpts=[]; for(i=0;i<=240;i++){ var x2=d.xr[0]+(d.xr[1]-d.xr[0])*i/240; cpts.push(X(x2)+","+Y(d.f(x2))); }
+    svg.appendChild(el("polyline",{points:cpts.join(" "),fill:"none",stroke:"#9d174d","stroke-width":2.2,"clip-path":"url(#"+cid+")"}));
+    [a,b].forEach(function(v,j){ svg.appendChild(el("line",{x1:X(v),y1:Y(0),x2:X(v),y2:Y(d.f(v)),stroke:"#9d174d","stroke-width":1.2,"stroke-dasharray":"4 3"})); var t=el("text",{x:X(v),y:Y(0)+(d.f(v)>=0?13:-6),"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#9d174d"}); t.textContent=j?"b":"a"; svg.appendChild(t); });
+    var t0=el("text",{x:R-2,y:Y(0)-6,"text-anchor":"end","font-size":11,"font-weight":700,fill:"#1c2128"}); t0.textContent="x"; svg.appendChild(t0);
+    var tf=el("text",{x:L+6,y:T+10,"font-size":11,"font-weight":700,fill:"#9d174d"}); tf.textContent=d.name; svg.appendChild(tf);
+    var I=P-M, FF=d.F(b)-d.F(a);
+    $("s0P").textContent=f1(P); $("s0M").textContent=f1(M); $("s0I").textContent=f1(I); $("s0F").textContent=f1(FF);
+    $("s0Note").innerHTML = "∫<sub>"+f1(a)+"</sub><sup>"+f1(b)+"</sup> f(x)dx = S₁ − S₂ = "+f1(P)+" − "+f1(M)+" = <b>"+f1(I)+"</b>" + (M===0?" (f(x) ≥ 0 이면 정적분 = 넓이)":(P<1e-9?" (f(x) ≤ 0 이면 정적분 = −(넓이))":""));
+  }
+  function setP0(i){ S0.p=i; ["A","B","C"].forEach(function(c,j){ $("s0Chip"+c).classList.toggle("on",j===i); }); var d=P0[i]; S0.a=d.a; S0.b=d.b; ["s0A","s0B"].forEach(function(id){ var e=$(id); e.min=d.lo*2; e.max=d.hi*2; e.step=1; }); $("s0A").value=d.a*2; $("s0B").value=d.b*2; draw0(); }
+  ["A","B","C"].forEach(function(c,j){ $("s0Chip"+c).addEventListener("click", function(){ setP0(j); }); });
+  $("s0A").addEventListener("input", function(){ S0.a=parseInt(this.value,10)/2; if(S0.a>=S0.b){ S0.b=S0.a+0.5; if(S0.b>P0[S0.p].hi){ S0.b=P0[S0.p].hi; S0.a=S0.b-0.5; } $("s0B").value=S0.b*2; $("s0A").value=S0.a*2; } draw0(); });
+  $("s0B").addEventListener("input", function(){ S0.b=parseInt(this.value,10)/2; if(S0.b<=S0.a){ S0.a=S0.b-0.5; if(S0.a<P0[S0.p].lo){ S0.a=P0[S0.p].lo; S0.b=S0.a+0.5; } $("s0A").value=S0.a*2; $("s0B").value=S0.b*2; } draw0(); });
+  $("s0Rect").addEventListener("change", draw0); $("s0N").addEventListener("input", draw0);
+  setP0(0);
 
 })();
 </script>
