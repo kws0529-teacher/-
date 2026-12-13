@@ -79,6 +79,13 @@
     color:var(--main); font-family:'Space Mono',monospace;
   }
 
+  @media (max-width:420px){
+    .ctrl-row{gap:6px;}
+    .ctrl-row label{width:72px; font-size:12.5px;}
+    .ctrl-row .val{width:64px; font-size:12px;}
+    .ctrl-row input[type=range]{min-width:0;}
+  }
+
   .toggle-row{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;}
   .toggle-chip{
     flex:1; min-width:110px; text-align:center; padding:9px 6px; border-radius:10px;
